@@ -134,3 +134,17 @@ test('sign-in offers a guest profile that needs no sign-up', async ({ page }) =>
   await page.getByRole('button', { name: 'Create an account' }).click();
   await expect(guest).toHaveCount(0);
 });
+
+test('verify-email screen uses the page background, not the accent colour', async ({ page }) => {
+  await page.goto('/test/browser/verify');
+  await expect(page.getByRole('heading', { name: 'Verify Your Email' })).toBeVisible();
+  await expect(page.getByText('Check your Spam or Promotions folder')).toBeVisible();
+  const bg = await page.evaluate(() => {
+    const el = [...document.querySelectorAll('div')].find(d => d.style.minHeight === '100vh');
+    const cs = getComputedStyle(el);
+    return { image: cs.backgroundImage, color: cs.backgroundColor, accent: getComputedStyle(document.documentElement).getPropertyValue('--mm-accent').trim() };
+  });
+  expect(bg.image).toBe('none');
+  // theme-minimal used to turn the gradient into the accent blue
+  expect(bg.color).not.toBe('rgb(91, 141, 239)');
+});

@@ -78,6 +78,8 @@ html body .btn-ghost:hover { background: var(--mm-surface-2, rgba(127, 127, 127,
   html body .page-header .page-actions .ui-seg { grid-column: 1 / -1; width: 100%; }
   html body .page-header .page-actions .ui-seg button { flex: 1 1 0; justify-content: center; }
   html body .page-header .page-actions .btn-primary { grid-column: 1 / -1; order: 99; }
+  /* Exactly one other button: sit side by side with it, like Transactions and Accounts. */
+  html body .page-header .page-actions:has(> :is(.btn, .quiet-tools):not(.btn-primary)):not(:has(> :is(.btn, .quiet-tools):not(.btn-primary) ~ :is(.btn, .quiet-tools):not(.btn-primary))) .btn-primary { grid-column: auto; }
 }
 
 .ui-header-note { font: 500 0.74rem Inter, sans-serif; color: var(--mm-text-3); white-space: nowrap; }
@@ -208,3 +210,20 @@ body.light-mode .set-row-icon { color: color-mix(in srgb, var(--row-color, var(-
   padding: .45rem .9rem; font-size: .78rem; text-align: center;
   color: var(--text-primary); background: rgba(96, 165, 250, .12); border-bottom: 1px solid rgba(96, 165, 250, .25); }
 .guest-banner a { color: var(--mm-accent, #60a5fa); font-weight: 700; white-space: nowrap; }
+/* Phones: one short line instead of three. */
+@media (max-width: 640px) { .guest-banner { flex-wrap: nowrap; gap: .5rem; padding: .35rem .75rem; font-size: .72rem; } .guest-banner span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
+/* Update available / What's new card (components/UpdatePrompt.jsx) */
+.update-card { display: grid; gap: .75rem; }
+.update-lead { display: flex; align-items: center; gap: .5rem; margin: 0; font-weight: 600; color: var(--mm-text, var(--text-primary)); }
+.update-sub { margin: 0; font-size: .82rem; color: var(--mm-text-2, var(--text-secondary)); }
+.update-list { margin: 0; padding-left: 1.2rem; display: grid; gap: .4rem; font-size: .88rem; color: var(--mm-text, var(--text-primary)); }
+.update-actions { display: flex; gap: .5rem; justify-content: flex-end; margin-top: .25rem; }
+.update-actions .btn { min-width: 6.5rem; justify-content: center; }
+
+/* Guest banner is the top row on phones: it takes the status-bar space and the
+   header below it doesn't need it again (no overlap with the clock, no gap). */
+@media (max-width: 900px) {
+  .main-content-wrapper > .guest-banner { padding-top: calc(.35rem + env(safe-area-inset-top, 0px)); }
+  .main-content-wrapper:has(> .guest-banner) .mobile-header { padding-top: .65rem !important; }
+}

@@ -27,6 +27,7 @@ import { signOutAndClear, clearAfterSessionEnded, cancelPendingOfflineWipe } fro
 import { mergeClosedMonths } from './utils/closedMonths';
 import { optimisticUid, optimisticVerified, rememberSession, forgetSession } from './utils/lastSession';
 import { isGuest, GUEST_SIGN_OUT_WARNING, deleteGuestAndSignOut } from './utils/guestAccount';
+import { isLiteEffects } from './utils/perfMode';
 
 // Auto-retry lazy component imports on chunk mismatch after new deploy
 const lazyWithRetry = (importFn) =>
@@ -62,6 +63,7 @@ const OfflineBanner = lazy(() => import('./components/OfflineBanner'));
 const BudgetWatcher = lazy(() => import('./components/BudgetWatcher'));
 const QuickAdd = lazy(() => import('./components/QuickAdd'));
 const GuestImportPrompt = lazy(() => import('./components/GuestImportPrompt'));
+const UpdatePrompt = lazy(() => import('./components/UpdatePrompt'));
 const importDashboard = () => (dashboardChunkPromise ??= import('./pages/Dashboard'));
 const pageImporters = {
   Dashboard: importDashboard,
@@ -104,6 +106,21 @@ const preloadAllRouteChunks = () => {
       try { fn().catch(() => {}); } catch {}
     });
   };
+  // Android app: page files are already on the phone (no network to hide), so
+  // parse them one at a time only when it's really idle instead of all at once.
+  if (isLiteEffects() && typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+    const queue = Object.values(pageImporters);
+    const next = (deadline) => {
+      while (queue.length && deadline.timeRemaining() > 8) {
+        const fn = queue.shift();
+        try { fn().catch(() => {}); } catch {}
+        break; // one page per idle slot
+      }
+      if (queue.length) window.requestIdleCallback(next);
+    };
+    window.setTimeout(() => window.requestIdleCallback(next), 3000);
+    return;
+  }
   if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
     window.requestIdleCallback(run, { timeout: 1200 });
   } else {
@@ -136,10 +153,12 @@ const getPinLockTimeout = () => {
  // hard logout after 30 min always
 
 const LoadingSpinner = PageLoading;
+// Android app: framer-motion springs/slides off (fades stay); browsers follow the OS setting.
+const MOTION_MODE = isLiteEffects() ? 'always' : 'user';
 
 
 const AnimatedRoutes = () => (
-  <MotionConfig reducedMotion="user">
+  <MotionConfig reducedMotion={MOTION_MODE}>
     <Suspense fallback={<LoadingSpinner />}>
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -672,6 +691,8 @@ function App() {
         <OfflineBanner />
         <BudgetWatcher />
         {auth.currentUser && !auth.currentUser.isAnonymous && <GuestImportPrompt key={auth.currentUser.uid} />}
+        {/* Android: "Update available" with what's improved; everyone: "What's new" once after updating */}
+        {!pinLocked && <UpdatePrompt />}
       </Suspense>
       <PrivacyShield />
       <a href="#main-content" className="skip-link">{t('shell.skip')}</a>
@@ -680,7 +701,7 @@ function App() {
       <div className="main-content-wrapper">
         {isGuest() && (
           <div className="guest-banner" role="status">
-            <span>Guest profile: your data is kept only while you stay signed in on this device.</span>
+            <span>Guest profile: data stays on this device only.</span>
             <Link to="/settings#guest-account">Save to an account</Link>
           </div>
         )}

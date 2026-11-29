@@ -3,7 +3,8 @@ import './styles/index.css'
 import App from './App.jsx'
 import { installGlobalErrorHandlers } from './utils/errorLogger'
 import { initLiquidGlass } from './motion/liquidGlass'
-import { applyPerfMode } from './utils/perfMode'
+import { applyPerfMode, isLiteEffects } from './utils/perfMode'
+import { MotionConfig, MotionGlobalConfig } from 'framer-motion'
 import { loadApi } from './utils/lazyData'
 import { retryPendingOfflineWipe } from './utils/signOut'
 import { closeTopBackLayer } from './utils/backLayers'
@@ -21,6 +22,9 @@ try {
   }
 } catch {}
 applyPerfMode();
+// Android app: framer-motion animations finish instantly (no per-frame work on
+// page switches, sheets and counters); the WebView was spending ~0.4 s per switch.
+if (isLiteEffects()) MotionGlobalConfig.skipAnimations = true;
 initLiquidGlass();
 
 // Android app: the phone's Back button goes back a page, and leaves the app
@@ -86,4 +90,5 @@ if ('serviceWorker' in navigator) {
 const root = document.getElementById('root');
 root.innerHTML = '';
 
-createRoot(root).render(<App />)
+// Dialogs and sheets live outside the routes, so set the motion mode at the root too.
+createRoot(root).render(<MotionConfig reducedMotion={isLiteEffects() ? 'always' : 'user'}><App /></MotionConfig>)

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, CheckCircle2, RefreshCw, LogOut, Landmark, AlertCircle } from 'lucide-react';
 import { sendEmailVerification } from 'firebase/auth';
@@ -10,6 +10,39 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
   const [checking, setChecking] = useState(false);
   const [resending, setResending] = useState(false);
   const [cooldown, setCooldown] = useState(0);
+
+  // Verified in the email app or browser? Notice it without a tap: check when
+  // the person comes back to the app, and every few seconds while this shows.
+  // Latest callback in a ref: App re-renders pass a new function and must not
+  // restart the timer.
+  const onVerifiedRef = useRef(onVerified);
+  onVerifiedRef.current = onVerified;
+  // The auto-check and the button share this, so "verified" happens once.
+  const verifiedRef = useRef(false);
+  useEffect(() => {
+    let done = false;
+    const check = async () => {
+      if (done || !auth.currentUser || document.visibilityState !== 'visible') return;
+      try {
+        await auth.currentUser.reload();
+        if (auth.currentUser?.emailVerified && !done && !verifiedRef.current) {
+          done = true;
+          verifiedRef.current = true;
+          toast.success('Email verified. Welcome to your vault.');
+          onVerifiedRef.current?.();
+        }
+      } catch { /* offline: the next check retries */ }
+    };
+    const timer = setInterval(check, 5000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('focus', check);
+    return () => {
+      done = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('focus', check);
+    };
+  }, []);
 
   // Cooldown countdown timer
   useEffect(() => {
@@ -26,6 +59,8 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
       if (auth.currentUser) {
         await auth.currentUser.reload();
         if (auth.currentUser.emailVerified) {
+          if (verifiedRef.current) return;
+          verifiedRef.current = true;
           toast.success('🎉 Email verified successfully! Welcome to your vault.');
           haptic();
           if (onVerified) onVerified();
@@ -82,7 +117,7 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '1.25rem',
-      background: 'linear-gradient(135deg, var(--bg-void), var(--bg-deep), var(--bg-surface))',
+      background: 'var(--mm-bg, var(--bg-void))',
       fontFamily: "'Inter', sans-serif"
     }}>
       <motion.div
@@ -90,9 +125,7 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.3 }}
         style={{
-          background: 'rgba(255, 255, 255, 0.04)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
+          background: 'var(--mm-surface, var(--bg-surface))',
           border: '1px solid rgba(255, 255, 255, 0.08)',
           borderRadius: 24,
           padding: '2.5rem 2rem',
@@ -167,7 +200,8 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--mm-warning)', fontWeight: 600, marginBottom: 4 }}>
             <AlertCircle size={14} /> Action Required
           </div>
-          Please open your inbox, click the verification link from Firebase, and return here to unlock your financial vault.
+          Open the email from Vault Manager and tap the link. This screen opens your vault by itself once you're verified.
+          <div style={{ marginTop: 6 }}>Can't find it? Check your Spam or Promotions folder, or send it again below.</div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>

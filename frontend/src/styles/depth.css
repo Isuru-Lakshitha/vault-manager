@@ -130,6 +130,8 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
 
 /* Page headers: clean hierarchy */
 .page-header h1 { letter-spacing: -0.03em; }
+/* Same title weight on every page (custom headers got 650 from the theme). */
+.page-header h1, .dash-title { font-weight: 700; }
 .page-header h1.glow-text, .page-header .glow-text { text-shadow: none !important; }
 
 /* ---------- Pointer tilt + light (desktop only; set by useTilt3D) ---------- */
@@ -206,8 +208,12 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
   .page-header > :last-child:not(:first-child) {
     display: flex; flex-wrap: wrap; gap: 0.5rem; width: 100%;
   }
-  .page-header > :last-child:not(:first-child) > :is(.btn, button, details) { flex: 1 1 auto; justify-content: center; }
-  .page-header h1 { font-size: 1.45rem !important; }
+  /* One pattern on every page: tabs on their own row, then extra tools at their
+     natural width and the main action filling the rest of that row. */
+  .page-header > :last-child:not(:first-child) > :is(.btn, button, details) { flex: 0 1 auto; justify-content: center; }
+  .page-header > :last-child:not(:first-child) > .btn-primary { flex: 1 1 8rem; order: 10; }
+  .page-header > :last-child:not(:first-child) > .ui-seg { flex: 1 1 100%; }
+  .page-header h1, .dash-title { font-size: 1.45rem !important; }
 
   /* Stats: two-up grid, odd last card spans the row */
   .page-shell .monthly-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.6rem; }

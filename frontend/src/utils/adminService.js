@@ -337,7 +337,7 @@ export const exportPlatformDump = async () => {
  * Flushes volatile caches and reloads. Keeps security settings and anything that
  * may hold data not yet synced to the cloud (offline payment drafts, local copies).
  */
-const PRESERVED_KEYS = ['vm_admin_audit_log', 'vm_pin_hash', 'vm_pin_owner', 'vm_webauthn_cred_id', 'vm_theme', 'vm_currency', 'vm_custom_categories'];
+const PRESERVED_KEYS = ['vm_admin_audit_log', 'vm_pin_hash', 'vm_pin_owner', 'vm_webauthn_cred_id', 'vm_bio_native', 'vm_bio_owner', 'vm_theme', 'vm_currency', 'vm_custom_categories'];
 const PRESERVED_PREFIXES = ['vm_payment_draft', 'vm_ious:', 'vm_shared_tabs:', 'vm_transaction_rules:', 'vm_invoices:'];
 
 export const flushSystemCache = async () => {

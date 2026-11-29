@@ -30,6 +30,7 @@ import DiagnosticsPanel from '../components/DiagnosticsPanel';
 import { getSessionTimeoutMinutes, setSessionTimeoutMinutes, SESSION_TIMEOUT_OPTIONS } from '../utils/sessionTimeout';
 import { isInternalMove } from '../utils/ledgerReporting.js';
 import { optimisticUid } from '../utils/lastSession';
+import { biometricAvailable as hasBiometricHardware, biometricEnabled as isBiometricOn, enableBiometric, disableBiometric } from '../utils/biometricUnlock';
 
 
 const SUGGESTED_CATEGORIES = [
@@ -144,14 +145,12 @@ const Settings = () => {
   const [catForm, setCatForm] = useState({ name: '', emoji: '', color: COLORS[0] });
 
   const [biometricAvailable, setBiometricAvailable] = useState(false);
-  const [biometricEnabled, setBiometricEnabled] = useState(() => !!localStorage.getItem('vm_webauthn_cred_id'));
+  const [biometricEnabled, setBiometricEnabled] = useState(() => isBiometricOn(auth.currentUser?.uid || optimisticUid()));
 
   useEffect(() => {
-    if (window.PublicKeyCredential) {
-      window.PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(avail => {
-        setBiometricAvailable(avail);
-      });
-    }
+    let live = true;
+    hasBiometricHardware().then(avail => { if (live) setBiometricAvailable(avail); });
+    return () => { live = false; };
   }, []);
 
   const saveCategories = (cats) => {
@@ -276,32 +275,22 @@ const Settings = () => {
   
   const handleBiometricToggle = async () => {
     if (biometricEnabled) {
-      localStorage.removeItem('vm_webauthn_cred_id');
+      disableBiometric();
       setBiometricEnabled(false);
-      toast.success('Biometric unlock disabled');
-    } else {
-      try {
-        const challenge = new Uint8Array(32);
-        crypto.getRandomValues(challenge);
-        const cred = await navigator.credentials.create({
-          publicKey: {
-            challenge,
-            rp: { name: 'VaultManager', id: window.location.hostname },
-            user: { id: new Uint8Array(16), name: 'user@vaultmanager.local', displayName: 'VaultManager User' },
-            pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' }
-          }
-        });
-        if (cred) {
-          const credId = btoa(String.fromCharCode.apply(null, new Uint8Array(cred.rawId)));
-          localStorage.setItem('vm_webauthn_cred_id', JSON.stringify({ id: credId }));
-          setBiometricEnabled(true);
-          toast.success('Biometric unlock enabled');
-        }
-      } catch (err) {
-        console.error(err);
-        toast.error('Failed to setup biometric unlock');
-      }
+      toast.success('Fingerprint / face unlock turned off');
+      return;
+    }
+    // Biometrics speed up the PIN lock; the PIN stays as the backup.
+    if (!localStorage.getItem('vm_pin_hash')) {
+      toast.error('Set an app PIN first. Fingerprint / face unlocks it faster.');
+      return;
+    }
+    try {
+      await enableBiometric(auth.currentUser?.uid || optimisticUid());
+      setBiometricEnabled(true);
+      toast.success('Fingerprint / face unlock turned on');
+    } catch {
+      toast.error('Fingerprint / face unlock was not turned on');
     }
   };
 
@@ -400,6 +389,9 @@ const Settings = () => {
   const handleRemovePin = () => {
     localStorage.removeItem('vm_pin_hash');
     localStorage.removeItem('vm_pin_owner');
+    // No PIN means no lock, so biometrics have nothing to unlock.
+    disableBiometric();
+    setBiometricEnabled(false);
     setPinEnabled(false);
     toast.success('PIN removed');
   };
@@ -1153,8 +1145,8 @@ const Settings = () => {
           {biometricAvailable && (
             <>
               <SectionHeader label="BIOMETRIC UNLOCK" />
-              <SettingsRow icon={Fingerprint} label="Fingerprint / Face ID" description="Unlock faster using device biometrics" color="#4ade80">
-                <Toggle label="Fingerprint / Face ID" checked={biometricEnabled} onChange={handleBiometricToggle} color="#4ade80" />
+              <SettingsRow icon={Fingerprint} label="Fingerprint / face unlock" description={pinEnabled ? 'Open the app with your fingerprint or face; your PIN still works' : 'Set an app PIN first, then unlock it with your fingerprint or face'} color="#4ade80">
+                <Toggle label="Fingerprint / face unlock" checked={biometricEnabled} onChange={handleBiometricToggle} color="#4ade80" />
               </SettingsRow>
             </>
           )}

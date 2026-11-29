@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Landmark, Delete, Lock, LogOut, Fingerprint } from 'lucide-react';
@@ -6,6 +6,11 @@ import { haptic } from '../utils/format';
 
 import { verifyPin as checkPin, MAX_PIN_ATTEMPTS } from '../utils/pinHash';
 import { isGuest } from '../utils/guestAccount';
+import { biometricEnabled, verifyBiometric } from '../utils/biometricUnlock';
+import { auth } from '../utils/firebaseApp';
+import { optimisticUid } from '../utils/lastSession';
+
+const currentUid = () => auth.currentUser?.uid || optimisticUid();
 
 const readFails = () => { try { return Number(localStorage.getItem('vm_pin_fails')) || 0; } catch { return 0; } };
 
@@ -102,43 +107,24 @@ export default function PinLock({ onUnlock, onSignOut }) {
   const [hasBiometric, setHasBiometric] = useState(false);
 
   // Helper to trigger biometric
+  // Fingerprint / face (Android prompt or WebAuthn); cancelling leaves the PIN pad.
   const triggerBiometric = useCallback(async () => {
-    const credIdStr = localStorage.getItem('vm_webauthn_cred_id');
-    if (!credIdStr) return;
-    try {
-      const credIdObj = JSON.parse(credIdStr);
-      const credId = Uint8Array.from(atob(credIdObj.id), c => c.charCodeAt(0));
-      
-      const assertion = await navigator.credentials.get({
-        publicKey: {
-          challenge: crypto.getRandomValues(new Uint8Array(32)),
-          allowCredentials: [{
-            type: 'public-key',
-            id: credId
-          }],
-          userVerification: 'required'
-        }
-      });
-      if (assertion) {
-        localStorage.removeItem('vm_pin_fails');
-        onUnlock();
-      }
-    } catch (err) {
-      console.warn("Biometric failed or cancelled", err);
-      // Fallback to PIN
+    if (await verifyBiometric(currentUid())) {
+      localStorage.removeItem('vm_pin_fails');
+      onUnlock();
     }
   }, [onUnlock]);
 
   /* If no PIN is stored at all, unlock immediately */
+  const autoPrompted = useRef(false);
   useEffect(() => {
     const stored = localStorage.getItem('vm_pin_hash');
-    if (!stored) onUnlock();
-    
-    // Check if biometric exists
-    const credId = localStorage.getItem('vm_webauthn_cred_id');
-    if (credId) {
+    if (!stored) { onUnlock(); return; }
+    // Biometrics switched on: ask straight away, once per lock screen (App
+    // re-renders give onUnlock a new identity and must not re-open the prompt).
+    if (biometricEnabled(currentUid())) {
       setHasBiometric(true);
-      triggerBiometric();
+      if (!autoPrompted.current) { autoPrompted.current = true; triggerBiometric(); }
     }
   }, [onUnlock, triggerBiometric]);
 
@@ -391,7 +377,7 @@ export default function PinLock({ onUnlock, onSignOut }) {
               }}
             >
               <Fingerprint size={16} />
-              Use Fingerprint
+              Use fingerprint / face
             </motion.button>
           )}
 

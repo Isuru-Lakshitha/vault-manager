@@ -1,0 +1,13 @@
+{
+  "android": {
+    "versionName": "1.1.0",
+    "versionCode": 26112913,
+    "notes": [
+      "Fingerprint / face unlock for your app PIN (Settings → Security)",
+      "Smoother scrolling, faster tab switching and quicker Quick Add on Android",
+      "Easier sign-up: the verify-email screen now opens your vault by itself once you tap the link",
+      "Sign-in fix: the keyboard no longer changes your username or password",
+      "Cleaner, more consistent page layouts on phones"
+    ]
+  }
+}

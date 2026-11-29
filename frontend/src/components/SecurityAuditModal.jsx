@@ -4,8 +4,11 @@ import { ShieldCheck, Lock, Download, Trash2 } from 'lucide-react';
 import Modal from './Modal';
 import { getAuditLogs, clearAuditLogs, exportAuditLogsCSV, logAuditEvent } from '../utils/auditLogger';
 import toast from 'react-hot-toast';
+import { biometricEnabled } from '../utils/biometricUnlock';
+import { auth } from '../utils/firebaseApp';
 
 export default function SecurityAuditModal({ isOpen, onClose }) {
+  const biometricOn = biometricEnabled(auth.currentUser?.uid);
   const [logs, setLogs] = useState([]);
   const [filter, setFilter] = useState('All');
 
@@ -82,10 +85,10 @@ export default function SecurityAuditModal({ isOpen, onClose }) {
 
           <div>
             <div style={{ fontSize: '0.7rem', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: 1 }}>BIOMETRICS / WEBAUTHN</div>
-            <div style={{ fontSize: '1rem', fontWeight: 700, color: localStorage.getItem('vm_webauthn_cred_id') ? 'var(--mm-success)' : 'var(--mm-warning)', marginTop: 2 }}>
-              {localStorage.getItem('vm_webauthn_cred_id') ? '✅ Enabled' : '⚡ PIN Protected'}
+            <div style={{ fontSize: '1rem', fontWeight: 700, color: biometricOn ? 'var(--mm-success)' : 'var(--mm-warning)', marginTop: 2 }}>
+              {biometricOn ? '✅ Enabled' : '⚡ PIN Protected'}
             </div>
-            <div style={{ fontSize: '0.68rem', color: 'var(--mm-text-3)', marginTop: 2 }}>FIDO2 Hardware passkey</div>
+            <div style={{ fontSize: '0.68rem', color: 'var(--mm-text-3)', marginTop: 2 }}>Fingerprint / face unlock</div>
           </div>
         </div>
 
