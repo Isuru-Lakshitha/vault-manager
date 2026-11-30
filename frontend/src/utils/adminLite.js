@@ -15,7 +15,9 @@ const adminClaims = new Map();
  * @returns {Promise<boolean>}
  */
 export const loadAdminClaim = async (user, { forceRefresh = false } = {}) => {
-  if (!user?.getIdTokenResult) return false;
+  if (!user) return false;
+  // No token to read: settle as not admin so nothing waits on this.
+  if (!user.getIdTokenResult) { if (!adminClaims.has(user.uid)) adminClaims.set(user.uid, false); return isSuperAdminUser(user); }
   try {
     // forceRefresh fetches a new token, so a claim set after sign-in shows up.
     const { claims } = await user.getIdTokenResult(forceRefresh);
