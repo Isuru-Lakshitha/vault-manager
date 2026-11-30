@@ -21,12 +21,31 @@ export const loadAdminClaim = async (user, { forceRefresh = false } = {}) => {
     const { claims } = await user.getIdTokenResult(forceRefresh);
     const isAdmin = claims?.admin === true;
     adminClaims.set(user.uid, isAdmin);
+    // Remembered so the next start knows at once (no verify-email flash).
+    // UI only: firestore.rules check the real claim.
+    try { localStorage.setItem(HINT_KEY + user.uid, isAdmin ? '1' : '0'); } catch { /* private mode */ }
     return isAdmin;
-  } catch { return adminClaims.get(user.uid) === true; }
+  } catch {
+    // Couldn't read the token (e.g. offline): keep the last known answer, or
+    // treat as not admin for now so the app never waits on this forever.
+    if (!adminClaims.has(user.uid) && hint(user.uid) === null) adminClaims.set(user.uid, false);
+    return isSuperAdminUser(user);
+  }
 };
 
-/** UI-only check (real enforcement is in firestore.rules). */
-export const isSuperAdminUser = (user) => !!user && adminClaims.get(user.uid) === true;
+const HINT_KEY = 'vm_admin_hint_';
+const hint = (uid) => { try { return localStorage.getItem(HINT_KEY + uid); } catch { return null; } };
+
+/** UI-only check (real enforcement is in firestore.rules). Before the token is
+ *  read this start, the last known answer for this account is used. */
+export const isSuperAdminUser = (user) => {
+  if (!user) return false;
+  if (adminClaims.has(user.uid)) return adminClaims.get(user.uid) === true;
+  return hint(user.uid) === '1';
+};
+
+/** Whether we know (from this start or a previous one) if this user is admin. */
+export const adminClaimKnown = (user) => !!user && (adminClaims.has(user.uid) || hint(user.uid) !== null);
 
 // system_config/global is mirrored to localStorage so the UI can read it
 // synchronously before Firestore has loaded.

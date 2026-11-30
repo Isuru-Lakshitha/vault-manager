@@ -143,6 +143,26 @@ test('loadAdminClaim with forceRefresh sees a claim set after sign-in', async ()
   assert.equal(admin.isSuperAdmin(user), true);
 });
 
+test('the admin answer is remembered so the next start needs no wait', async () => {
+  const user = { uid: 'hint_admin', email: 'h@example.com', getIdTokenResult: async () => ({ claims: { admin: true } }) };
+  assert.equal(admin.adminClaimKnown(user), false);
+  await admin.loadAdminClaim(user);
+  assert.equal(admin.adminClaimKnown(user), true);
+  assert.equal(storage.get('vm_admin_hint_hint_admin'), '1');
+  // Next start: only the stored hint exists for a user whose token isn't read yet.
+  storage.set('vm_admin_hint_next_start', '1');
+  const next = { uid: 'next_start', email: 'n@example.com' };
+  assert.equal(admin.adminClaimKnown(next), true);
+  assert.equal(admin.isSuperAdmin(next), true);
+  // Token can't be read and nothing is known: settles as not admin, never waits.
+  const offline = { uid: 'offline_user', getIdTokenResult: async () => { throw new Error('auth/network-request-failed'); } };
+  assert.equal(await admin.loadAdminClaim(offline), false);
+  assert.equal(admin.adminClaimKnown(offline), true);
+  const plain = { uid: 'hint_plain', email: 'p@example.com', getIdTokenResult: async () => ({ claims: {} }) };
+  await admin.loadAdminClaim(plain);
+  assert.equal(storage.get('vm_admin_hint_hint_plain'), '0');
+});
+
 test('system announcement publish, get, and clear', async () => {
   await admin.setSystemAnnouncement({ message: 'Scheduled Upgrade', level: 'warning' });
   const ann = admin.getSystemAnnouncement();

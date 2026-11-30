@@ -1,7 +1,7 @@
 import { useT } from '../i18n';
 import { removeItemWithUndo } from '../components/undoToast';
 import ToolMenu from '../components/ToolMenu';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useLiveData from '../utils/useLiveData';
 import { fetchAnalytics, fetchGoals, fetchBudgets, fetchBills, fetchRecurringTransactions, fetchExchangeRates, fetchCreditCards, recordNetWorthSnapshot, fetchNetWorthHistory, deleteTransaction, getCache, getCategorySpendFromMap } from '../utils/api';
@@ -39,7 +39,8 @@ import { getBackupHealthStatus, exportFullVaultBackup, snoozeBackupReminder } fr
 import OverviewView from './dashboard/OverviewView';
 import { isInternalMove } from '../utils/ledgerReporting.js';
 import SpendingLimitsSection from './dashboard/SpendingLimitsSection';
-import NetWorthSection from './dashboard/NetWorthSection';
+// Charts load only when the Detailed view opens.
+const NetWorthSection = lazy(() => import('./dashboard/NetWorthSection'));
 import { optimisticUid } from '../utils/lastSession';
 
 const COLORS = ['#4ade80','#a78bfa','#818cf8','#fb923c','#fbbf24'];
@@ -1008,7 +1009,7 @@ const Dashboard = () => {
 
             </section>
 
-            <NetWorthSection COLORS={COLORS} CustomTooltip={CustomTooltip} accounts={accounts} assetData={assetData} health={health} incomeExpenseData={incomeExpenseData} loans={loans} netWorth={netWorth} netWorthTrajectory={netWorthTrajectory} netWorthTrend={netWorthTrend} recentTxns={recentTxns} setShowNWBreakdown={setShowNWBreakdown} spendingStreak={spendingStreak} totalAssets={totalAssets} totalLiabilities={totalLiabilities} />
+            <Suspense fallback={null}><NetWorthSection COLORS={COLORS} CustomTooltip={CustomTooltip} accounts={accounts} assetData={assetData} health={health} incomeExpenseData={incomeExpenseData} loans={loans} netWorth={netWorth} netWorthTrajectory={netWorthTrajectory} netWorthTrend={netWorthTrend} recentTxns={recentTxns} setShowNWBreakdown={setShowNWBreakdown} spendingStreak={spendingStreak} totalAssets={totalAssets} totalLiabilities={totalLiabilities} /></Suspense>
 
             <section className="dash-group">
             <h2 className="dash-section-title">Spending</h2>

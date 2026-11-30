@@ -3,7 +3,6 @@ import { updateRecurringTransaction } from '../../utils/api';
 import { todayYMD } from '../../utils/dates';
 import { TrendingUp, TrendingDown, Landmark, Activity, Zap, ChevronDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import AnimatedCounter from '../../components/AnimatedCounter';
-import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 import { motion } from 'framer-motion';
 import { formatCurrency, haptic } from '../../utils/format';
 import getCategoryEmoji from '../../utils/categoryEmoji';
@@ -12,6 +11,21 @@ import toast from 'react-hot-toast';
 // Three.js coin stacks (own chunk, loaded with the Dashboard).
 import { isLiteEffects } from '../../utils/perfMode';
 const CoinStacksScene = lazy(() => import('../../three/CoinStacksScene'));
+
+// Tiny net-worth trend line as plain SVG: the charting library (~466 KB) is no
+// longer needed to open the Dashboard.
+function Sparkline({ values }) {
+  const min = Math.min(...values), max = Math.max(...values), span = max - min || 1;
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * 100, 37 - ((v - min) / span) * 33]);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
+  return (
+    <svg viewBox="0 0 100 40" preserveAspectRatio="none" width="100%" height="100%">
+      <defs><linearGradient id="dashNwGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--dash-accent)" stopOpacity={0.35} /><stop offset="100%" stopColor="var(--dash-accent)" stopOpacity={0} /></linearGradient></defs>
+      <path d={`${line} L100 40 L0 40 Z`} fill="url(#dashNwGrad)" />
+      <path d={line} fill="none" stroke="var(--dash-accent)" strokeWidth={2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 // Dashboard → the Overview view (net worth, safe-to-spend, monthly KPIs, recent activity).
 export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, netWorth, netWorthTrend, recentTxns, recurringRules, safeToSpendData, savingsRate, setPopupTx, setRecurringRules, setShowAdvancedInsights, setShowNWBreakdown, setSummaryPopup, showAdvancedInsights, t, totalAssets, totalLiabilities }) {
@@ -67,12 +81,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
             </div>
             {netWorthTrend.length > 1 && (
               <div className="dash-nw-spark z1" aria-hidden="true">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={netWorthTrend} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
-                    <defs><linearGradient id="dashNwGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="var(--dash-accent)" stopOpacity={0.35}/><stop offset="100%" stopColor="var(--dash-accent)" stopOpacity={0}/></linearGradient></defs>
-                    <Area type="monotone" dataKey="Net Worth" stroke="var(--dash-accent)" strokeWidth={2} fill="url(#dashNwGrad)" dot={false} isAnimationActive />
-                  </AreaChart>
-                </ResponsiveContainer>
+                <Sparkline values={netWorthTrend.map(d => Number(d['Net Worth']) || 0)} />
               </div>
             )}
             <span className="dash-hint z1">{t('dash.breakdown')} <ArrowRight size={13} /></span>

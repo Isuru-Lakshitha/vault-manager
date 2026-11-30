@@ -21,7 +21,7 @@ import PWAUpdateBanner from './components/PWAUpdateBanner';
 import { useStealthMode } from './utils/format';
 import { auth } from './utils/firebaseApp';
 import { loadApi, apiIfLoaded, loadAdmin, adminIfStarted, loadNotifications } from './utils/lazyData';
-import { getMaintenanceMode, isSuperAdminUser as isSuperAdmin, loadAdminClaim } from './utils/adminLite';
+import { getMaintenanceMode, isSuperAdminUser as isSuperAdmin, loadAdminClaim, adminClaimKnown } from './utils/adminLite';
 import { getSessionTimeoutMinutes } from './utils/sessionTimeout';
 import { signOutAndClear, clearAfterSessionEnded, cancelPendingOfflineWipe } from './utils/signOut';
 import { mergeClosedMonths } from './utils/closedMonths';
@@ -95,6 +95,15 @@ const Recurring = lazyWithRetry(pageImporters.Recurring);
 const AdminPanel = lazyWithRetry(() => import('./pages/AdminPanel'));
 const Privacy = lazyWithRetry(() => import('./pages/Privacy'));
 const GlobalSearch = lazyWithRetry(() => import('./components/GlobalSearch'));
+
+// Dialogs load their code the first time they open (a lazy component starts
+// loading as soon as it renders, even closed: ~15 unopened dialogs were being
+// fetched and parsed at every start). Kept mounted after that so closing animates.
+function WhenOpened({ open, children }) {
+  const seen = useRef(false);
+  if (open) seen.current = true;
+  return seen.current ? children : null;
+}
 
 // Warm all main route chunks after initial paint so switching pages never waits on network I/O
 let _chunksPreloaded = false;
@@ -463,8 +472,11 @@ function App() {
       if (user) {
         signedInUid = user.uid;
         setOptimisticUser(null);
-        // Admin comes from a custom claim on the ID token; re-render once known.
-        loadAdminClaim(user).then(isAdmin => { if (isAdmin) setAdminTick(n => n + 1); }).catch(() => {});
+        // Re-render once the admin claim is known (it decides the verify-email screen).
+        loadAdminClaim(user).then(isAdmin => {
+          if (isAdmin) rememberSession(user.uid, true);
+          setAdminTick(n => n + 1);
+        }).catch(() => setAdminTick(n => n + 1));
         cancelPendingOfflineWipe();
         setIsAuthenticated(true);
         setIsInitializing(false);
@@ -607,6 +619,11 @@ function App() {
   const isEmailVerified = auth.currentUser
     ? (auth.currentUser.emailVerified || auth.currentUser.isAnonymous || isSuperAdmin(auth.currentUser))
     : (!!optimisticUser && optimisticVerified());
+  // Unverified but maybe the admin (exempt): wait for the claim instead of
+  // flashing the verify screen for a moment on every start.
+  if (!isEmailVerified && auth.currentUser && !auth.currentUser.isAnonymous && !adminClaimKnown(auth.currentUser)) {
+    return <AppSplash icon={<Landmark size={28} />} />;
+  }
   if (!isEmailVerified) {
     return (
       <EmailVerification
@@ -861,40 +878,40 @@ function App() {
         </main>
       </div>
       <Suspense fallback={null}>
-        <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+        <WhenOpened open={searchOpen}><GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <CurrencyConverterModal isOpen={currencyConverterOpen} onClose={() => setCurrencyConverterOpen(false)} />
+        <WhenOpened open={currencyConverterOpen}><CurrencyConverterModal isOpen={currencyConverterOpen} onClose={() => setCurrencyConverterOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <RulesManagerModal isOpen={rulesManagerOpen} onClose={() => setRulesManagerOpen(false)} />
+        <WhenOpened open={rulesManagerOpen}><RulesManagerModal isOpen={rulesManagerOpen} onClose={() => setRulesManagerOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <AICoPilotModal isOpen={aiCoPilotOpen} onClose={() => setAiCoPilotOpen(false)} />
+        <WhenOpened open={aiCoPilotOpen}><AICoPilotModal isOpen={aiCoPilotOpen} onClose={() => setAiCoPilotOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <TaxCapitalGainsModal isOpen={taxSuiteOpen} onClose={() => setTaxSuiteOpen(false)} />
+        <WhenOpened open={taxSuiteOpen}><TaxCapitalGainsModal isOpen={taxSuiteOpen} onClose={() => setTaxSuiteOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <SplitSettleModal isOpen={splitSettleOpen} onClose={() => setSplitSettleOpen(false)} />
+        <WhenOpened open={splitSettleOpen}><SplitSettleModal isOpen={splitSettleOpen} onClose={() => setSplitSettleOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <InvoiceModal isOpen={invoicesOpen} onClose={() => setInvoicesOpen(false)} />
+        <WhenOpened open={invoicesOpen}><InvoiceModal isOpen={invoicesOpen} onClose={() => setInvoicesOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <BankSyncModal isOpen={bankSyncOpen} onClose={() => setBankSyncOpen(false)} />
+        <WhenOpened open={bankSyncOpen}><BankSyncModal isOpen={bankSyncOpen} onClose={() => setBankSyncOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <CashFlowCalendarModal isOpen={cashCalendarOpen} onClose={() => setCashCalendarOpen(false)} />
+        <WhenOpened open={cashCalendarOpen}><CashFlowCalendarModal isOpen={cashCalendarOpen} onClose={() => setCashCalendarOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <FIREPlannerModal isOpen={firePlannerOpen} onClose={() => setFirePlannerOpen(false)} />
+        <WhenOpened open={firePlannerOpen}><FIREPlannerModal isOpen={firePlannerOpen} onClose={() => setFirePlannerOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <ReceiptScannerModal isOpen={receiptScannerOpen} onClose={() => setReceiptScannerOpen(false)} />
+        <WhenOpened open={receiptScannerOpen}><ReceiptScannerModal isOpen={receiptScannerOpen} onClose={() => setReceiptScannerOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <OnboardingWizardModal
+        <WhenOpened open={onboardingOpen}><OnboardingWizardModal
           isOpen={onboardingOpen}
           onClose={() => {
             setOnboardingOpen(false);
@@ -902,10 +919,10 @@ function App() {
               localStorage.setItem('vm_onboarded', 'true');
             } catch {}
           }}
-        />
+        /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <SecurityAuditModal isOpen={securityAuditOpen} onClose={() => setSecurityAuditOpen(false)} />
+        <WhenOpened open={securityAuditOpen}><SecurityAuditModal isOpen={securityAuditOpen} onClose={() => setSecurityAuditOpen(false)} /></WhenOpened>
       </Suspense>
       <Toaster
         position={isMobile ? 'top-center' : 'bottom-right'}

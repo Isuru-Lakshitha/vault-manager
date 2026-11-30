@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, CheckCircle, AlertTriangle, X, ShieldAlert, Clock } from 'lucide-react';
@@ -21,6 +22,8 @@ const KIND_HREF = {
 const AlertCenter = () => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [anchor, setAnchor] = useState({ top: 64, left: 10, width: 320 });
+  const panelRef = useRef(null);
   const [alerts, setAlerts] = useState([]);
   const uid = auth.currentUser?.uid || null;
   const [alertState, setAlertState] = useState(() => loadAlertState(uid));
@@ -62,12 +65,22 @@ const AlertCenter = () => {
   // Handle clicking outside to close
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (containerRef.current && !containerRef.current.contains(e.target)) {
+      if (containerRef.current && !containerRef.current.contains(e.target) && !panelRef.current?.contains(e.target)) {
         setIsOpen(false);
       }
     };
-    if (isOpen) document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    // The panel is placed once when it opens; close it if the screen changes.
+    const close = () => setIsOpen(false);
+    if (isOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      window.addEventListener('resize', close);
+      window.addEventListener('orientationchange', close);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('resize', close);
+      window.removeEventListener('orientationchange', close);
+    };
   }, [isOpen]);
 
   const commit = (next) => { setAlertState(next); saveAlertState(uid, next); };
@@ -83,10 +96,25 @@ const AlertCenter = () => {
   const merged = [...derived, ...alerts];
   const activeAlerts = filterVisible(merged.filter((a, i) => merged.findIndex(x => x.id === a.id) === i), alertState);
 
+  // The panel is portalled to <body> and placed under the bell: the mobile
+  // header's icon row scrolls sideways (overflow: auto), which clipped it.
+  const toggle = () => {
+    if (!isOpen) {
+      const r = containerRef.current?.getBoundingClientRect();
+      if (r) {
+        // Line the panel up with the bell, but always keep it on screen.
+        const vw = window.innerWidth, width = Math.min(320, vw - 20);
+        const left = Math.min(Math.max(10, r.right - width), vw - width - 10);
+        setAnchor({ top: Math.round(r.bottom + 8), left: Math.round(left), width });
+      }
+    }
+    setIsOpen(!isOpen);
+  };
+
   return (
     <div ref={containerRef} style={{ position: 'relative' }}>
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggle}
         className="menu-toggle"
         style={{ position: 'relative' }}
         title="Alerts"
@@ -118,17 +146,19 @@ const AlertCenter = () => {
         )}
       </button>
 
-      <AnimatePresence>
+      {createPortal(<AnimatePresence>
         {isOpen && (
           <motion.div
+            ref={panelRef}
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.95 }}
             transition={{ duration: 0.2 }}
             style={{
-              position: 'absolute',
-              top: '120%', right: 0,
-              width: 'min(320px, calc(100vw - 1.25rem))',
+              position: 'fixed',
+              top: anchor.top, left: anchor.left,
+              width: anchor.width,
+              maxHeight: `calc(100dvh - ${anchor.top + 16}px)`,
               maxWidth: 'calc(100vw - 1.25rem)',
               background: 'var(--bg-surface)',
               backdropFilter: 'blur(16px)',
@@ -136,7 +166,7 @@ const AlertCenter = () => {
               borderRadius: 16,
               boxShadow: '0 12px 40px rgba(0,0,0,0.6)',
               zIndex: 1000,
-              overflow: 'hidden'
+              overflowY: 'auto'
             }}
           >
             <div style={{ padding: '1rem', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -229,7 +259,7 @@ const AlertCenter = () => {
             </div>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>, document.body)}
     </div>
   );
 };

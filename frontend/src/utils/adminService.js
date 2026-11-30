@@ -11,10 +11,10 @@ import {
 } from './api';
 import { todayYMD } from './dates';
 
-import { SUPER_ADMIN_EMAIL, isSuperAdminUser, loadAdminClaim, CONFIG_CACHE_KEY, readConfigCache, getMaintenanceMode } from './adminLite.js';
+import { SUPER_ADMIN_EMAIL, isSuperAdminUser, loadAdminClaim, adminClaimKnown, CONFIG_CACHE_KEY, readConfigCache, getMaintenanceMode } from './adminLite.js';
 import { saveFile } from './saveFile.js';
 
-export { SUPER_ADMIN_EMAIL, getMaintenanceMode, loadAdminClaim };
+export { SUPER_ADMIN_EMAIL, getMaintenanceMode, loadAdminClaim, adminClaimKnown };
 
 /**
  * Checks whether the currently authenticated user (or provided user) is the Super Admin.
