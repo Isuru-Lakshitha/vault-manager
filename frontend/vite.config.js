@@ -16,7 +16,7 @@ export default defineConfig({
       injectRegister: 'auto',
 
       // Assets to always precache (app shell)
-      includeAssets: ['icon-192.png', 'icon-512.png', 'icon-apple.png', 'favicon.ico'],
+      includeAssets: ['icon-192.png', 'icon-512.png', 'icon-apple.png', 'favicon.svg'],
 
       workbox: {
         clientsClaim: true,   // New SW takes over all tabs immediately
@@ -25,16 +25,16 @@ export default defineConfig({
 
         // Precache the app shell (all core JS/CSS chunks built by Vite)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', 'icon.jpg'],
+        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', 'icon.jpg'],
 
         // Max precache file size (3 MB)
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 
         // Runtime caching rules
         runtimeCaching: [
-          // Heavy chart library chunk — cached on demand via StaleWhileRevalidate instead of upfront precaching
+          // Heavy chart and 3D (three, wide screens only) chunks — cached on demand via StaleWhileRevalidate instead of upfront precaching
           {
-            urlPattern: /\/assets\/charts-.*\.js$/i,
+            urlPattern: /\/assets\/(charts|three)-.*\.js$/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'lazy-chart-chunks',

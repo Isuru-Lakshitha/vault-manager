@@ -269,7 +269,17 @@ export const reconcileBalance = async (id, expectedBalance, actualBalance, note)
 };
 
 export const deleteAccount = async (id) => {
-  const transactions = await fetchCollection('transactions');
+  // Read fresh from the server, not the cache, so a transaction added on another
+  // device can't be left pointing at a deleted account.
+  const uid = await getUserId();
+  let snap;
+  try {
+    snap = await getDocsFromServer(query(collection(db, 'transactions'), where('uid', '==', uid)));
+  } catch (err) {
+    if (err?.code === 'unavailable') throw new Error('Connect to the internet to delete an account.');
+    throw err;
+  }
+  const transactions = snap.docs.map(d => d.data());
   if (transactions.some(t => String(t.from_account_id) === String(id) || String(t.to_account_id) === String(id)))
     throw new Error('This account has transaction history. Keep it to preserve your ledger.');
   const result = await deleteDoc(doc(db, 'accounts', String(id)));

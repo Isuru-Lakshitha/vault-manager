@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { mulMoney } from '../utils/money.js';
 import 'framer-motion';
 import { FileText, Download, Percent, Calendar, Search } from 'lucide-react';
 import Modal from './Modal';
@@ -81,7 +82,7 @@ export default function TaxCapitalGainsModal({ isOpen, onClose }) {
     return deductibleTxs.reduce((sum, t) => sum + toBase(parseFloat(t.amount) || 0, t.currency), 0);
   }, [deductibleTxs, toBase]);
 
-  const estimatedTaxSavings = totalDeductions * (taxBracket / 100);
+  const estimatedTaxSavings = mulMoney(totalDeductions, taxBracket / 100);
 
   // Capital Gains calculations from investments
   const capitalGainsData = useMemo(() => {

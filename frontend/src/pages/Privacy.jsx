@@ -1,10 +1,21 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ShieldCheck, Lock, Database, Download, Trash2, ArrowLeft } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ShieldCheck, Lock, Database, Download, Trash2, ArrowLeft, Globe } from 'lucide-react';
 import PageWrapper from '../components/PageWrapper';
+
+// Public address for deletion requests from people who can't open the app.
+// Shown on /privacy#delete, which is the web deletion link given to Google Play.
+const CONTACT_EMAIL = 'sandipasana789@gmail.com';
 
 const Privacy = () => {
   const navigate = useNavigate();
+  const { hash } = useLocation();
+
+  // Jump to a section when the page is opened with a link like /privacy#delete.
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
 
   const sections = [
     {
@@ -34,8 +45,17 @@ const Privacy = () => {
     {
       icon: Trash2,
       color: '#f87171',
+      id: 'delete',
       title: '5. Your Right to Permanent Account Deletion',
-      body: 'You can permanently delete your account and all associated cloud documents at any time from Settings → Account & Data Rights ("Delete My Account & Data"). This action erases your Firestore collections, subcollections, preferences, and authentication credentials.',
+      body: 'You can permanently delete your account and all associated cloud documents at any time from Settings → Account & Data Rights ("Delete My Account & Data"). This action erases your Firestore collections, subcollections, preferences, and authentication credentials.'
+        + (CONTACT_EMAIL ? ` If you can no longer open the app, email ${CONTACT_EMAIL} from the address you signed up with and ask for your account to be deleted. We delete the account and all its data within 30 days and confirm by email.` : ''),
+    },
+    {
+      icon: Globe,
+      color: '#a78bfa',
+      id: 'third-parties',
+      title: '6. Outside Services the App Contacts',
+      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Receipt scanning runs on your device, and the first scan downloads the text-recognition files.',
     },
   ];
 
@@ -107,6 +127,7 @@ const Privacy = () => {
             return (
               <div
                 key={sec.title}
+                id={sec.id}
                 style={{
                   padding: '1.25rem 1.4rem',
                   borderRadius: 14,

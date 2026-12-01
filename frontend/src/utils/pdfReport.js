@@ -1,6 +1,6 @@
 import { formatCurrency, getCurrency } from './format';
 import { computeBalanceSheet, baseConverter } from './balanceSheet.js';
-import { addMoney, subMoney } from './money.js';
+import { addMoney, subMoney, mulMoney } from './money.js';
 import { invoiceTotals, lineAmount } from './invoiceTotals.js';
 import { toYMD, todayYMD } from './dates';
 import { isInternalMove } from './ledgerReporting.js';
@@ -421,14 +421,14 @@ export const generateTaxSchedulePDF = async ({ taxYear, transactions = [], taxBr
 
   const fmt = (v) => formatCurrency(v, { ignoreStealth: true });
   const now = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const totalDeductions = transactions.reduce((s, t) => s + (parseFloat(t.amount) || 0), 0);
-  const estimatedSavings = totalDeductions * (taxBracket / 100);
+  const totalDeductions = addMoney(...transactions.map(t => parseFloat(t.amount) || 0));
+  const estimatedSavings = mulMoney(totalDeductions, taxBracket / 100);
 
   // Group by tax category
   const byCategory = {};
   transactions.forEach(t => {
     const cat = t.tax_category || 'Business Expense';
-    byCategory[cat] = (byCategory[cat] || 0) + (parseFloat(t.amount) || 0);
+    byCategory[cat] = addMoney(byCategory[cat] || 0, parseFloat(t.amount) || 0);
   });
 
   const el = document.createElement('div');

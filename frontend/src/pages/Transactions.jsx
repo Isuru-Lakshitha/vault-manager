@@ -955,12 +955,18 @@ const Transactions = () => {
     }
   };
 
-  const accountOptions = accounts.map(a => ({ value: a.id, label: `${a.name}` }));
-  const toAccountOptions = [
+  const accountOptions = useMemo(
+    () => accounts.map(a => ({ value: a.id, label: `${a.name}` })),
+    [accounts]
+  );
+  const toAccountOptions = useMemo(() => [
     ...accounts.map(a => ({ value: `account_${a.id}`, label: `💳 ${a.name}` })),
     ...loans.filter(l => l.status === 'Active').map(l => ({ value: `loan_${l.id}`, label: `🏦 Loan: ${l.item_name}` }))
-  ];
-  const uniqueCategories = [...new Set(transactions.map(tx => tx.category).filter(Boolean))];
+  ], [accounts, loans]);
+  const uniqueCategories = useMemo(
+    () => [...new Set(transactions.map(tx => tx.category).filter(Boolean))],
+    [transactions]
+  );
 
   const formatGroupDate = (d) => {
     if (!d || d === 'Unknown') return d;
