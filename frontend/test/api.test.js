@@ -1,7 +1,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-let records, sequence, failCommit, failReads;
+let records, sequence, failCommit, failReads, readGate = null;
 const storage = new Map();
 Object.defineProperty(globalThis, 'localStorage', { value: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) }, configurable: true });
 const snapshot = (path, source = records) => ({ exists:()=>source.has(path), data:()=>structuredClone(source.get(path)), id:path.split('/').at(-1) });
@@ -16,6 +16,11 @@ const adapter = {
   if (failReads) throw new Error('Offline');
   const docs=[...records.keys()].filter(key=>key.startsWith(ref.path+'/') && !key.slice(ref.path.length+1).includes('/'))
     .filter(key=>(ref.filters||[]).every(f=>records.get(key)[f.field]===f.value)).map(key=>snapshot(key));
+  if (readGate) { // lets a test hold a read open while data changes; the read sees data as it was
+    const held = docs.map(d => { const data = d.data(); return { ...d, data: () => structuredClone(data) }; });
+    await readGate;
+    return { docs: held, empty: held.length === 0 };
+  }
   return {docs,empty:docs.length===0};
  },
  runTransaction:async (_,callback)=>{
@@ -515,4 +520,19 @@ test('problem reports mask uid, emails and document ids', () => {
   assert.doesNotMatch(out, /x7Kq9Lm2Np4Rs6Tu8Vw0Yz/);
   assert.match(out, /users\/<uid>\/bills\/<id>/);
   assert.equal(scrubReportText('Budget amount must be positive', uid), 'Budget amount must be positive');
+});
+
+test('a change during a slow first load is not hidden by the old load', async () => {
+  let release; readGate = new Promise(r => { release = r; });
+  const slow = api.fetchAccounts(); // first load reads balance 1000, then waits
+  await new Promise(r => setTimeout(r, 0));
+  readGate = null;
+  records.set('accounts/bank', { uid: 'alice', balance: 750 }); // data changes meanwhile
+  api.invalidateCache('accounts');
+  const fresh = api.fetchAccounts();
+  release();
+  await slow;
+  assert.equal((await fresh).find(a => a.id === 'bank').balance, 750);
+  // and the old load must not have overwritten the cache
+  assert.equal((await api.fetchAccounts()).find(a => a.id === 'bank').balance, 750);
 });

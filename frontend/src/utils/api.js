@@ -22,6 +22,15 @@ const _inflight = {}; // deduplicates concurrent fetches for the same key
 const CACHE_TTL = 600_000; // 10 minutes (only for keys WITHOUT a live listener)
 const _live = {};      // key -> unsubscribe fn for active onSnapshot listener
 const _liveReady = {}; // key -> promise resolved after the first snapshot arrives
+const _keyVersion = {}; // key -> bumped on every invalidation, so a load that started earlier can't save old data
+
+// Forget a key's cached data AND any load already running for it. A load that
+// started before this call may finish later; its result must not be cached.
+const _dropKey = (key) => {
+  delete _cache[key];
+  delete _inflight[key];
+  _keyVersion[key] = (_keyVersion[key] || 0) + 1;
+};
 
 // Broadcast that data for `key` changed — pages subscribed via useLiveData re-render silently
 const _emit = (key) => {
@@ -31,6 +40,8 @@ const _emit = (key) => {
 // SWR cachedFetch: returns cached data instantly; live keys are always fresh
 const cachedFetch = async (key, fetcher) => {
   const epoch = cacheEpoch;
+  const version = _keyVersion[key] || 0;
+  const current = () => epoch === cacheEpoch && version === (_keyVersion[key] || 0);
   const now = Date.now();
   const cached = _cache[key];
 
@@ -38,12 +49,12 @@ const cachedFetch = async (key, fetcher) => {
   const revalidate = () => {
     if (_inflight[key]) return;
     const promise = fetcher().then(data => {
-      if (epoch !== cacheEpoch) return data;
+      if (!current()) return data;
       _cache[key] = { data, ts: Date.now() };
       delete _inflight[key];
       _emit(key);
       return data;
-    }).catch(() => { if (epoch === cacheEpoch) delete _inflight[key]; });
+    }).catch(() => { if (current()) delete _inflight[key]; });
     _inflight[key] = promise;
   };
 
@@ -62,11 +73,11 @@ const cachedFetch = async (key, fetcher) => {
   // No cache at all — must fetch and wait
   if (_inflight[key]) return _inflight[key];
   const promise = fetcher().then(data => {
-    if (epoch !== cacheEpoch) return data;
+    if (!current()) return data;
     _cache[key] = { data, ts: Date.now() };
     delete _inflight[key];
     return data;
-  }).catch(err => { if (epoch === cacheEpoch) delete _inflight[key]; throw err; });
+  }).catch(err => { if (current()) delete _inflight[key]; throw err; });
   _inflight[key] = promise;
   return promise;
 };
@@ -125,7 +136,7 @@ export const invalidateCache = (...keys) => {
     Object.keys(_inflight).forEach(k => delete _inflight[k]);
     Object.keys(_cache).forEach(k => delete _cache[k]);
   } else {
-    keys.forEach(k => { if (!_live[k]) delete _cache[k]; });
+    keys.forEach(k => { if (!_live[k]) _dropKey(k); });
   }
 };
 
@@ -299,7 +310,7 @@ export const fetchTransactions = async () => cachedFetch('transactions', async (
 
 // Use confirmed writes for financial mutations; failed requests never leave invented balances in cache.
 const refreshLedger = () => {
-  for (const key of ['transactions', 'accounts', 'analytics']) delete _cache[key];
+  for (const key of ['transactions', 'accounts', 'analytics']) _dropKey(key);
   _emit('transactions');
 };
 const assertEditable = (data) => {
@@ -937,7 +948,7 @@ export const payRecurringRule = async (rule, paymentData = {}) => {
   });
 
   for (const key of ['transactions', 'accounts', 'analytics', 'recurring', 'loans']) {
-    delete _cache[key];
+    _dropKey(key);
   }
   refreshLedger();
   return { success: true, alreadyPaid, updates, transactionId };
@@ -1970,7 +1981,7 @@ export const startLiveSync = (uid) => {
       const docs = snap.docs.map(d => ({ ...d.data(), id: String(d.id) }));
       _cache[key] = { data: map ? map(docs) : docs, ts: Date.now() };
       // Derived data must be recomputed from the fresh base data
-      if (_ANALYTICS_DEPS.includes(key)) delete _cache.analytics;
+      if (_ANALYTICS_DEPS.includes(key)) _dropKey('analytics');
       resolveReady();
       _emit(key);
     }, (err) => {
@@ -2094,6 +2105,7 @@ export const saveRule = async (ruleData) => {
   const uid = await getUserId();
   if (!uid) throw new Error('Sign in to continue');
   const existing = await fetchRules();
+  _dropKey('rules'); // a reload started before this save must not overwrite it
   _cache['rules'] = { data: existing, ts: Date.now() };
   const id = ruleData.id || `rule_${Date.now()}`;
   const payload = { ...ruleData, id, updated_at: new Date().toISOString() };
@@ -2160,6 +2172,7 @@ export const saveSharedTab = async (tabData) => {
   const uid = await getUserId();
   if (!uid) throw new Error('Sign in to continue');
   const existing = await fetchSharedTabs();
+  _dropKey('shared_tabs'); // a reload started before this save must not overwrite it
   _cache['shared_tabs'] = { data: existing, ts: Date.now() };
   const id = tabData.id || `tab_${Date.now()}`;
   const payload = { ...tabData, id, updated_at: new Date().toISOString() };
@@ -2241,6 +2254,7 @@ export const saveIou = async (iouData) => {
   const uid = await getUserId();
   if (!uid) throw new Error('Sign in to continue');
   const existing = await fetchIous();
+  _dropKey('ious'); // a reload started before this save must not overwrite it
   _cache['ious'] = { data: existing, ts: Date.now() };
   const id = iouData.id || `iou_${Date.now()}`;
   const payload = { ...iouData, id, uid, updated_at: new Date().toISOString() };
@@ -2351,6 +2365,7 @@ export const saveInvoice = async (invoiceData) => {
     txn.set(ref, payload);
   });
   const saved = [...existing.filter(item => item.id !== id), payload];
+  _dropKey('invoices'); // a reload started before this save must not overwrite it
   _cache.invoices = {data:saved,ts:Date.now()};
   try { localStorage.setItem(`vm_invoices:${uid}`, JSON.stringify(saved)); } catch {}
   _emit('invoices');
