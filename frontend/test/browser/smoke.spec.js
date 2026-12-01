@@ -115,7 +115,7 @@ test('Diagnostics lists logged errors, offers a report and can clear them', asyn
   await page.locator('summary').filter({ hasText: 'Diagnostics' }).click();
   await expect(page.getByText('No problems recorded')).toBeVisible();
   await page.evaluate(async () => {
-    const { logError } = await import('/src/utils/errorLogger.js');
+    const { logError } = window.__vmErrorLogger;
     await logError(new Error('Test failure for diagnostics'), { context: 'smoke-test' });
   });
   await page.getByRole('button', { name: 'Refresh' }).click();

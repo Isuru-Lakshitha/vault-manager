@@ -5,7 +5,7 @@ test('goals: deposit moves money from an account into the goal', async ({ page }
   await page.route('https://api.frankfurter.dev/**', (route) => route.fulfill({ json: [{ base: 'LKR', quote: 'USD', rate: 0.003, date: '2026-10-21' }] }));
   await page.goto('/test/browser/goals');
   await page.evaluate(async () => {
-    const api = await import('/src/utils/api.js');
+    const api = window.__vmApi;
     await api.createGoal({ name: 'Trip', target_amount: 1000, current_amount: 0, deadline: '2027-12-31' });
     api.invalidateCache();
     window.dispatchEvent(new CustomEvent('vm:data-changed', { detail: { key: 'goals' } }));
@@ -17,7 +17,7 @@ test('goals: deposit moves money from an account into the goal', async ({ page }
   await dialog.getByRole('button', { name: '+ Add Deposit' }).click();
   await expect(dialog).toBeHidden();
   const goal = await page.evaluate(async () => {
-    const api = await import('/src/utils/api.js');
+    const api = window.__vmApi;
     api.invalidateCache();
     return (await api.fetchGoals()).find((g) => g.name === 'Trip');
   });

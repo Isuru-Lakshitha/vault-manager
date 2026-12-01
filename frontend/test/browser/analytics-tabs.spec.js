@@ -8,7 +8,7 @@ test('analytics: overview, cash flow, categories, trends and weekday tabs render
   await page.route('https://api.frankfurter.dev/**', (route) => route.fulfill({ json: [{ base: 'LKR', quote: 'USD', rate: 0.003, date: '2026-10-21' }] }));
   await page.goto('/test/browser/accounts');
   await page.evaluate(async () => {
-    const api = await import('/src/utils/api.js');
+    const api = window.__vmApi;
     const d = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return x.toISOString().slice(0, 10); };
     for (const [n, type, amount, category] of [[1, 'Income', 5000, 'Salary'], [2, 'Expense', 420, '🍔 Food'], [5, 'Expense', 120, 'Transport'], [12, 'Expense', 900, 'Rent'], [40, 'Expense', 300, '🍔 Food']]) {
       await api.createTransaction({ type, amount, category, notes: category, date: d(n), ...(type === 'Income' ? { to_account_id: 'bank' } : { from_account_id: 'bank' }) });

@@ -14,7 +14,7 @@ test('transactions: adding through the form saves it and debits the account', as
   await expect(page.getByText('Groceries test').filter({ visible: true }).first()).toBeVisible();
 
   const balance = () => page.evaluate(async () => {
-    const api = await import('/src/utils/api.js');
+    const api = window.__vmApi;
     api.invalidateCache();
     return (await api.fetchAccounts()).find((a) => a.id === 'bank').balance;
   });

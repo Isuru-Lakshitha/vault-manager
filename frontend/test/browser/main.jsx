@@ -27,6 +27,14 @@ import OfflineBanner from '../../src/components/OfflineBanner';
 import '../../src/styles/index.css';
 import { closeTopBackLayer } from '../../src/utils/backLayers';
 import EmailVerification from '../../src/components/EmailVerification';
+import * as appApi from '../../src/utils/api';
+import * as appErrorLogger from '../../src/utils/errorLogger';
+// Tests reach the app's own module copies through these. A test that ran
+// import('/src/utils/api.js') itself could get a second copy (with its own
+// cache) once the dev server has seen a file change, and its data would never
+// reach the page.
+window.__vmApi = appApi;
+window.__vmErrorLogger = appErrorLogger;
 export function Fixture() {
  const [quick,setQuick]=useState(false);
  const mainRef=useRef(null);

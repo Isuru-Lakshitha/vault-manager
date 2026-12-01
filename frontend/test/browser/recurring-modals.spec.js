@@ -14,7 +14,7 @@ test('recurring: track-loan modal opens and closes; pay modal records a payment'
   await expect(loan).toBeHidden();
 
   await page.evaluate(async () => {
-    const api = await import('/src/utils/api.js');
+    const api = window.__vmApi;
     await api.createRecurringTransaction({ type: 'Expense', amount: 45, notes: 'Internet', category: 'Bills', day_of_month: 25, from_account_id: 'bank' });
     api.invalidateCache();
     window.dispatchEvent(new CustomEvent('vm:data-changed', { detail: { key: 'recurring' } }));
@@ -25,7 +25,7 @@ test('recurring: track-loan modal opens and closes; pay modal records a payment'
   await pay.getByRole('button', { name: /Confirm & Deduct/ }).click();
   await expect(pay).toBeHidden();
   const balance = await page.evaluate(async () => {
-    const api = await import('/src/utils/api.js');
+    const api = window.__vmApi;
     api.invalidateCache();
     return (await api.fetchAccounts()).find((a) => a.id === 'bank').balance;
   });

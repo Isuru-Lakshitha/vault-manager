@@ -29,7 +29,7 @@ test('Dashboard coin stacks and Analytics bars render with real data', async ({ 
   const errors = watch(page);
   await page.goto('/test/browser/accounts');
   await page.evaluate(async () => {
-    const api = await import('/src/utils/api.js');
+    const api = window.__vmApi;
     const now = new Date();
     for (let k = 0; k < 3; k++) {
       const d = new Date(now.getFullYear(), now.getMonth() - k, 10).toISOString().slice(0, 10);
