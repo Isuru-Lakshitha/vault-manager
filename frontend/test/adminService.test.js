@@ -66,6 +66,23 @@ const adminAdapter = {
     firestoreDocs.delete(ref.path);
   },
   onSnapshot: () => () => {},
+  // All-or-nothing like Firestore: a failing commit applies none of its writes.
+  writeBatch: () => {
+    const ops = [];
+    return {
+      set: (ref, data) => ops.push(() => firestoreDocs.set(ref.path, structuredClone(data))),
+      update: (ref, data) => ops.push(() => {
+        if (!firestoreDocs.has(ref.path)) throw new Error('Not found');
+        firestoreDocs.set(ref.path, { ...firestoreDocs.get(ref.path), ...structuredClone(data) });
+      }),
+      delete: ref => ops.push(() => firestoreDocs.delete(ref.path)),
+      commit: async () => {
+        if (adminAdapter.failNextCommit) { adminAdapter.failNextCommit = false; throw new Error('permission-denied'); }
+        const before = new Map(firestoreDocs);
+        try { ops.forEach(op => op()); } catch (err) { firestoreDocs.clear(); before.forEach((v, k) => firestoreDocs.set(k, v)); throw err; }
+      }
+    };
+  },
   serverTimestamp: () => new Date().toISOString(),
   query: (collRef, ...constraints) => {
     const out = { ...collRef };
@@ -83,7 +100,7 @@ globalThis.__adminTest = adminAdapter;
 
 const modules = {
   './firebase': `export const { db, auth } = globalThis.__adminTest;`,
-  'firebase/firestore': `export const { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy, limit } = globalThis.__adminTest;`,
+  'firebase/firestore': `export const { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy, limit, writeBatch } = globalThis.__adminTest;`,
   './api': `
     export const fetchAccounts = async () => [];
     export const fetchTransactions = async () => [];
@@ -200,6 +217,32 @@ test('registerUserPresence creates and updates presence in user directory', asyn
 
   await admin.deleteRegisteredUser({ uid: 'user_1', email: 'user@example.com' });
   assert.equal(firestoreDocs.has('user_directory/user_1'), false);
+});
+
+test('a user directory change and its admin_audit record are written together or not at all', async () => {
+  const auditCount = () => [...firestoreDocs.keys()].filter(k => k.startsWith('admin_audit/')).length;
+  const auditActions = () => [...firestoreDocs.entries()].filter(([k]) => k.startsWith('admin_audit/')).map(([, v]) => v.action);
+  firestoreDocs.set('user_directory/user_2', { uid: 'user_2', email: 'two@example.com' });
+
+  await admin.updateRegisteredUser('user_2', { status: 'Suspended' });
+  assert.equal(firestoreDocs.get('user_directory/user_2').status, 'Suspended');
+  assert.ok(auditActions().includes('USER_DIRECTORY_UPDATE'));
+
+  // If the write fails, neither the change nor its audit record lands.
+  const before = auditCount();
+  adminAdapter.failNextCommit = true;
+  await assert.rejects(admin.updateRegisteredUser('user_2', { status: 'Active' }));
+  assert.equal(firestoreDocs.get('user_directory/user_2').status, 'Suspended');
+  assert.equal(auditCount(), before);
+
+  adminAdapter.failNextCommit = true;
+  await assert.rejects(admin.deleteRegisteredUser({ uid: 'user_2', email: 'two@example.com' }));
+  assert.ok(firestoreDocs.has('user_directory/user_2'));
+  assert.equal(auditCount(), before);
+
+  await admin.deleteRegisteredUser({ uid: 'user_2', email: 'two@example.com' });
+  assert.equal(firestoreDocs.has('user_directory/user_2'), false);
+  assert.ok(auditActions().includes('USER_DIRECTORY_DELETE'));
 });
 
 test('flushSystemCache preserves critical offline drafts and security keys', async () => {
