@@ -112,14 +112,14 @@ rules_version = '2';
 //
 // 11. user_prefs/{prefId}
 //    - prefId: matches request.auth.uid (or document contains uid field)
-//    - theme: string (optional)
-//    - currency: string (optional)
-//    - accent: string (optional)
+//    - theme, currency, accent, lang: string (optional)
+//    - closed_months: map 'YYYY-MM' -> month-close record (optional)
 //
 // 12. receipts/{receiptId}
 //    - uid: string (required, immutable) - Firebase Auth UID of the owner
-//    - data: string - Image data URI / encoded receipt content
+//    - data: string - Image data URI / encoded receipt content (≤700000 chars)
 //    - created_at: string - ISO creation timestamp
+//    - content_hash: string (optional) - SHA-256 of data; import_id: string (optional)
 //
 // 13. users/{userId} (and subcollections: users/{userId}/bills, users/{userId}/investments, users/{userId}/error_logs)
 //    - Private user scope: userId matches request.auth.uid
@@ -196,21 +196,75 @@ service cloud.firestore {
 
     // Helper for user preferences document ownership
     function isPrefOwner(prefId) {
-      return isAuthenticated() && prefId == request.auth.uid;
+      return isAuthenticated() && prefId == request.auth.uid && notSuspended();
+    }
+
+    // Keys the app writes to user_prefs (saveUserPrefs, merged).
+    function prefKeys() { return ['uid', 'theme', 'currency', 'accent', 'lang', 'closed_months']; }
+    function validPrefValues(d) {
+      return (!('uid' in d) || d.uid == request.auth.uid) &&
+        (!('theme' in d) || (d.theme is string && d.theme.size() <= 20)) &&
+        (!('currency' in d) || (d.currency is string && d.currency.size() <= 10)) &&
+        (!('accent' in d) || (d.accent is string && d.accent.size() <= 30)) &&
+        (!('lang' in d) || (d.lang is string && d.lang.size() <= 10)) &&
+        (!('closed_months' in d) || d.closed_months is map);
     }
 
     function isPrefCreationValid(prefId) {
-      return isAuthenticated() && prefId == request.auth.uid && (
-        !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid
-      );
+      return isPrefOwner(prefId) &&
+        request.resource.data.keys().hasOnly(prefKeys()) &&
+        validPrefValues(request.resource.data);
     }
 
+    // Only the keys this write changes are checked, so an older prefs doc
+    // with a key the app no longer writes can still be updated.
     function isPrefUpdateValid(prefId) {
-      return isPrefOwner(prefId) && (
-        !('uid' in request.resource.data) ||
-        request.resource.data.uid == request.auth.uid
-      );
+      return isPrefOwner(prefId) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(prefKeys()) &&
+        validPrefValues(request.resource.data);
+    }
+
+    // Receipt images (saveReceipt, backup import).
+    function validReceipt(d) {
+      return d.keys().hasOnly(['uid', 'data', 'created_at', 'content_hash', 'import_id']) &&
+        d.data is string && d.data.size() <= 700000 &&
+        (!('created_at' in d) || d.created_at is string) &&
+        (!('content_hash' in d) || (d.content_hash is string && d.content_hash.size() <= 128)) &&
+        (!('import_id' in d) || (d.import_id is string && d.import_id.size() <= 100));
+    }
+
+    // users/{uid}/{rules|shared_tabs|invoices|ious}: the fields each section's
+    // save function and backup import write. id, uid, import_id and updated_at
+    // are on all of them (imported docs keep uid and import_id when re-saved).
+    function sectionKeys(section) {
+      return ['id', 'uid', 'import_id', 'updated_at'].concat(
+        section == 'rules' ? ['name', 'active', 'matchMode', 'conditions', 'actions'] : (
+        section == 'shared_tabs' ? ['name', 'members', 'expenses'] : (
+        section == 'invoices' ? ['invoiceNumber', 'status', 'currency', 'issueDate', 'dueDate',
+          'senderName', 'senderEmail', 'senderAddress', 'clientName', 'clientCompany', 'clientEmail',
+          'clientAddress', 'taxRate', 'paymentNotes', 'items', 'paidDate', 'payment_transaction_id', 'account_id'] : (
+        section == 'ious' ? ['person', 'amount', 'direction', 'reason', 'date', 'settled'] : []))));
+    }
+    function optString(d, field, max) { return !(field in d) || (d[field] is string && d[field].size() <= max); }
+    function optBool(d, field) { return !(field in d) || d[field] is bool; }
+    function optList(d, field) { return !(field in d) || d[field] is list; }
+    function validSectionValues(section, userId, d) {
+      return (!('uid' in d) || d.uid == userId) &&
+        optString(d, 'id', 300) && optString(d, 'import_id', 100) && optString(d, 'updated_at', 40) && (
+        section == 'rules' ? (
+          optString(d, 'name', 200) && optBool(d, 'active') &&
+          (!('matchMode' in d) || d.matchMode in ['all', 'any']) &&
+          optList(d, 'conditions') && (!('actions' in d) || d.actions is map)
+        ) : section == 'shared_tabs' ? (
+          optString(d, 'name', 200) && optList(d, 'members') && optList(d, 'expenses')
+        ) : section == 'invoices' ? (
+          optString(d, 'status', 20) && optString(d, 'currency', 10) &&
+          (!('taxRate' in d) || nonNegative(d.taxRate)) && optList(d, 'items') &&
+          optString(d, 'payment_transaction_id', 300) && optString(d, 'paidDate', 40)
+        ) : section == 'ious' ? (
+          optString(d, 'person', 200) && (!('amount' in d) || nonNegative(d.amount)) &&
+          (!('direction' in d) || d.direction in ['owed_to_me', 'i_owe']) && optBool(d, 'settled')
+        ) : false);
     }
 
     function boundedNumber(n) { return n is number && n >= -1000000000000 && n <= 1000000000000; }
@@ -220,6 +274,12 @@ service cloud.firestore {
     function named(d, field) { return field in d && d[field] is string && d[field].size() > 0 && d[field].size() <= 200; }
     function toIdStr(id) {
       return id is int ? string(id) : (id is string ? id : '');
+    }
+    // A link to another record must be missing, null, a string or an int.
+    // Anything else (1.5, true, a map) would read as "no link" in toIdStr
+    // and skip the ownership check.
+    function validRef(id) {
+      return id == null || id is string || id is int;
     }
     function ownsAccount(id) {
       let sid = toIdStr(id);
@@ -344,7 +404,8 @@ service cloud.firestore {
       let charge = d.get('credit_card_charge_id', null);
       let sid = toIdStr(source);
       let did = toIdStr(destination);
-      return positive(d.amount) &&
+      return validRef(source) && validRef(destination) && validRef(goal) && validRef(loan) && validRef(card) && validRef(charge) &&
+        positive(d.amount) &&
         (!('destination_amount' in d) || d.destination_amount == null || (d.type == 'Transfer' && positive(d.destination_amount))) &&
         validDate(d.date) &&
         nonNegative(d.get('fee_amount', 0)) &&
@@ -381,7 +442,8 @@ service cloud.firestore {
       let sid = toIdStr(d.get('from_account_id', null));
       let did = toIdStr(d.get('to_account_id', null));
       let lid = toIdStr(d.get('loan_id', null));
-      return (named(d, 'name') || named(d, 'category') || named(d, 'notes')) && nonNegative(d.amount) && d.type in ['Income', 'Expense', 'Transfer', 'Loan Payment'] &&
+      return validRef(d.get('from_account_id', null)) && validRef(d.get('to_account_id', null)) && validRef(d.get('loan_id', null)) &&
+        (named(d, 'name') || named(d, 'category') || named(d, 'notes')) && nonNegative(d.amount) && d.type in ['Income', 'Expense', 'Transfer', 'Loan Payment'] &&
         (sid == '' || ownsAccount(d.from_account_id)) &&
         (did == '' || ownsAccount(d.to_account_id)) &&
         (lid == '' || ownsLoan(d.loan_id));
@@ -510,8 +572,8 @@ service cloud.firestore {
     match /net_worth_history/{historyId} {
       allow get: if isAuthenticated() && (!exists(/databases/$(database)/documents/net_worth_history/$(historyId)) || isDocOwner());
       allow list, delete: if isDocOwner();
-      allow create: if isCreatingForSelf();
-      allow update: if isDocOwner() && uidNotModified();
+      allow create: if isCreatingForSelf() && validSnapshot(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && validSnapshot(request.resource.data);
     }
 
     match /net_worth_snapshots/{snapshotId} {
@@ -525,8 +587,8 @@ service cloud.firestore {
     match /receipts/{receiptId} {
       allow get: if isAuthenticated() && (!exists(/databases/$(database)/documents/receipts/$(receiptId)) || isDocOwner());
       allow list, delete: if isDocOwner();
-      allow create: if isCreatingForSelf();
-      allow update: if isDocOwner() && uidNotModified();
+      allow create: if isCreatingForSelf() && validReceipt(request.resource.data);
+      allow update: if isDocOwner() && uidNotModified() && validReceipt(request.resource.data);
     }
 
     // User Preferences (documents indexed by uid or containing uid)
@@ -538,7 +600,10 @@ service cloud.firestore {
 
     // User scoped paths & subcollections (e.g. users/{userId}/bills, users/{userId}/investments)
     match /users/{userId} {
-      allow read, write: if isActiveSelf(userId);
+      // The app never writes this document itself, only deletes it when the
+      // account is deleted; everything lives in the subcollections below.
+      allow read, delete: if isActiveSelf(userId);
+      allow create, update: if false;
 
       match /bills/{id} {
         allow read, delete: if isActiveSelf(userId);
@@ -554,7 +619,14 @@ service cloud.firestore {
         allow update: if false;
       }
       match /{section}/{id} {
-        allow read, write: if isActiveSelf(userId) && section in ['rules', 'shared_tabs', 'invoices', 'ious'];
+        allow read, delete: if isActiveSelf(userId) && section in ['rules', 'shared_tabs', 'invoices', 'ious'];
+        allow create: if isActiveSelf(userId) && section in ['rules', 'shared_tabs', 'invoices', 'ious'] &&
+          request.resource.data.keys().hasOnly(sectionKeys(section)) &&
+          validSectionValues(section, userId, request.resource.data);
+        // Only changed keys are checked, so docs with older keys can still be saved.
+        allow update: if isActiveSelf(userId) && section in ['rules', 'shared_tabs', 'invoices', 'ious'] &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(sectionKeys(section)) &&
+          validSectionValues(section, userId, request.resource.data);
       }
     }
 
@@ -578,12 +650,21 @@ service cloud.firestore {
     match /user_directory/{userId} {
       allow get: if isAuthenticated() && (request.auth.uid == userId || isSuperAdmin());
       allow list: if isSuperAdmin();
-      allow create: if isAuthenticated() &&
+      allow create: if (isAuthenticated() &&
         request.auth.uid == userId &&
         request.resource.data.uid == userId &&
         // Guests (anonymous sign-in) have no email: theirs is null.
         request.resource.data.get('email', null) == request.auth.token.get('email', null) &&
-        request.resource.data.keys().hasOnly(['uid', 'email', 'created_at', 'last_active']);
+        request.resource.data.keys().hasOnly(['uid', 'email', 'created_at', 'last_active'])) ||
+        // A Super Admin can suspend someone who has no entry yet (e.g. they
+        // deleted it), so deleting the entry can't be used to dodge suspension.
+        (isSuperAdmin() &&
+        request.resource.data.uid == userId &&
+        request.resource.data.keys().hasOnly(['uid', 'email', 'created_at', 'last_active', 'status', 'notes', 'verified_by_admin']) &&
+        request.resource.data.get('status', '') == 'Suspended' &&
+        (request.resource.data.get('email', null) == null || (request.resource.data.email is string && request.resource.data.email.size() <= 320)) &&
+        (!('notes' in request.resource.data) || (request.resource.data.notes is string && request.resource.data.notes.size() <= 300)) &&
+        (!('verified_by_admin' in request.resource.data) || request.resource.data.verified_by_admin is bool));
       allow update: if isOwnerUserDirectoryUpdate(userId) || isAdminUserDirectoryUpdate();
       allow delete: if (isAuthenticated() && request.auth.uid == userId &&
         resource.data.get('status', 'Active') != 'Suspended') || isSuperAdmin();

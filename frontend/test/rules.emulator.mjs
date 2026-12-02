@@ -2,7 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeApp, deleteApp } from 'firebase/app';
-import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, deleteDoc, updateDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 if (!host || !/^(127\.0\.0\.1|localhost):\d+$/.test(host)) throw new Error('Start the local Firestore emulator and set FIRESTORE_EMULATOR_HOST=127.0.0.1:8080');
 await fetch(`http://${host}`, { signal: AbortSignal.timeout(2000) });
@@ -184,4 +184,134 @@ test('guest (anonymous) users get their own data and a directory entry without a
  const acc=account('guest-acc');
  await setDoc(doc(guest,'accounts',acc),{uid:'guest1',name:'Cash',type:'Cash',balance:0});
  await denied(getDoc(doc(alice,'accounts',acc)));
+});
+
+// Writes straight into the emulator, skipping rules (like old data already in production).
+async function seed(path, fields) {
+ const body = { fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, typeof v === 'number' ? { doubleValue: v } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: v }])) };
+ const res = await fetch(`http://${host}/v1/projects/demo-money-manager/databases/(default)/documents/${path}`, {
+  method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+ });
+ assert.equal(res.ok, true);
+}
+
+test('links to other records must be null, a string or a whole number', async () => {
+ for (const bad of [1.5, true, { id: 'x' }]) {
+  await denied(setDoc(doc(alice, 'transactions', account('badref')), { ...tx, type: 'Expense', to_account_id: null, from_account_id: bad }));
+  await denied(setDoc(doc(alice, 'transactions', account('badref2')), { ...tx, type: 'Income', from_account_id: null, to_account_id: bad }));
+  await denied(setDoc(doc(alice, 'recurring_transactions', account('badrec')), { uid: 'alice', name: 'Rent', type: 'Expense', amount: 10, from_account_id: bad }));
+ }
+ await setDoc(doc(alice, 'transactions', account('nullref')), { ...tx, type: 'Expense', from_account_id: account('bank'), to_account_id: null });
+ await setDoc(doc(alice, 'recurring_transactions', account('okrec')), { uid: 'alice', name: 'Rent', type: 'Expense', amount: 10, from_account_id: account('bank'), to_account_id: null });
+});
+
+test('net_worth_history docs must look like snapshots', async () => {
+ await setDoc(doc(alice, 'net_worth_history', account('nwh')), { uid: 'alice', date: '2026-12-01', netWorth: 1, assets: 2, liabilities: 1 });
+ await denied(setDoc(doc(alice, 'net_worth_history', account('nwh-bad')), { uid: 'alice', date: '2026-12-01', netWorth: 'lots', assets: 2, liabilities: 1 }));
+ await denied(setDoc(doc(alice, 'net_worth_history', account('nwh-extra')), { uid: 'alice', date: '2026-12-01', netWorth: 1, assets: 2, liabilities: 1, admin: true }));
+ await deleteDoc(doc(alice, 'net_worth_history', account('nwh')));
+});
+
+test('receipts accept the app\'s image docs (up to 700k characters) and nothing else', async () => {
+ const data = 'data:image/jpeg;base64,' + 'A'.repeat(700000 - 23);
+ await setDoc(doc(alice, 'receipts', `alice_${prefix}`), { uid: 'alice', data, created_at: '2026-12-01T00:00:00Z', content_hash: 'a'.repeat(64) });
+ await setDoc(doc(alice, 'receipts', `import_alice_${prefix}`), { uid: 'alice', data: 'data:image/png;base64,AA', created_at: '2026-12-01T00:00:00Z', import_id: 'fp123' });
+ await denied(setDoc(doc(alice, 'receipts', `alice_${prefix}big`), { uid: 'alice', data: data + 'A', created_at: '2026-12-01T00:00:00Z' }));
+ await denied(setDoc(doc(alice, 'receipts', `alice_${prefix}x`), { uid: 'alice', data: 'data:image/png;base64,AA', created_at: '2026-12-01', owner: 'bob' }));
+ await denied(setDoc(doc(alice, 'receipts', `alice_${prefix}n`), { uid: 'alice', data: 42 }));
+ await deleteDoc(doc(alice, 'receipts', `import_alice_${prefix}`));
+});
+
+test('user_prefs takes the app\'s keys, refuses unknown ones, and keeps working for older docs', async () => {
+ const dave = client('dave');
+ await setDoc(doc(dave, 'user_prefs', 'dave'), { theme: 'dark' }, { merge: true });
+ await setDoc(doc(dave, 'user_prefs', 'dave'), { currency: 'LKR' }, { merge: true });
+ await setDoc(doc(dave, 'user_prefs', 'dave'), { accent: '#7c5cff' }, { merge: true });
+ await setDoc(doc(dave, 'user_prefs', 'dave'), { lang: 'si' }, { merge: true });
+ await setDoc(doc(dave, 'user_prefs', 'dave'), { closed_months: { '2026-11': { closed_at: '2026-12-01T00:00:00Z', skipped: false, reopened_at: null, income: 10, expense: 5, net: 5, currency: 'LKR', over_budget: 0 } } }, { merge: true });
+ await setDoc(doc(dave, 'user_prefs', 'dave'), { closed_months: { '2026-10': { skipped: true, closed_at: '2026-11-01T00:00:00Z' } } }, { merge: true });
+ await denied(setDoc(doc(dave, 'user_prefs', 'dave'), { is_admin: true }, { merge: true }));
+ await denied(setDoc(doc(dave, 'user_prefs', 'dave'), { theme: 42 }, { merge: true }));
+ await denied(setDoc(doc(dave, 'user_prefs', 'dave'), { closed_months: 'all' }, { merge: true }));
+ const erin = client('erin');
+ await denied(setDoc(doc(erin, 'user_prefs', 'erin'), { theme: 'dark', extra: 1 }));
+ // An old prefs doc with a key the app no longer writes can still be changed.
+ await seed('user_prefs/erin', { old_setting: 'x' });
+ await setDoc(doc(erin, 'user_prefs', 'erin'), { theme: 'light' }, { merge: true });
+ await deleteDoc(doc(erin, 'user_prefs', 'erin'));
+});
+
+test('a suspended user cannot read or change their prefs', async () => {
+ const frank = client('frank');
+ await setDoc(doc(frank, 'user_prefs', 'frank'), { theme: 'dark' });
+ await seed('user_directory/frank', { uid: 'frank', status: 'Suspended' });
+ await denied(getDoc(doc(frank, 'user_prefs', 'frank')));
+ await denied(setDoc(doc(frank, 'user_prefs', 'frank'), { theme: 'light' }, { merge: true }));
+ await denied(deleteDoc(doc(frank, 'user_prefs', 'frank')));
+});
+
+test('the users/{uid} document itself cannot be written, only deleted', async () => {
+ await denied(setDoc(doc(alice, 'users', 'alice'), { anything: 1 }));
+ await seed('users/alice', { legacy: 'x' });
+ await denied(setDoc(doc(alice, 'users', 'alice'), { legacy: 'y' }, { merge: true }));
+ await deleteDoc(doc(alice, 'users', 'alice'));
+});
+
+test('rules, shared tabs, invoices and IOUs accept the app\'s shapes and refuse unknown fields', async () => {
+ const now = '2026-12-01T00:00:00Z';
+ const shapes = {
+  rules: { id: 'rule_1', name: 'Uber', active: true, matchMode: 'all', conditions: [{ field: 'description', operator: 'contains', value: 'uber' }], actions: { set_category: 'Transport', add_tags: [], set_tax_deductible: false, tax_category: 'Business', notes_prefix: '' }, updated_at: now },
+  shared_tabs: { id: 'tab_1', name: 'Home', members: ['Me', 'Partner'], expenses: [{ id: 'exp_1', title: 'Food', amount: 10, paidBy: 'Me', date: '2026-12-01', participants: ['Me', 'Partner'] }], updated_at: now },
+  invoices: { id: 'inv_1', uid: 'alice', invoiceNumber: 'INV-2026-001', status: 'Draft', currency: 'LKR', issueDate: '2026-12-01', dueDate: '', senderName: 'Me', senderEmail: '', senderAddress: '', clientName: 'C', clientCompany: '', clientEmail: '', clientAddress: '', taxRate: 0, paymentNotes: 'Pay soon', items: [{ description: 'Work', quantity: 1, unitPrice: 100 }], updated_at: now },
+  ious: { id: 'iou_1', uid: 'alice', person: 'Sam', amount: 25.5, direction: 'owed_to_me', reason: 'Lunch', date: '2026-12-01', settled: false, updated_at: now },
+ };
+ for (const [section, shape] of Object.entries(shapes)) {
+  const ref = id => doc(alice, 'users', 'alice', section, `${prefix}-${id}`);
+  await setDoc(ref('ok'), shape);
+  // Imported docs carry uid and import_id.
+  await setDoc(ref('import'), { ...shape, uid: 'alice', import_id: 'fp123' });
+  await setDoc(ref('import'), { ...shape, uid: 'alice', import_id: 'fp123', updated_at: '2026-12-02T00:00:00Z' });
+  await denied(setDoc(ref('extra'), { ...shape, is_admin: true }));
+  await denied(setDoc(ref('foreign'), { ...shape, uid: 'bob' }));
+  await denied(setDoc(doc(bob, 'users', 'alice', section, `${prefix}-bob`), shape));
+  // An older doc with a field the app no longer writes can still be re-saved.
+  await seed(`users/alice/${section}/${prefix}-legacy`, { id: 'legacy', old_field: 'x' });
+  await setDoc(doc(alice, 'users', 'alice', section, `${prefix}-legacy`), { updated_at: now }, { merge: true });
+  await deleteDoc(ref('ok'));
+ }
+ await denied(setDoc(doc(alice, 'users', 'alice', 'ious', `${prefix}-nan`), { ...shapes.ious, amount: NaN }));
+ await denied(setDoc(doc(alice, 'users', 'alice', 'ious', `${prefix}-dir`), { ...shapes.ious, direction: 'sideways' }));
+ await denied(setDoc(doc(alice, 'users', 'alice', 'rules', `${prefix}-mode`), { ...shapes.rules, matchMode: 'some' }));
+ await denied(setDoc(doc(alice, 'users', 'alice', 'other', `${prefix}-x`), { id: 'x' }));
+ // Settling an invoice (settleInvoice) and undoing it (deleting the payment) both pass.
+ const inv = doc(alice, 'users', 'alice', 'invoices', `${prefix}-settle`);
+ await setDoc(inv, shapes.invoices);
+ await updateDoc(inv, { status: 'Paid', paidDate: '2026-12-01', payment_transaction_id: 'invoice_alice_inv_1', account_id: account('bank'), updated_at: now });
+ await setDoc(inv, { ...shapes.invoices, updated_at: now });
+});
+
+test('a Super Admin can suspend someone with no directory entry, and that blocks them', async () => {
+ const admin = tokenClient('claim-admin-2', { sub: 'boss2', user_id: 'boss2', email: 'boss2@example.com', admin: true });
+ const gina = client('gina');
+ await setDoc(doc(gina, 'accounts', account('gina')), { uid: 'gina', name: 'Bank', type: 'Bank', balance: 10 });
+ await denied(setDoc(doc(alice, 'user_directory', 'gina'), { uid: 'gina', status: 'Suspended' }));
+ await denied(setDoc(doc(admin, 'user_directory', 'gina'), { uid: 'gina', status: 'Active' }));
+ await denied(setDoc(doc(admin, 'user_directory', 'gina'), { uid: 'gina', status: 'Suspended', role: 'x' }));
+ await setDoc(doc(admin, 'user_directory', 'gina'), { uid: 'gina', email: null, status: 'Suspended', notes: 'abuse' });
+ await denied(getDoc(doc(gina, 'accounts', account('gina'))));
+ await denied(deleteDoc(doc(gina, 'user_directory', 'gina')));
+});
+
+test('an admin directory change and its audit record commit together', async () => {
+ const admin = tokenClient('claim-admin-3', { sub: 'boss3', user_id: 'boss3', email: 'boss3@example.com', admin: true });
+ const hank = client('hank');
+ await setDoc(doc(hank, 'user_directory', 'hank'), { uid: 'hank', email: 'hank@example.com', created_at: '2026-12-01', last_active: '2026-12-01' });
+ const audit = admin => ({ admin, uid: 'boss3', action: 'USER_DIRECTORY_UPDATE', target: 'hank', details: 'status', timestamp: serverTimestamp() });
+ // A bad audit record (wrong admin email) fails the whole batch.
+ let b = writeBatch(admin); b.update(doc(admin, 'user_directory', 'hank'), { status: 'Suspended' }); b.set(doc(admin, 'admin_audit', `${prefix}-a1`), audit('someone@else.com'));
+ await denied(b.commit());
+ assert.equal((await getDoc(doc(admin, 'user_directory', 'hank'))).data().status, undefined);
+ b = writeBatch(admin); b.update(doc(admin, 'user_directory', 'hank'), { status: 'Suspended' }); b.set(doc(admin, 'admin_audit', `${prefix}-a2`), audit('boss3@example.com'));
+ await b.commit();
+ assert.equal((await getDoc(doc(admin, 'user_directory', 'hank'))).data().status, 'Suspended');
 });
