@@ -19,7 +19,7 @@ const TYPE_COLOR = { Income: 'var(--success)', Expense: 'var(--danger)', Transfe
 const TYPE_BG    = { Income: 'rgba(16,185,129,0.12)', Expense: 'rgba(244,63,94,0.12)', Transfer: 'rgba(129,140,248,0.14)' };
 const QUICK_CATS = ['🍔 Food','🚗 Transport','🏠 Rent','⚡ Utilities','🛍️ Shopping','💊 Health','💰 Salary','💼 Business','📱 Phone','🎭 Entertainment','✈️ Travel','🐷 Savings'];
 
-const QuickAdd = ({ open, onClose }) => {
+const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
   const t = useT();
   const tr = t; // inside .map(t => …) the outer t is shadowed
   const [accounts, setAccounts] = useState([]);
@@ -28,6 +28,7 @@ const QuickAdd = ({ open, onClose }) => {
   const [autoCatSuggestion, setAutoCatSuggestion] = useState(null);
   const [noteDropOpen, setNoteDropOpen] = useState(false);
   const noteContainerRef = useRef(null);
+  const amountRef = useRef(null);
 
   const [form, setForm] = useState({
     type: 'Expense', amount: 0,
@@ -55,10 +56,13 @@ const QuickAdd = ({ open, onClose }) => {
       fetchTransactions().then(txs => setTransactions(txs || [])).catch(() => {});
     }
 
-    setForm(f => ({ ...f, date: todayYMD() }));
+    setForm(f => ({ ...f, date: todayYMD(), type: initialType }));
     setAutoCatSuggestion(null);
     setNoteDropOpen(false);
-  }, [open]);
+    // Cursor straight into the amount box once the sheet has slid in.
+    const focusTimer = setTimeout(() => amountRef.current?.focus(), 300);
+    return () => clearTimeout(focusTimer);
+  }, [open, initialType]);
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -291,7 +295,7 @@ const QuickAdd = ({ open, onClose }) => {
         {/* Type */}
         <div style={{ display: 'flex', gap: '0.5rem' }}>
           {['Expense','Income','Transfer'].map(t => (
-            <button key={t} type="button" onClick={() => setForm(f => ({
+            <button key={t} type="button" aria-pressed={form.type === t} onClick={() => setForm(f => ({
               ...f,
               type: t,
               ...(t === 'Transfer' && accounts.length > 1 && String(f.from_account_id) === String(f.to_account_id)
@@ -310,7 +314,7 @@ const QuickAdd = ({ open, onClose }) => {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem' }}>
           <div>
             <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('qa.amount', { currency: getCurrencyLabel() })}</label>
-            <CurrencyInput aria-label="Transaction amount" required value={form.amount} onChange={v => setForm(f => ({ ...f, amount: v }))} />
+            <CurrencyInput ref={amountRef} aria-label="Transaction amount" required value={form.amount} onChange={v => setForm(f => ({ ...f, amount: v }))} />
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('qa.date')}</label>

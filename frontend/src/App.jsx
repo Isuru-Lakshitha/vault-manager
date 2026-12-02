@@ -28,6 +28,7 @@ import { mergeClosedMonths } from './utils/closedMonths';
 import { optimisticUid, optimisticVerified, rememberSession, forgetSession } from './utils/lastSession';
 import { isGuest, GUEST_SIGN_OUT_WARNING, deleteGuestAndSignOut } from './utils/guestAccount';
 import { isLiteEffects } from './utils/perfMode';
+import { parseQuickAddLink } from './utils/quickAddLink';
 
 // Auto-retry lazy component imports on chunk mismatch after new deploy
 const lazyWithRetry = (importFn) =>
@@ -204,6 +205,12 @@ function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddType, setQuickAddType] = useState('Expense');
+  // A home-screen shortcut link waiting for sign-in / PIN unlock before it opens Quick Add.
+  const [pendingQuickAdd, setPendingQuickAdd] = useState(() => {
+    const link = parseQuickAddLink(window.location.href);
+    return link.open ? link : null;
+  });
   const [currencyConverterOpen, setCurrencyConverterOpen] = useState(false);
   const [rulesManagerOpen, setRulesManagerOpen] = useState(false);
   const [aiCoPilotOpen, setAiCoPilotOpen] = useState(false);
@@ -305,15 +312,34 @@ function App() {
     } catch {}
   }, [isAuthenticated, pinLocked]);
 
-  // Check for PWA App Icon Shortcut (?action=quick-add, ?action=paste-sms, or ?add=1)
+  // Home-screen shortcuts: web (?action=quick-add&type=income) and the Android
+  // app's long-press shortcuts (vaultmanager://quick-add?type=income).
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const action = params.get('action');
-    if ((action === 'quick-add' || action === 'paste-sms' || params.get('add') === '1') && isAuthenticated && !pinLocked) {
-      setQuickAddOpen(true);
+    if (!isNativeApp()) return;
+    let handle;
+    let cancelled = false;
+    const take = (url) => { const link = parseQuickAddLink(url); if (link.open) setPendingQuickAdd(link); };
+    import('@capacitor/app').then(async ({ App: NativeApp }) => {
+      if (cancelled) return;
+      handle = await NativeApp.addListener('appUrlOpen', ({ url }) => take(url));
+      const launch = await NativeApp.getLaunchUrl().catch(() => null);
+      if (!cancelled && launch?.url) take(launch.url);
+    }).catch(() => {});
+    return () => { cancelled = true; handle?.remove(); };
+  }, []);
+
+  useEffect(() => {
+    if (!pendingQuickAdd || !isAuthenticated || pinLocked) return;
+    setQuickAddType(pendingQuickAdd.type);
+    setQuickAddOpen(true);
+    setPendingQuickAdd(null);
+    if (parseQuickAddLink(window.location.href).open) {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
-  }, [isAuthenticated, pinLocked]);
+  }, [pendingQuickAdd, isAuthenticated, pinLocked]);
+
+  // Every other way of opening Quick Add starts on Expense.
+  useEffect(() => { if (!quickAddOpen) setQuickAddType('Expense'); }, [quickAddOpen]);
 
   // Phone-sized viewport (matches the CSS 900px breakpoint)
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 900px)').matches);
@@ -960,7 +986,7 @@ function App() {
         <Plus size={26} color="#0a1628" strokeWidth={2.5} />
       </button>
       <Suspense fallback={null}>
-        <QuickAdd open={quickAddOpen} onClose={() => setQuickAddOpen(false)} />
+        <QuickAdd open={quickAddOpen} initialType={quickAddType} onClose={() => setQuickAddOpen(false)} />
       </Suspense>
       {!isNativeApp() && <InstallPrompt />}
     </div>
