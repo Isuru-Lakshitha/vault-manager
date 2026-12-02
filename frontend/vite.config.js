@@ -131,10 +131,17 @@ export default defineConfig({
         // Android & iOS PWA home-screen long-press shortcuts
         shortcuts: [
           {
-            name: '⚡ Quick Add Expense',
-            short_name: 'Quick Add',
-            url: '/dashboard?action=quick-add',
-            description: 'Quickly record an expense or income',
+            name: 'Add expense',
+            short_name: 'Add expense',
+            url: '/dashboard?action=quick-add&type=expense',
+            description: 'Record money you spent',
+            icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }]
+          },
+          {
+            name: 'Add income',
+            short_name: 'Add income',
+            url: '/dashboard?action=quick-add&type=income',
+            description: 'Record money you received',
             icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }]
           },
           {
