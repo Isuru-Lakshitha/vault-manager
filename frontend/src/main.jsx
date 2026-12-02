@@ -41,6 +41,8 @@ if (window.Capacitor?.isNativePlatform?.()) {
       else NativeApp.exitApp();
     });
   }).catch(() => {});
+  // A tapped bill/budget notification opens its page (also when it started the app).
+  import('./utils/nativeReminders').then(m => m.listenForNotificationTaps()).catch(() => {});
 }
 
 // Build stamp: generated at build time (vite.config.js). A new value on each

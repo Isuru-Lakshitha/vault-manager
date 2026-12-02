@@ -18,6 +18,7 @@ import { runTransaction, doc, collection, query, where, getDocs } from 'firebase
 import Modal from '../components/Modal';
 import { isSuperAdmin } from '../utils/adminService';
 import { requestNotificationPermission, sendNotification, getNotificationPermission } from '../utils/notificationService';
+import { REMINDERS_CHANGED } from '../utils/nativeReminders';
 import { isStandalone, isIOS, triggerInstallPrompt, isNativeApp } from '../utils/pwaInstall';
 import { exportFullVaultBackup, decryptVaultBackup, getBackupHealthStatus } from '../utils/backupCrypto';
 import { getBackupReminderDays, setBackupReminderDays } from '../utils/alertEngine';
@@ -318,16 +319,20 @@ const Settings = () => {
       setNotifPerm(p);
       if (p === 'granted') {
         toast.success('Smart notifications activated! 🔔');
+      } else if (isNativeApp()) {
+        toast('Allow notifications for Vault Manager in your phone\'s Settings › Apps', { icon: 'ℹ️' });
       } else {
         toast('Notification permission required in browser settings', { icon: 'ℹ️' });
       }
     } else {
       toast.success('Notifications disabled');
     }
+    // Android app: schedule or clear the bill and recurring reminders.
+    if (isNativeApp()) window.dispatchEvent(new Event(REMINDERS_CHANGED));
   };
 
-  const handleSendTestNotification = () => {
-    const success = sendNotification('💰 Vault Manager Test Alert', {
+  const handleSendTestNotification = async () => {
+    const success = await sendNotification('💰 Vault Manager Test Alert', {
       body: 'Your smart notification engine is operating normally. Zero cost, 100% private.',
       icon: '/pwa-192x192.png'
     });

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -36,4 +37,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Fingerprint / face unlock for the app PIN lock -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <!-- Bill, recurring payment and budget reminders (asked after the first bill is added) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- The notifications plugin asks for exact alarms; reminders don't need the
+         exact minute, and this permission needs a Play policy declaration. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>

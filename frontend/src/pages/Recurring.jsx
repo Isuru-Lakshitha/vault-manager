@@ -63,6 +63,7 @@ import RuleFormModal from './recurring/RuleFormModal';
 import { QUICK_PRESETS, getRuleEffectiveAmount, freqMonthly, getRuleUrgency, defaultForm } from './recurring/model';
 import CycleSummaryPanel from './recurring/CycleSummaryPanel';
 import RuleCard from './recurring/RuleCard';
+import { askForRemindersOnce } from '../utils/nativeReminders';
 
 const Recurring = () => {
   const t = useT();
@@ -150,6 +151,9 @@ const Recurring = () => {
 
   useEffect(() => { load(!!getCache('recurring')); }, []);
   useLiveData(() => load(true));
+  // Android: ask once about reminders when there are active rules (no-op on the web).
+  const hasActiveRule = rules.some(r => !r.paused);
+  useEffect(() => { if (hasActiveRule) askForRemindersOnce(); }, [hasActiveRule]);
 
   const load = async (silent) => {
     try {
@@ -324,6 +328,7 @@ const Recurring = () => {
         notes: loanForm.notes || `Monthly ${loanType} payment for ${loanItemName}`,
         paused: false,
       });
+      askForRemindersOnce();
 
       haptic();
       toast.success(
@@ -417,6 +422,7 @@ const Recurring = () => {
         toast.success(formData.start_next_month ? 'Updated (Marked paid this month — starts next month)' : 'Reminder updated');
       } else {
         await createRecurringTransaction(data);
+        askForRemindersOnce();
         toast.success(formData.start_next_month ? 'Added (Marked paid this month — starts next month)' : 'Monthly reminder added');
       }
       if (data.loan_id) {
@@ -595,6 +601,7 @@ const Recurring = () => {
         notes: `Auto-detected from ${cand.count} monthly ledger entries`,
         paused: false,
       });
+      askForRemindersOnce();
       haptic();
       toast.success(`Added "${label}" to Monthly Reminders`);
       load(true);

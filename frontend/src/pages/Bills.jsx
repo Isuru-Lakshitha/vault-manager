@@ -21,6 +21,7 @@ import { formatCurrency, getCurrencyLabel, getCurrency } from '../utils/format';
 import { baseConverter, readCachedRates, missingRateNote } from '../utils/balanceSheet';
 import { addMoney } from '../utils/money';
 import { toYMD, todayYMD, addMonthsClamped } from '../utils/dates';
+import { askForRemindersOnce } from '../utils/nativeReminders';
 
 
 const daysUntil = (dateStr) => {
@@ -55,6 +56,10 @@ const Bills = () => {
 
   useEffect(() => { load(!!getCache('bills')); }, []);
   useLiveData(() => load(true));
+  // Android: people who already had bills before reminders existed are asked
+  // once when they open Bills (no-op on the web and after the first ask).
+  const hasUnpaid = bills.some(b => !b.paid);
+  useEffect(() => { if (hasUnpaid) askForRemindersOnce(); }, [hasUnpaid]);
 
   const [accounts, setAccounts] = useState(() => getCache('accounts') || []);
   const [transactions, setTransactions] = useState(() => getCache('transactions') || []);
@@ -88,6 +93,7 @@ const Bills = () => {
         paid: false,
       });
       toast.success(`Tracked ${sub.name} in Bills!`);
+      askForRemindersOnce();
       load();
     } catch {
       toast.error('Failed to add detected bill');
@@ -151,7 +157,7 @@ const Bills = () => {
     e.preventDefault();
     try {
       if (editMode) { await updateBill(currentId, formData); toast.success('Bill updated'); }
-      else { await createBill(formData); toast.success('Bill added'); }
+      else { await createBill(formData); toast.success('Bill added'); askForRemindersOnce(); }
       setIsModalOpen(false); load();
     } catch { toast.error('Failed to save bill'); }
   };

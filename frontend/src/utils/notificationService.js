@@ -6,17 +6,30 @@
 
 import { haptic } from './format';
 import { toYMD } from './dates';
+import { isNativeApp, cachedNativePermission, requestNativePermission, showNativeNotification } from './nativeReminders';
 
 export const isNotificationSupported = () => {
   return typeof window !== 'undefined' && 'Notification' in window;
 };
 
 export const getNotificationPermission = () => {
+  // Android app: the WebView has no Web Notifications; the native plugin does it.
+  if (isNativeApp()) return cachedNativePermission();
   if (!isNotificationSupported()) return 'unsupported';
   return Notification.permission; // 'granted', 'denied', 'default'
 };
 
 export const requestNotificationPermission = async () => {
+  if (isNativeApp()) {
+    try {
+      const perm = await requestNativePermission();
+      if (perm === 'granted') haptic();
+      return perm;
+    } catch (err) {
+      console.warn('Failed requesting notification permission', err);
+      return 'denied';
+    }
+  }
   if (!isNotificationSupported()) return 'unsupported';
   try {
     const perm = await Notification.requestPermission();
@@ -36,6 +49,7 @@ export const requestNotificationPermission = async () => {
 };
 
 export const sendNotification = async (title, options = {}) => {
+  if (isNativeApp()) return showNativeNotification(title, options);
   if (!isNotificationSupported() || Notification.permission !== 'granted') return false;
 
   const defaultOptions = {
@@ -67,6 +81,8 @@ export const sendNotification = async (title, options = {}) => {
  * Guaranteed to never spam: each alert has a cooldown key in localStorage
  */
 export const checkFinancialTriggers = async ({ bills = [] }) => {
+  // Android app: bill reminders are scheduled ahead by utils/nativeReminders.
+  if (isNativeApp()) return;
   if (getNotificationPermission() !== 'granted') return;
   const now = new Date();
   const todayStr = toYMD(now);

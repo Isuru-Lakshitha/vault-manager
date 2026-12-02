@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { fetchBudgets, fetchTransactions } from '../utils/api';
 import { budgetAnnouncements, BUDGET_ANNOUNCED_KEY } from '../utils/alertEngine';
 import { getNotificationPermission, sendNotification } from '../utils/notificationService';
+import { isNativeApp } from '../utils/pwaInstall';
 
 const load = () => { try { return JSON.parse(localStorage.getItem(BUDGET_ANNOUNCED_KEY) || '[]'); } catch { return []; } };
 const save = (ids) => { try { localStorage.setItem(BUDGET_ANNOUNCED_KEY, JSON.stringify(ids)); } catch { /* private mode */ } };
@@ -31,7 +32,9 @@ export default function BudgetWatcher() {
             const show = a.type === 'danger' ? toast.error : toast;
             show(`${a.title}. ${a.body}`, { id: a.id, duration: 6000, ...(a.type === 'danger' ? {} : { icon: '⚠️' }) });
           }
-          if (notify) sendNotification(a.title, { body: a.body, tag: a.id });
+          // Android: no amounts in the notification (it can show on the lock screen
+          // and pops up over other apps); the toast in the app has them.
+          if (notify) sendNotification(a.title, { body: isNativeApp() ? 'Tap to see your budgets.' : a.body, tag: a.id, route: '/budgets' });
         }
       } catch { /* offline or signed out: try again on the next change */ }
       finally { started = true; running = false; }

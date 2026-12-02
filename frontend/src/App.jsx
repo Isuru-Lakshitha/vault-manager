@@ -61,6 +61,7 @@ let dashboardChunkPromise = null;
 // Signed-in-only widgets that need the data layer: loaded after sign-in.
 const OfflineBanner = lazy(() => import('./components/OfflineBanner'));
 const BudgetWatcher = lazy(() => import('./components/BudgetWatcher'));
+const NativeReminders = lazy(() => import('./components/NativeReminders'));
 const QuickAdd = lazy(() => import('./components/QuickAdd'));
 const GuestImportPrompt = lazy(() => import('./components/GuestImportPrompt'));
 const UpdatePrompt = lazy(() => import('./components/UpdatePrompt'));
@@ -517,6 +518,8 @@ function App() {
         if (pinTimerRef.current) clearTimeout(pinTimerRef.current);
         setOptimisticUser(null);
         forgetSession();
+        // Android: the next person signing in must not get this user's reminders.
+        if (isNativeApp()) import('./utils/nativeReminders').then(m => m.clearNativeReminders()).catch(() => {});
         const api = apiIfLoaded();
         if (api) { api.stopLiveSync(); api.invalidateCache(); }
         // Signed out elsewhere (other tab, expired login, deleted account):
@@ -707,6 +710,7 @@ function App() {
       <Suspense fallback={null}>
         <OfflineBanner />
         <BudgetWatcher />
+        {isNativeApp() && <NativeReminders />}
         {auth.currentUser && !auth.currentUser.isAnonymous && <GuestImportPrompt key={auth.currentUser.uid} />}
         {/* Android: "Update available" with what's improved; everyone: "What's new" once after updating */}
         {!pinLocked && <UpdatePrompt />}
