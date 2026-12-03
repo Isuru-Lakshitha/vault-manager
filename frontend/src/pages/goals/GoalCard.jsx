@@ -1,7 +1,7 @@
 import { updateGoal } from '../../utils/api';
 import { Plus, Minus, Trophy, Edit2, Trash2, Calendar } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { formatCurrency, haptic } from '../../utils/format';
 import { toYMD } from '../../utils/dates';
 

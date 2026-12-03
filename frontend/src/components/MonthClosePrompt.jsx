@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { CalendarCheck } from 'lucide-react';
 import { fetchUserPrefs, getUserId, saveUserPrefs } from '../utils/api';
 import { auth } from '../utils/firebaseApp';

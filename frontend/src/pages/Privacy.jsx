@@ -55,7 +55,7 @@ const Privacy = () => {
       color: '#a78bfa',
       id: 'third-parties',
       title: '6. Outside Services the App Contacts',
-      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Receipt scanning runs on your device, and the first scan downloads the text-recognition files.',
+      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Receipt scanning runs on your device.',
     },
   ];
 

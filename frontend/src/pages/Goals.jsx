@@ -23,7 +23,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import SkeletonLoader from '../components/SkeletonLoader';
 import GoalHistoryModal from '../components/GoalHistoryModal';
 import toast from 'react-hot-toast';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import CurrencyInput from '../components/CurrencyInput';
 import { formatCurrency, getCurrencyLabel, haptic } from '../utils/format';
 import { toYMD } from '../utils/dates';

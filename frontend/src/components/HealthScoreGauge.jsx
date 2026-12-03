@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 
 const HealthScoreGauge = ({ score = 0, breakdown = {} }) => {
   const clamp = Math.max(0, Math.min(100, Math.round(score)));

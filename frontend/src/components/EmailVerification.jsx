@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Mail, CheckCircle2, RefreshCw, LogOut, Landmark, AlertCircle } from 'lucide-react';
 import { sendEmailVerification } from 'firebase/auth';
 import { auth } from '../utils/firebaseApp';
+import { loadAdminClaim } from '../utils/adminLite';
 import { haptic } from '../utils/format';
 import toast from 'react-hot-toast';
 
@@ -68,7 +69,6 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
         }
         // The admin is exempt from verification. A fresh token picks up an
         // admin claim that was set after this device signed in.
-        const { loadAdminClaim } = await import('../utils/adminLite');
         if (await loadAdminClaim(auth.currentUser, { forceRefresh: true })) {
           if (onVerified) onVerified();
           return;

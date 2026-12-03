@@ -3,7 +3,7 @@ import { useT } from '../i18n';
 import { LayoutDashboard, ArrowRightLeft, Landmark, BarChart2, LogOut, MoreHorizontal, Search, X, Eye, EyeOff, Plus, Crown, Smartphone, Pin, PinOff } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useDragControls } from 'framer-motion';
+import { m as motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { spring } from '../motion/presets';
 import { apiIfLoaded, loadApi } from '../utils/lazyData';
 import { auth } from '../utils/firebaseApp';

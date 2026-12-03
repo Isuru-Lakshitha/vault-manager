@@ -6,7 +6,7 @@ import { advanceBill } from '../utils/billSchedule';
 import { InsightBills } from '../components/InsightPanels';
 import { useState, useEffect } from 'react';
 import useLiveData from '../utils/useLiveData';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Plus, Trash2, Bell, CheckCircle, Edit2, Zap } from 'lucide-react';
 import PageWrapper from '../components/PageWrapper';
 import Modal from '../components/Modal';

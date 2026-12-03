@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ShieldAlert, ShieldCheck, Crown, Users, Database, Activity, RefreshCw, Download, Trash2, Megaphone, Lock, Unlock, CheckCircle2, Sparkles } from 'lucide-react';
 import PageWrapper from '../components/PageWrapper';

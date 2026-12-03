@@ -6,7 +6,7 @@ import MoreSection from '../components/MoreSection';
 import { useState, useEffect, useMemo } from 'react';
 import { InsightCreditCards } from '../components/InsightPanels';
 import useLiveData from '../utils/useLiveData';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { Plus, Trash2, Edit2, CreditCard, Zap, AlertTriangle, CheckCircle, Calculator } from 'lucide-react';
 import PageWrapper from '../components/PageWrapper';
 import Modal from '../components/Modal';

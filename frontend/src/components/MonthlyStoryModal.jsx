@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { X, Play, Pause, ChevronLeft, ChevronRight, Share2, Shield } from 'lucide-react';
 import { formatCurrency, haptic } from '../utils/format';
 import { todayYMD } from '../utils/dates';

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { X, Smartphone, Share, Plus, Download, Copy, Check, EyeOff, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { isIOS, isSafari, isAndroid, isMobileDevice, isStandalone } from '../utils/pwaInstall';

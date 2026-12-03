@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { RefreshCw, CheckCircle2, ShieldCheck, Zap, Upload, FileText } from 'lucide-react';
 import Modal from './Modal';
 import { fetchAccounts, fetchTransactions, createTransaction, fetchRules } from '../utils/api';

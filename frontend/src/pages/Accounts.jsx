@@ -18,7 +18,7 @@ import AnimatedCounter from '../components/AnimatedCounter';
 import SkeletonLoader from '../components/SkeletonLoader';
 import TransactionPopup from '../components/TransactionPopup';
 import toast from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { formatCurrency, getCurrency, convertCurrency, SUPPORTED_CURRENCIES, haptic } from '../utils/format';
 import { ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { todayYMD } from '../utils/dates';

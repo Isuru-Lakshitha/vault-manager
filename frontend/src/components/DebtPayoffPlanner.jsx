@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import 'lucide-react';
 import { fetchExchangeRates } from '../utils/api';
 import { convertCurrency, formatCurrency, getCurrency } from '../utils/format';

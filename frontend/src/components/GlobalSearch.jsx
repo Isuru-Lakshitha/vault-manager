@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { Search, X, TrendingDown, Target, Wallet, Receipt, Brain, Zap, Compass } from 'lucide-react';
 import { getCache } from '../utils/api';
 import { formatCurrency, useStealthMode } from '../utils/format';

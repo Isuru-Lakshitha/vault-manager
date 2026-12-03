@@ -9,7 +9,7 @@ import { getThemePref, setThemePref } from '../utils/theme';
 import PageWrapper from '../components/PageWrapper';
 import { Monitor, Sun, Moon, LogOut, Shield, Bell, Palette, Info, Lock, Unlock, Globe, Check, Key, Download, Upload, Fingerprint, List, Plus, Trash2, Zap, Wrench, ShieldCheck, Activity, Play, Crown, Smartphone, Sparkles, Languages } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { saveUserPrefs, fetchAccounts, fetchTransactions, fetchBudgets, fetchGoals, fetchLoans, fetchBills, fetchInvestments, getUserId, migrateDataAddUid, deleteTransaction, invalidateCache } from '../utils/api';
 import { loadDemoPortfolio, removeDemoPortfolio } from '../utils/demoData';
 import { db, auth } from '../utils/firebase';

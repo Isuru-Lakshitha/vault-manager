@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Trash2, Edit2, Pause, Play, Zap, CheckSquare, Square, Check, X } from 'lucide-react';
 import { formatCurrency, haptic } from '../../utils/format';
 import getCategoryEmoji from '../../utils/categoryEmoji';

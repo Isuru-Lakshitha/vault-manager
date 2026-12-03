@@ -3,6 +3,7 @@ import PullToRefresh from '../../src/motion/PullToRefresh';
 import { initLiquidGlass } from '../../src/motion/liquidGlass';
 initLiquidGlass();
 import { createRoot } from 'react-dom/client';
+import { LazyMotion, domMax } from 'framer-motion';
 import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import Accounts from '../../src/pages/Accounts';
@@ -47,4 +48,5 @@ export function Fixture() {
 if (window.Capacitor?.isNativePlatform?.()) {
  import('@capacitor/app').then(({App:NativeApp})=>NativeApp.addListener('backButton',({canGoBack})=>{if(closeTopBackLayer())return;const idx=window.history.state?.idx;if(canGoBack||(typeof idx==='number'&&idx>0))window.history.back();else NativeApp.exitApp();}));
 }
-createRoot(document.getElementById('root')).render(<Fixture/>);
+// Same animation setup as src/main.jsx (components use the light `m` element).
+createRoot(document.getElementById('root')).render(<LazyMotion features={domMax}><Fixture/></LazyMotion>);

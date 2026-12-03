@@ -1,6 +1,6 @@
 import { currencyRate } from '../utils/exchangeRates.js';
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { ArrowUpDown, RefreshCw, X } from 'lucide-react';
 import { fetchExchangeRates } from '../utils/api';
 import { haptic } from '../utils/format';

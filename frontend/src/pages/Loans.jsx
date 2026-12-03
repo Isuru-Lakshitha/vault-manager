@@ -14,7 +14,7 @@ import SkeletonLoader from '../components/SkeletonLoader';
 import FuturisticDropdown from '../components/FuturisticDropdown';
 import DebtPayoffPlanner from '../components/DebtPayoffPlanner';
 import toast from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import CurrencyInput from '../components/CurrencyInput';
 import { formatCurrency, getCurrencyLabel, haptic, getCurrency } from '../utils/format';
 import { baseConverter, readCachedRates, missingRateNote } from '../utils/balanceSheet';

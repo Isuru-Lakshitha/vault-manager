@@ -24,7 +24,7 @@ import '../styles/transactions.css';
 import getCategoryEmoji from '../utils/categoryEmoji';
 import { getRememberedNotes } from '../utils/noteMemory';
 import toast from 'react-hot-toast';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { haptic } from '../utils/format';
 import { auth } from '../utils/firebaseApp';
 import { detectRecurring } from '../utils/recurringDetect.js';

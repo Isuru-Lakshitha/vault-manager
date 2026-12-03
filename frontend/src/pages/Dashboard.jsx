@@ -28,7 +28,7 @@ import AchievementsModal from '../components/AchievementsModal';
 import { evaluateAchievements } from '../utils/achievements';
 import { detectUnmanagedSubscriptions } from '../utils/subscriptionDetector';
 
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { spring } from '../motion/presets';
 import useTilt3D from '../motion/useTilt3D';
 import './dashboard.css';

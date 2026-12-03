@@ -1,5 +1,5 @@
 import getCategoryEmoji from '../../utils/categoryEmoji';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { formatCurrency } from '../../utils/format';
 
 // Analytics → spending by day of the week.

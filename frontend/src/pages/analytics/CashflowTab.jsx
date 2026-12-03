@@ -1,5 +1,5 @@
 import { Tooltip, ResponsiveContainer, XAxis, YAxis, CartesianGrid, AreaChart, Area } from 'recharts';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { CalendarDays } from 'lucide-react';
 import { formatCurrency } from '../../utils/format';
 
