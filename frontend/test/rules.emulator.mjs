@@ -200,6 +200,12 @@ test('feedback: owners can send and delete their own, nothing else gets in',asyn
  await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-extra')),{...fb(),email:'alice@example.com'}));
  await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-platform')),{...fb(),platform:'ios'}));
  await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-time')),{...fb(),created_at:'2020-01-01'}));
+ const {created_at:_omit,...noTime}=fb();
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-notime')),noTime));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-num')),{...fb(),message:42}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-ua')),{...fb(),ua:'u'.repeat(301)}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-ver')),{...fb(),app_version:'v'.repeat(41)}));
  await denied(updateDoc(ref,{message:'edited'}));
+ await denied(deleteDoc(doc(bob,'users','alice','feedback',account('fb1'))));
  await deleteDoc(ref);
 });

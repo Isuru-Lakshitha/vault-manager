@@ -56,12 +56,17 @@ const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
       fetchTransactions().then(txs => setTransactions(txs || [])).catch(() => {});
     }
 
-    setForm(f => ({ ...f, date: todayYMD(), type: initialType }));
+    setForm(f => ({ ...f, date: todayYMD() }));
     setAutoCatSuggestion(null);
     setNoteDropOpen(false);
     // Cursor straight into the amount box once the sheet has slid in.
     const focusTimer = setTimeout(() => amountRef.current?.focus(), 300);
     return () => clearTimeout(focusTimer);
+  }, [open]);
+
+  // Expense or Income as asked by the opener (a shortcut may ask while open).
+  useEffect(() => {
+    if (open) setForm(f => ({ ...f, type: initialType }));
   }, [open, initialType]);
 
   useEffect(() => {

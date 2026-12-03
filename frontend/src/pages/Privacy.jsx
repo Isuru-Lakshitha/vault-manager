@@ -34,7 +34,7 @@ const Privacy = () => {
       icon: ShieldCheck,
       color: '#38bdf8',
       title: '3. Self-Hosted Error Telemetry & Local Storage',
-      body: 'To help diagnose unexpected application crashes without third-party trackers, error logs (message, stack trace, route, and browser version) are written only to your own private `users/{uid}/error_logs` subcollection (rate-limited and append-only). Feedback you send from Settings (your message, the app version and your phone or browser type) is stored the same way in `users/{uid}/feedback` and is deleted with your account. Device localStorage is used strictly for offline drafts, theme preferences, PIN lock state, and session inactivity timers.',
+      body: 'To help diagnose unexpected application crashes without third-party trackers, error logs (message, stack trace, route, and browser version) are written only to your own private `users/{uid}/error_logs` subcollection (rate-limited and append-only). Feedback you choose to send from Settings → Send feedback (your message, the app version and your phone or browser type) is stored with your account in `users/{uid}/feedback`, is read by the app developer to fix problems, and is deleted when you delete your account. Device localStorage is used strictly for offline drafts, theme preferences, PIN lock state, and session inactivity timers.',
     },
     {
       icon: Download,

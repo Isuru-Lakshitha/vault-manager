@@ -21,9 +21,9 @@ export default function FeedbackPanel() {
     if (empty || sending) return;
     setSending(true);
     try {
-      await sendFeedback(text);
+      const result = await sendFeedback(text);
       setText('');
-      toast.success(t('fb.sent'));
+      toast.success(t(result === 'queued' ? 'fb.queued' : 'fb.sent'));
     } catch {
       toast.error(t('fb.failed'));
     } finally {
@@ -45,7 +45,8 @@ export default function FeedbackPanel() {
       />
       <div className="diag-actions" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="diag-note" aria-live="polite">{text.length}/{FEEDBACK_MAX}</span>
-        <Button type="submit" size="sm" variant="primary" icon={Send} loading={sending} disabled={empty}>
+        <Button type="submit" size="sm" variant="primary" icon={Send} loading={sending} disabled={empty}
+          style={empty ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}>
           {sending ? t('fb.sending') : t('fb.send')}
         </Button>
       </div>

@@ -1,6 +1,6 @@
 # Translation review
 
-159 phrases. Please check each Sinhala and Tamil phrase reads naturally for a Sri Lankan user.
+160 phrases. Please check each Sinhala and Tamil phrase reads naturally for a Sri Lankan user.
 Easiest: open **review.csv** in Google Sheets, type fixes in the *correction* columns, and send it back.
 Keep `{placeholders}` (like `{month}`) exactly as they are.
 
@@ -80,8 +80,9 @@ Keep `{placeholders}` (like `{month}`) exactly as they are.
 | Empty screens | No monthly reminders yet | තවම මාසික සිහිකැඳවීම් නැත | இன்னும் மாதாந்திர நினைவூட்டல்கள் இல்லை |
 | Send feedback | Could not send. Check your connection and try again. | යැවිය නොහැකි විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න. | அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும். |
 | Send feedback | What happened? | සිදු වූයේ කුමක්ද? | என்ன நடந்தது? |
-| Send feedback | Saved privately with your account, with the app version and your phone or browser type. Never your financial data. | යෙදුම් අනුවාදය සහ ඔබේ දුරකථන හෝ බ්‍රවුසර වර්ගය සමඟ ඔබේ ගිණුමේ පෞද්ගලිකව සුරැකේ. ඔබේ මූල්‍ය දත්ත කිසිදා නොවේ. | பயன்பாட்டு பதிப்பு மற்றும் உங்கள் தொலைபேசி அல்லது உலாவி வகையுடன் உங்கள் கணக்கில் தனிப்பட்ட முறையில் சேமிக்கப்படும். உங்கள் நிதித் தரவு ஒருபோதும் இல்லை. |
+| Send feedback | Sent to the app developer to read. It is stored with your account (with the app version and your phone or browser type) and deleted if you delete your account. Please don’t include bank or card details. | යෙදුම් සංවර්ධකයාට කියවීමට යැවේ. එය ඔබේ ගිණුම සමඟ (යෙදුම් අනුවාදය සහ ඔබේ දුරකථන හෝ බ්‍රවුසර වර්ගය සමඟ) සුරැකෙන අතර ඔබ ගිණුම මැකුවහොත් මැකේ. කරුණාකර බැංකු හෝ කාඩ්පත් විස්තර ඇතුළත් නොකරන්න. | பயன்பாட்டு டெவலப்பர் படிப்பதற்காக அனுப்பப்படும். இது உங்கள் கணக்குடன் (பயன்பாட்டு பதிப்பு மற்றும் உங்கள் தொலைபேசி அல்லது உலாவி வகையுடன்) சேமிக்கப்படும்; உங்கள் கணக்கை நீக்கினால் நீக்கப்படும். வங்கி அல்லது அட்டை விவரங்களைச் சேர்க்க வேண்டாம். |
 | Send feedback | What were you doing, and what went wrong or could be better? | ඔබ කරමින් සිටියේ කුමක්ද, වැරදුණේ හෝ වඩා හොඳ කළ හැක්කේ කුමක්ද? | நீங்கள் என்ன செய்து கொண்டிருந்தீர்கள், என்ன தவறு நடந்தது அல்லது எதை மேம்படுத்தலாம்? |
+| Send feedback | Saved. It will be sent when you are back online. | සුරැකුණා. ඔබ නැවත අන්තර්ජාලයට සම්බන්ධ වූ විට යැවේ. | சேமிக்கப்பட்டது. நீங்கள் மீண்டும் இணையத்தில் இணைந்ததும் அனுப்பப்படும். |
 | Send feedback | Send feedback | අදහස් යවන්න | கருத்தை அனுப்பு |
 | Send feedback | Sending… | යවමින්… | அனுப்புகிறது… |
 | Send feedback | Thanks! Your feedback was sent. | ස්තූතියි! ඔබේ අදහස් යැවුණා. | நன்றி! உங்கள் கருத்து அனுப்பப்பட்டது. |

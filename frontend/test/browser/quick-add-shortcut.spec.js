@@ -20,3 +20,13 @@ test('quick add shortcut: plain shortcut opens on Expense', async ({ page }) => 
   await expect(dialog.getByLabel('Transaction amount')).toBeFocused();
   await expect(dialog.getByRole('button', { name: '💸 Expense', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('quick add shortcut: after closing, the normal Quick Add button opens on Expense', async ({ page }) => {
+  await page.goto('/test/browser/accounts?action=quick-add&type=income');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('button', { name: '💰 Income', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
+  await expect(page.getByRole('dialog').getByRole('button', { name: '💸 Expense', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});

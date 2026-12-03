@@ -40,3 +40,14 @@ test('settings: feedback box stops at 2000 characters', async ({ page }) => {
   await expect(box).toHaveValue('x'.repeat(2000));
   await expect(page.getByText('2000/2000')).toBeVisible();
 });
+
+test('settings: feedback sent while offline says it will go when back online', async ({ page, context }) => {
+  await page.goto('/test/browser/settings');
+  await page.getByText('Send feedback', { exact: true }).first().click();
+  await context.setOffline(true);
+  await page.getByLabel('What happened?').fill('Offline note');
+  await page.getByRole('button', { name: 'Send feedback' }).click();
+  await expect(page.getByText('Saved. It will be sent when you are back online.')).toBeVisible();
+  await expect(page.getByLabel('What happened?')).toHaveValue('');
+  await context.setOffline(false);
+});

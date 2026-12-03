@@ -24,9 +24,14 @@ export function buildFeedback(message, meta) {
   };
 }
 
+// Firestore only confirms a write once the server has it. Offline (or on a very
+// slow link) the write waits in the local queue and is sent later by itself.
+const CONFIRM_WAIT_MS = 8000;
+
 /**
- * Saves the feedback under the signed-in user. Throws when signed out or offline-failing.
+ * Saves the feedback under the signed-in user. Throws when signed out or refused.
  * @param {string} message
+ * @returns {Promise<'sent' | 'queued'>}
  */
 export async function sendFeedback(message) {
   const [{ auth, db }, { addDoc, collection, serverTimestamp }, { isNativeApp }] = await Promise.all([
@@ -39,5 +44,16 @@ export async function sendFeedback(message) {
     platform: isNativeApp() ? 'android' : 'web',
     ua: typeof navigator !== 'undefined' ? navigator.userAgent : '',
   });
-  await addDoc(collection(db, 'users', uid, 'feedback'), { ...payload, created_at: serverTimestamp() });
+  const write = addDoc(collection(db, 'users', uid, 'feedback'), { ...payload, created_at: serverTimestamp() });
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    write.catch(() => {});
+    return 'queued';
+  }
+  let timer;
+  const wait = new Promise((resolve) => { timer = setTimeout(() => resolve('queued'), CONFIRM_WAIT_MS); });
+  try {
+    return await Promise.race([write.then(() => 'sent'), wait]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

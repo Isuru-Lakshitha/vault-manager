@@ -28,7 +28,7 @@ import { mergeClosedMonths } from './utils/closedMonths';
 import { optimisticUid, optimisticVerified, rememberSession, forgetSession } from './utils/lastSession';
 import { isGuest, GUEST_SIGN_OUT_WARNING, deleteGuestAndSignOut } from './utils/guestAccount';
 import { isLiteEffects } from './utils/perfMode';
-import { parseQuickAddLink } from './utils/quickAddLink';
+import { useQuickAddLauncher } from './utils/useQuickAddLauncher';
 
 // Auto-retry lazy component imports on chunk mismatch after new deploy
 const lazyWithRetry = (importFn) =>
@@ -204,13 +204,6 @@ function App() {
   const [isInitializing, setIsInitializing] = useState(() => !auth.currentUser && !optimisticUser);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [quickAddOpen, setQuickAddOpen] = useState(false);
-  const [quickAddType, setQuickAddType] = useState('Expense');
-  // A home-screen shortcut link waiting for sign-in / PIN unlock before it opens Quick Add.
-  const [pendingQuickAdd, setPendingQuickAdd] = useState(() => {
-    const link = parseQuickAddLink(window.location.href);
-    return link.open ? link : null;
-  });
   const [currencyConverterOpen, setCurrencyConverterOpen] = useState(false);
   const [rulesManagerOpen, setRulesManagerOpen] = useState(false);
   const [aiCoPilotOpen, setAiCoPilotOpen] = useState(false);
@@ -312,34 +305,8 @@ function App() {
     } catch {}
   }, [isAuthenticated, pinLocked]);
 
-  // Home-screen shortcuts: web (?action=quick-add&type=income) and the Android
-  // app's long-press shortcuts (vaultmanager://quick-add?type=income).
-  useEffect(() => {
-    if (!isNativeApp()) return;
-    let handle;
-    let cancelled = false;
-    const take = (url) => { const link = parseQuickAddLink(url); if (link.open) setPendingQuickAdd(link); };
-    import('@capacitor/app').then(async ({ App: NativeApp }) => {
-      if (cancelled) return;
-      handle = await NativeApp.addListener('appUrlOpen', ({ url }) => take(url));
-      const launch = await NativeApp.getLaunchUrl().catch(() => null);
-      if (!cancelled && launch?.url) take(launch.url);
-    }).catch(() => {});
-    return () => { cancelled = true; handle?.remove(); };
-  }, []);
-
-  useEffect(() => {
-    if (!pendingQuickAdd || !isAuthenticated || pinLocked) return;
-    setQuickAddType(pendingQuickAdd.type);
-    setQuickAddOpen(true);
-    setPendingQuickAdd(null);
-    if (parseQuickAddLink(window.location.href).open) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-  }, [pendingQuickAdd, isAuthenticated, pinLocked]);
-
-  // Every other way of opening Quick Add starts on Expense.
-  useEffect(() => { if (!quickAddOpen) setQuickAddType('Expense'); }, [quickAddOpen]);
+  // Quick Add (also opened by home-screen shortcuts once signed in and unlocked).
+  const { quickAddOpen, quickAddType, openQuickAdd, closeQuickAdd } = useQuickAddLauncher(isAuthenticated && !pinLocked);
 
   // Phone-sized viewport (matches the CSS 900px breakpoint)
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 900px)').matches);
@@ -356,7 +323,7 @@ function App() {
 
   // Bottom-nav FAB → Quick Add; More sheet → Search; Currency Hub; FinTech Tools
   useEffect(() => {
-    const openAdd = () => setQuickAddOpen(true);
+    const openAdd = () => openQuickAdd();
     const openSearch = () => setSearchOpen(true);
     const openConverter = () => setCurrencyConverterOpen(true);
     const openRules = () => setRulesManagerOpen(true);
@@ -402,7 +369,7 @@ function App() {
       window.removeEventListener('vm:open-onboarding', openOnboarding);
       window.removeEventListener('vm:open-security-audit', openAudit);
     };
-  }, []);
+  }, [openQuickAdd]);
 
   // Scroll to top on page change (mobile users otherwise land mid-page)
   useEffect(() => {
@@ -428,12 +395,12 @@ function App() {
       // Cmd/Ctrl+K → search
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setSearchOpen(s => !s); return; }
       // Escape → close global overlays
-      if (e.key === 'Escape') { setSearchOpen(false); setQuickAddOpen(false); return; }
+      if (e.key === 'Escape') { setSearchOpen(false); closeQuickAdd(); return; }
       if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.querySelector('[role="dialog"]')) return;
       const onTransactionsPage = window.location.pathname.startsWith('/transactions');
       // N → new transaction (Transactions page handles its own N shortcut)
-      if ((e.key === 'n' || e.key === 'N') && !onTransactionsPage) { e.preventDefault(); setQuickAddOpen(true); return; }
+      if ((e.key === 'n' || e.key === 'N') && !onTransactionsPage) { e.preventDefault(); openQuickAdd(); return; }
       // P → toggle stealth / privacy mode
       if (e.key === 'p' || e.key === 'P') { toggleStealth(); return; }
       // ? → help shortcuts
@@ -446,7 +413,7 @@ function App() {
     };
     document.addEventListener('keydown', handler);
     return () => document.removeEventListener('keydown', handler);
-  }, [toggleStealth]);
+  }, [toggleStealth, openQuickAdd, closeQuickAdd]);
 
   const handleLogout = useCallback(async () => {
     if (isGuest()) {
@@ -967,7 +934,7 @@ function App() {
       {/* Floating Quick-Add Button (desktop only — mobile uses the bottom-nav FAB) */}
       <button
         className="desktop-fab"
-        onClick={() => setQuickAddOpen(true)}
+        onClick={() => openQuickAdd()}
         title="Quick Add Transaction"
         style={{
           position: 'fixed',
@@ -986,7 +953,7 @@ function App() {
         <Plus size={26} color="#0a1628" strokeWidth={2.5} />
       </button>
       <Suspense fallback={null}>
-        <QuickAdd open={quickAddOpen} initialType={quickAddType} onClose={() => setQuickAddOpen(false)} />
+        <QuickAdd open={quickAddOpen} initialType={quickAddType} onClose={closeQuickAdd} />
       </Suspense>
       {!isNativeApp() && <InstallPrompt />}
     </div>
