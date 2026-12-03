@@ -6,12 +6,12 @@ apply plugin: 'com.android.application'
 // See keystore.properties.example. Without it, release builds stop with an
 // error instead of quietly using the debug key. To test a release APK on your
 // own phone without the upload key, ask for the debug key on purpose:
-//   ./gradlew assembleRelease -PallowDebugSigning
+//   ./gradlew assembleRelease -PallowDebugSigning=true
 // Debug builds (assembleDebug, Run in Android Studio) never need the file.
 def keystorePropsFile = rootProject.file('keystore.properties')
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
-def allowDebugSigning = project.hasProperty('allowDebugSigning')
+def allowDebugSigning = project.findProperty('allowDebugSigning') == 'true'
 
 // A Play Store bundle must be signed with the real upload key, always.
 def requestedTasks = gradle.startParameter.taskNames.collect { it.toLowerCase() }
@@ -19,8 +19,13 @@ if (!keystorePropsFile.exists() && requestedTasks.any { it.contains('bundle') })
     throw new GradleException('keystore.properties is missing, so this bundle cannot be signed for Google Play. Create the upload key first (see keystore.properties.example).')
 }
 // A release APK needs the upload key too, unless the debug key was asked for.
-if (!keystorePropsFile.exists() && !allowDebugSigning && requestedTasks.any { it.contains('release') }) {
-    throw new GradleException('keystore.properties is missing, so this release build cannot be signed with the upload key. Create it (see keystore.properties.example), or add -PallowDebugSigning to sign a test APK with the debug key.')
+if (!keystorePropsFile.exists() && allowDebugSigning) {
+    logger.warn('WARNING: release builds are signed with the DEBUG key (-PallowDebugSigning=true). Do not share or upload them.')
+}
+// (Only tasks that produce an app: lintRelease or testReleaseUnitTest still run.)
+def buildsReleaseApp = requestedTasks.any { it.tokenize(':').last() ==~ /(assemble|install|package|sign)\w*release\w*/ }
+if (!keystorePropsFile.exists() && !allowDebugSigning && buildsReleaseApp) {
+    throw new GradleException('keystore.properties is missing, so this release build cannot be signed with the upload key. Create it (see keystore.properties.example), or add -PallowDebugSigning=true to sign a test APK with the debug key.')
 }
 
 android {
@@ -58,7 +63,7 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            // No keystore and no -PallowDebugSigning: left unsigned (e.g. from a
+            // No keystore and no -PallowDebugSigning=true: left unsigned (e.g. from a
             // plain `./gradlew build`), never silently signed with the debug key.
             signingConfig keystorePropsFile.exists() ? signingConfigs.release : (allowDebugSigning ? signingConfigs.debug : null)
         }
