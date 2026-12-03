@@ -25,3 +25,14 @@ test('the report-only CSP covers Firebase, App Check and the price APIs the app 
     'https://securetoken.googleapis.com', 'https://content-firebaseappcheck.googleapis.com', 'https://api.frankfurter.dev', 'https://api.coingecko.com'])
     assert.ok(directive('connect-src').includes(host), `${host} missing from connect-src`);
 });
+
+test('the report-only CSP allows only the receipt-scanning files of the installed tesseract.js version', () => {
+  const pkg = name => JSON.parse(readFileSync(new URL(`frontend/node_modules/${name}/package.json`, root), 'utf8'));
+  const version = pkg('tesseract.js').version;
+  const core = pkg('tesseract.js').dependencies['tesseract.js-core'].slice(1);
+  for (const name of ['script-src', 'connect-src']) {
+    assert.ok(directive(name).includes(`https://cdn.jsdelivr.net/npm/tesseract.js@v${version}/`), `tesseract.js was updated: change its version in ${name}`);
+    assert.ok(directive(name).includes(`https://cdn.jsdelivr.net/npm/tesseract.js-core@v${core}/`), `tesseract.js-core was updated: change its version in ${name}`);
+    assert.doesNotMatch(directive(name), /https:\/\/cdn\.jsdelivr\.net(\s|;|$)/, 'do not allow all of jsDelivr');
+  }
+});
