@@ -4,7 +4,7 @@ import App from './App.jsx'
 import { installGlobalErrorHandlers } from './utils/errorLogger'
 import { initLiquidGlass } from './motion/liquidGlass'
 import { applyPerfMode, isLiteEffects } from './utils/perfMode'
-import { MotionConfig, MotionGlobalConfig } from 'framer-motion'
+import { LazyMotion, MotionConfig, MotionGlobalConfig } from 'framer-motion'
 import { loadApi } from './utils/lazyData'
 import { retryPendingOfflineWipe } from './utils/signOut'
 import { closeTopBackLayer } from './utils/backLayers'
@@ -92,5 +92,22 @@ if ('serviceWorker' in navigator) {
 const root = document.getElementById('root');
 root.innerHTML = '';
 
+// Animation features download in their own chunk right after start-up instead
+// of being part of the first download (components use the light `m` element).
+// Until it arrives, elements show their `initial` style. If it can't load, try
+// once more, then reload once (same guard as the chunk-error handler below) so
+// faded-in content isn't left hidden.
+const loadMotionFeatures = () => import('./motion/features')
+  .catch(() => import('./motion/features'))
+  .then(mod => mod.default)
+  .catch((err) => {
+    const lastReload = parseInt(sessionStorage.getItem('vm_last_chunk_reload') || '0', 10);
+    if (Date.now() - lastReload > 6000) {
+      sessionStorage.setItem('vm_last_chunk_reload', String(Date.now()));
+      window.location.reload();
+    }
+    throw err;
+  });
+
 // Dialogs and sheets live outside the routes, so set the motion mode at the root too.
-createRoot(root).render(<MotionConfig reducedMotion={isLiteEffects() ? 'always' : 'user'}><App /></MotionConfig>)
+createRoot(root).render(<LazyMotion features={loadMotionFeatures}><MotionConfig reducedMotion={isLiteEffects() ? 'always' : 'user'}><App /></MotionConfig></LazyMotion>)

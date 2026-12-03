@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { ChevronDown, ChevronUp, CheckCircle2, Clock } from 'lucide-react';
 import AnimatedCounter from '../../components/AnimatedCounter';
 import { formatCurrency } from '../../utils/format';

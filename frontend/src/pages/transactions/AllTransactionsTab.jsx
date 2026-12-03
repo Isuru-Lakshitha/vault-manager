@@ -7,7 +7,7 @@ import { Edit2, Trash2, Search, Filter, ArrowUpDown, X, Copy, Brain } from 'luci
 import ReceiptImage from '../../components/ReceiptImage';
 import TransactionInsights from '../../components/TransactionInsights';
 import getCategoryEmoji from '../../utils/categoryEmoji';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { haptic } from '../../utils/format';
 import { formatCurrency } from '../../utils/format';
 import { todayYMD } from '../../utils/dates';

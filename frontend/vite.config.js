@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { tesseractAssets } from './vite.tesseract.js'
 
 // One stamp per build (YYYYMMDD_HHMM, UTC) — read by src/main.jsx.
 const BUILD_STAMP = new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').slice(0, 13);
@@ -11,6 +12,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    tesseractAssets(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
@@ -25,7 +27,7 @@ export default defineConfig({
 
         // Precache the app shell (all core JS/CSS chunks built by Vite)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', 'icon.jpg'],
+        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', '**/tesseract/**', 'icon.jpg'],
 
         // Max precache file size (3 MB)
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
@@ -39,6 +41,20 @@ export default defineConfig({
             options: {
               cacheName: 'lazy-chart-chunks',
               expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 30 }
+            }
+          },
+          // Receipt scanner (tesseract) engine and English data, ~4 MB each and served
+          // from the app itself: cached on the first scan, then scanning works offline.
+          // Folder names carry the library versions, so CacheFirst never goes stale.
+          {
+            urlPattern: /\/tesseract\/[^/]+\/[^/]+$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'ocr-files',
+              cacheableResponse: { statuses: [200] },
+              // A missing file comes back as index.html (Hosting rewrite): don't keep that.
+              plugins: [{ cacheWillUpdate: async ({ response }) => (response && !(response.headers.get('content-type') || '').includes('text/html') ? response : null) }],
+              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 180 }
             }
           },
           // Navigation requests: NetworkFirst ensures online users always get the freshest index.html with new chunk hashes
@@ -204,7 +220,6 @@ export default defineConfig({
             // sign-in page would have to download the whole Firestore chunk.
             { name: 'firebase-core', priority: 95, test: /[\\/]node_modules[\\/](@firebase[\\/](app|app-check|util|logger|component|installations)|firebase[\\/](app|app-check)|idb|tslib)[\\/]/ },
             { name: 'firebase-core', priority: 80, test: /[\\/]node_modules[\\/](@firebase|firebase)[\\/]/ },
-            { name: 'motion', priority: 70, test: /[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/ },
             // Feature-only libraries: loaded when the feature is opened.
             { name: 'charts', priority: 50, test: /[\\/]node_modules[\\/](recharts|d3-[^/\\]+|victory[^/\\]*|decimal\.js-light|eventemitter3|@reduxjs|redux|reselect|immer|use-sync-external-store|es-toolkit)[\\/]/ },
             { name: 'three', priority: 50, test: /[\\/]node_modules[\\/]three[\\/]/ },

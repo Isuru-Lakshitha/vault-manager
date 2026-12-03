@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { spring } from '../motion/presets';
 import { useT } from '../i18n';

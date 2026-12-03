@@ -3,7 +3,7 @@ import { updateRecurringTransaction } from '../../utils/api';
 import { todayYMD } from '../../utils/dates';
 import { TrendingUp, TrendingDown, Landmark, Activity, Zap, ChevronDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import AnimatedCounter from '../../components/AnimatedCounter';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { formatCurrency, haptic } from '../../utils/format';
 import getCategoryEmoji from '../../utils/categoryEmoji';
 import toast from 'react-hot-toast';

@@ -2,7 +2,7 @@ import { lazy, Suspense } from 'react';
 import { useT } from '../../i18n';
 import getCategoryEmoji from '../../utils/categoryEmoji';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Legend, AreaChart, Area, ReferenceLine } from 'recharts';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { TrendingUp, Activity, PieChart as PieIcon } from 'lucide-react';
 import { formatCurrency } from '../../utils/format';
 import { isLiteEffects } from '../../utils/perfMode';

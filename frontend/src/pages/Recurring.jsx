@@ -8,7 +8,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { InsightRecurring } from '../components/InsightPanels';
 import { useNavigate } from 'react-router-dom';
 import useLiveData from '../utils/useLiveData';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import {
   Plus,
   Trash2,

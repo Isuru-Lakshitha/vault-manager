@@ -4,7 +4,7 @@ import HealthScoreGauge from '../../components/HealthScoreGauge';
 import TiltWrapper from '../../components/TiltWrapper';
 import ParticleBackground from '../../components/ParticleBackground';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { formatCurrency } from '../../utils/format';
 
 // Dashboard → 'Net worth': account bento grid and the assets vs debts gauge.

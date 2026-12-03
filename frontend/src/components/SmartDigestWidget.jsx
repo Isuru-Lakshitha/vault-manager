@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, Sparkles, Calendar, X } from 'lucide-react';
 import { formatCurrency, haptic } from '../utils/format';
 

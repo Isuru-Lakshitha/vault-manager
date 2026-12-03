@@ -5,7 +5,7 @@ import MoreSection from '../components/MoreSection';
 import { useState, useEffect } from 'react';
 import { InsightInvestments } from '../components/InsightPanels';
 import useLiveData from '../utils/useLiveData';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { Plus, Trash2, TrendingUp, TrendingDown, Edit2, RefreshCw } from 'lucide-react';
 import PageWrapper from '../components/PageWrapper';
 import Modal from '../components/Modal';

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { Zap, X, Plus, Trash2, CheckCircle2, Play, AlertCircle, Edit3, ArrowRight, Sliders } from 'lucide-react';
 import Modal from './Modal';
 import { fetchRules, saveRule, deleteRule, fetchTransactions, batchUpdateTransactions } from '../utils/api';

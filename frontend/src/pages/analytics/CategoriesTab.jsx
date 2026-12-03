@@ -1,7 +1,7 @@
 import { fetchBudgets, createBudget, updateBudget } from '../../utils/api';
 import getCategoryEmoji from '../../utils/categoryEmoji';
 import { Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { BarChart2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatCurrency } from '../../utils/format';

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { invoiceTotals } from '../utils/invoiceTotals';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { FileText, Plus, Trash2, Download, CheckCircle2, Edit3 } from 'lucide-react';
 import Modal from './Modal';
 import { fetchInvoices, saveInvoice, deleteInvoice, fetchAccounts, settleInvoice } from '../utils/api';

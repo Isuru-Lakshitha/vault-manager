@@ -15,7 +15,7 @@ import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import SkeletonLoader from '../components/SkeletonLoader';
 import toast from 'react-hot-toast';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import CurrencyInput from '../components/CurrencyInput';
 import { formatCurrency, getCurrencyLabel, haptic } from '../utils/format';
 import Budget503020View from '../components/Budget503020View';

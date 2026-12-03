@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { X, CheckCircle2, Lock } from 'lucide-react';
 import { haptic } from '../utils/format';
 

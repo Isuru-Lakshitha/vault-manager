@@ -1,6 +1,6 @@
 import { getCategorySpendFromMap } from '../../utils/api';
 import { Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { BarChart2 } from 'lucide-react';
 import { formatCurrency } from '../../utils/format';
 import { todayYMD } from '../../utils/dates';

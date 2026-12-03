@@ -10,6 +10,8 @@
 //    (MFA included), then the copy is imported with the backup-restore plan
 //    (new ids, linked records kept together, safe to retry).
 import { auth } from './firebaseApp.js';
+import { signOutAndClear } from './signOut.js';
+import { rememberSession } from './lastSession.js';
 import { signInAnonymously, linkWithCredential, EmailAuthProvider, sendEmailVerification } from 'firebase/auth';
 
 export const isGuest = (user = auth.currentUser) => !!user?.isAnonymous;
@@ -23,7 +25,7 @@ const normEmail = (e) => String(e || '').trim().toLowerCase();
 /** Delete the guest's cloud data and guest login, then return to sign-in. */
 export async function deleteGuestAndSignOut() {
   if (!isGuest()) throw new Error('Only a guest profile can be deleted this way.');
-  const [{ deleteAccountAndData }, { signOutAndClear }] = await Promise.all([import('./accountService.js'), import('./signOut.js')]);
+  const { deleteAccountAndData } = await import('./accountService.js');
   try {
     await deleteAccountAndData({});
   } catch (err) {
@@ -45,7 +47,6 @@ export async function upgradeGuest(email, password) {
   const { user: upgraded } = await linkWithCredential(user, EmailAuthProvider.credential(email.trim(), password));
   await sendEmailVerification(upgraded).catch(() => {});
   // Now a normal (unverified) account: no fast-start as "verified", no leftover guest copy.
-  const { rememberSession } = await import('./lastSession.js');
   rememberSession(upgraded.uid, false);
   await clearStash().catch(() => {});
   return upgraded;

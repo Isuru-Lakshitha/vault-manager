@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, ArrowLeft, Play, EyeOff } from 'lucide-react';
 import Modal from './Modal';
 import { createAccount } from '../utils/api';

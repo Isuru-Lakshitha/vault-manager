@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { Sparkles, Sliders, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatCurrency, getCurrencyLabel } from '../utils/format';

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m as motion, AnimatePresence } from 'framer-motion';
 import { Bell, CheckCircle, AlertTriangle, X, ShieldAlert, Clock } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { auth } from '../utils/firebaseApp';

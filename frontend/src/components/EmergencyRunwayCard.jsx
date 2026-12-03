@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowUpRight, ChevronRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { fetchExchangeRates } from '../utils/api';
 import { convertCurrency, formatCurrency, getCurrency, haptic } from '../utils/format';
 

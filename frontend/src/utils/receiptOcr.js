@@ -9,7 +9,10 @@ export function parseReceiptText(text) {
 }
 export async function recognizeReceipt(image, onProgress) {
   const {createWorker}=await import('tesseract.js');
-  const worker=await createWorker('eng',1,{logger:message=>onProgress?.(message.status, message.progress)});
+  // Engine and English data come from the app itself (vite.tesseract.js), not a CDN,
+  // so scanning works offline once the files are cached.
+  const dir=new URL(import.meta.env.VITE_TESSERACT_DIR,window.location.href).href;
+  const worker=await createWorker('eng',1,{workerPath:dir+'worker.min.js',corePath:dir,langPath:dir,workerBlobURL:false,logger:message=>onProgress?.(message.status, message.progress)});
   try { const {data}=await worker.recognize(image);return {...parseReceiptText(data.text),text:data.text,confidence:data.confidence}; }
   finally {await worker.terminate();}
 }

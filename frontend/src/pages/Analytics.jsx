@@ -13,7 +13,7 @@ import SpendingHeatmap from '../components/SpendingHeatmap';
 import {
   Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid,
 } from 'recharts';
-import { motion } from 'framer-motion';
+import { m as motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Activity, Download, Lightbulb, Flame, DollarSign, FileText, Zap, Tag, CalendarDays, Sparkles } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { formatCurrency, getCurrency, convertCurrency } from '../utils/format';
