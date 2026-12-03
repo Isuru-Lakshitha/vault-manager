@@ -1,5 +1,5 @@
 import { auth, db } from './firebase';
-import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, onSnapshot, serverTimestamp, query, orderBy, limit } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, collection, onSnapshot, serverTimestamp, query, orderBy, limit, writeBatch } from 'firebase/firestore';
 import {
   fetchAccounts,
   fetchTransactions,
@@ -166,8 +166,14 @@ export const getRegisteredUsers = async () => {
 export const updateRegisteredUser = async (uid, changes) => {
   const allowed = {};
   for (const key of ['status', 'notes', 'verified_by_admin']) if (key in changes) allowed[key] = changes[key];
-  await updateDoc(doc(db, 'user_directory', String(uid)), allowed);
-  logAdminAction('USER_DIRECTORY_UPDATE', uid, `Updated directory entry ${uid}: ${Object.keys(allowed).join(', ')}`);
+  const details = `Updated directory entry ${uid}: ${Object.keys(allowed).join(', ')}`;
+  // One atomic write: the change and its admin_audit record land together or not at all.
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'user_directory', String(uid)), allowed);
+  const audit = remoteAuditEntry('USER_DIRECTORY_UPDATE', uid, details);
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
+  logLocalAdminAction('USER_DIRECTORY_UPDATE', uid, details);
 };
 
 /**
@@ -178,8 +184,13 @@ export const deleteRegisteredUser = async (user) => {
   if (String(user.uid) === String(auth.currentUser?.uid)) {
     throw new Error('Cannot remove the root Super Admin account.');
   }
-  await deleteDoc(doc(db, 'user_directory', String(user.uid)));
-  logAdminAction('USER_DIRECTORY_DELETE', user.email, `Removed ${user.email} from directory`);
+  const details = `Removed ${user.email} from directory`;
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'user_directory', String(user.uid)));
+  const audit = remoteAuditEntry('USER_DIRECTORY_DELETE', user.email, details);
+  batch.set(audit.ref, audit.data);
+  await batch.commit();
+  logLocalAdminAction('USER_DIRECTORY_DELETE', user.email, details);
 };
 
 /**
@@ -239,6 +250,12 @@ export const getPlatformStats = async () => {
  * Super Admin Action Audit Log (kept on this device)
  */
 export const logAdminAction = (action, target, details) => {
+  logLocalAdminAction(action, target, details);
+  return writeRemoteAudit(action, target, details);
+};
+
+// The copy of the audit log kept on this device (newest 100 entries).
+const logLocalAdminAction = (action, target, details) => {
   const admin = auth.currentUser?.email || SUPER_ADMIN_EMAIL;
   try {
     const logItem = {
@@ -254,7 +271,23 @@ export const logAdminAction = (action, target, details) => {
   } catch (err) {
     console.warn('Could not log admin action', err);
   }
-  return writeRemoteAudit(action, target, details);
+};
+
+// The admin_audit document for an action, shaped as firestore.rules require.
+const remoteAuditEntry = (action, target, details) => {
+  const user = auth.currentUser;
+  const id = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+  return {
+    ref: doc(db, 'admin_audit', id),
+    data: {
+      admin: String(user?.email || SUPER_ADMIN_EMAIL).slice(0, 200),
+      uid: String(user?.uid || ''),
+      action: String(action || 'UNKNOWN').slice(0, 64),
+      target: String(target ?? '').slice(0, 300),
+      details: String(details ?? '').slice(0, 1000),
+      timestamp: serverTimestamp()
+    }
+  };
 };
 
 /**
@@ -265,15 +298,8 @@ export const writeRemoteAudit = async (action, target, details) => {
   try {
     const user = auth.currentUser;
     if (!user || !isSuperAdmin(user)) return false;
-    const id = `${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-    await setDoc(doc(db, 'admin_audit', id), {
-      admin: String(user.email || SUPER_ADMIN_EMAIL).slice(0, 200),
-      uid: String(user.uid || ''),
-      action: String(action || 'UNKNOWN').slice(0, 64),
-      target: String(target ?? '').slice(0, 300),
-      details: String(details ?? '').slice(0, 1000),
-      timestamp: serverTimestamp()
-    });
+    const { ref, data } = remoteAuditEntry(action, target, details);
+    await setDoc(ref, data);
     return true;
   } catch (err) {
     console.warn('Could not write admin audit record', err);
