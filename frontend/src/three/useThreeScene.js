@@ -31,11 +31,28 @@ export function readThemeColors() {
   };
 }
 
+// WebGL drawn by the CPU instead of a GPU (no GPU, a blocklisted driver,
+// a VM or remote desktop, headless test browsers). Compiling the scenes'
+// shaders there freezes the whole page for seconds, so we skip the 3D.
+const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render/i;
+
+let glOk; // the answer can't change during a session, so probe once
+
 function webglAvailable() {
+  if (glOk !== undefined) return glOk;
+  let gl = null;
   try {
+    if (!window.WebGLRenderingContext) return (glOk = false);
     const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-  } catch { return false; }
+    const opts = { failIfMajorPerformanceCaveat: true };
+    gl = c.getContext('webgl2', opts) || c.getContext('webgl', opts);
+    if (!gl) return (glOk = false);
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    return (glOk = !SOFTWARE_GL.test(name));
+  } catch { return (glOk = false); } finally {
+    try { gl?.getExtension('WEBGL_lose_context')?.loseContext(); } catch { /* ignore */ } // free the probe (browsers cap live contexts)
+  }
 }
 
 export function useThreeScene(build, deps = []) {
