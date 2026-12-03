@@ -123,6 +123,7 @@ rules_version = '2';
 //
 // 13. users/{userId} (and subcollections: users/{userId}/bills, users/{userId}/investments, users/{userId}/error_logs)
 //    - Private user scope: userId matches request.auth.uid
+//    - feedback/{id}: append-only tester feedback (message 1–2000, app_version ≤40, platform 'android'|'web', ua ≤300, created_at == request.time)
 //    - error_logs/{logId}: append-only client telemetry (message ≤1000, stack ≤4000, url ≤500, ua ≤300, level 'error'|'warn', app_version ≤40, context ≤500, ts)
 //
 // 14. system_config/{docId} (only docId == 'global')
@@ -334,6 +335,16 @@ service cloud.firestore {
         (!('level' in d) || d.level in ['error', 'warn']) &&
         (!('app_version' in d) || (d.app_version is string && d.app_version.size() <= 40)) &&
         (!('context' in d) || (d.context is string && d.context.size() <= 500));
+    }
+    // users/{uid}/feedback: "Send feedback" from Settings (Play testers).
+    function validFeedback(d) {
+      return d.keys().hasOnly(['message', 'app_version', 'platform', 'ua', 'created_at']) &&
+        d.keys().hasAll(['message', 'created_at']) &&
+        d.message is string && d.message.size() >= 1 && d.message.size() <= 2000 &&
+        (!('app_version' in d) || (d.app_version is string && d.app_version.size() <= 40)) &&
+        (!('platform' in d) || d.platform in ['android', 'web']) &&
+        (!('ua' in d) || (d.ua is string && d.ua.size() <= 300)) &&
+        d.created_at == request.time;
     }
     function validTransaction(d) {
       let source = d.get('from_account_id', null);
@@ -551,6 +562,11 @@ service cloud.firestore {
       match /error_logs/{logId} {
         allow read, delete: if isActiveSelf(userId);
         allow create: if isActiveSelf(userId) && validErrorLog(request.resource.data);
+        allow update: if false;
+      }
+      match /feedback/{feedbackId} {
+        allow read, delete: if isActiveSelf(userId);
+        allow create: if isActiveSelf(userId) && validFeedback(request.resource.data);
         allow update: if false;
       }
       match /{section}/{id} {

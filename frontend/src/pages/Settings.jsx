@@ -28,6 +28,7 @@ import ClosedMonthsPanel from '../components/ClosedMonthsPanel';
 import GuestAccountPanel from '../components/GuestAccountPanel';
 import { isGuest, GUEST_SIGN_OUT_WARNING, deleteGuestAndSignOut } from '../utils/guestAccount';
 import DiagnosticsPanel from '../components/DiagnosticsPanel';
+import FeedbackPanel from '../components/FeedbackPanel';
 import { getSessionTimeoutMinutes, setSessionTimeoutMinutes, SESSION_TIMEOUT_OPTIONS } from '../utils/sessionTimeout';
 import { isInternalMove } from '../utils/ledgerReporting.js';
 import { optimisticUid } from '../utils/lastSession';
@@ -1408,6 +1409,9 @@ const Settings = () => {
           </div></details>
           <details className="quiet-section settings-disclosure"><summary>{t('diag.title')}</summary><div className="quiet-section-content">
             <DiagnosticsPanel />
+          </div></details>
+          <details className="quiet-section settings-disclosure"><summary>{t('fb.title')}</summary><div className="quiet-section-content">
+            <FeedbackPanel />
           </div></details>
           <details className="quiet-section settings-disclosure"><summary>Data statistics</summary><div className="quiet-section-content">
           {dataStats && (

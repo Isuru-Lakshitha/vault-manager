@@ -1,11 +1,15 @@
 # Translation review
 
-147 phrases. Please check each Sinhala and Tamil phrase reads naturally for a Sri Lankan user.
+159 phrases. Please check each Sinhala and Tamil phrase reads naturally for a Sri Lankan user.
 Easiest: open **review.csv** in Google Sheets, type fixes in the *correction* columns, and send it back.
 Keep `{placeholders}` (like `{month}`) exactly as they are.
 
 | Area | English | සිංහල | தமிழ் |
 |---|---|---|---|
+| Other | Income | ආදායම | வருமானம் |
+| Other | Spending | වියදම | செலவு |
+| Other | {month}: income {income}, spending {spending} | {month}: ආදායම {income}, වියදම {spending} | {month}: வருமானம் {income}, செலவு {spending} |
+| Other | Last 6 months | පසුගිය මාස 6 | கடந்த 6 மாதங்கள் |
 | Buttons | Add bill | බිල්පතක් එක් කරන්න | பில்லைச் சேர் |
 | Buttons | Add investment | ආයෝජනයක් එක් කරන්න | முதலீட்டைச் சேர் |
 | Buttons | Add reminder | සිහිකැඳවීමක් එක් කරන්න | நினைவூட்டலைச் சேர் |
@@ -74,6 +78,14 @@ Keep `{placeholders}` (like `{month}`) exactly as they are.
 | Empty screens | Add monthly bills like electricity, internet or rent, or link a loan. They're set aside in your safe-to-spend. | විදුලිය, අන්තර්ජාලය හෝ කුලිය වැනි මාසික බිල්පත් එක් කරන්න, නැතහොත් ණයක් සම්බන්ධ කරන්න. ඒවා ඔබේ ආරක්ෂිත වියදම් මුදලින් වෙන් කෙරේ. | மின்சாரம், இணையம் அல்லது வாடகை போன்ற மாதாந்திர பில்களைச் சேர்க்கவும் அல்லது கடனை இணைக்கவும். அவை பாதுகாப்பாகச் செலவிடக்கூடிய தொகையிலிருந்து ஒதுக்கப்படும். |
 | Empty screens | Track a loan payment | ණය ගෙවීමක් නිරීක්ෂණය කරන්න | கடன் தவணையைக் கண்காணி |
 | Empty screens | No monthly reminders yet | තවම මාසික සිහිකැඳවීම් නැත | இன்னும் மாதாந்திர நினைவூட்டல்கள் இல்லை |
+| Send feedback | Could not send. Check your connection and try again. | යැවිය නොහැකි විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න. | அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும். |
+| Send feedback | What happened? | සිදු වූයේ කුමක්ද? | என்ன நடந்தது? |
+| Send feedback | Saved privately with your account, with the app version and your phone or browser type. Never your financial data. | යෙදුම් අනුවාදය සහ ඔබේ දුරකථන හෝ බ්‍රවුසර වර්ගය සමඟ ඔබේ ගිණුමේ පෞද්ගලිකව සුරැකේ. ඔබේ මූල්‍ය දත්ත කිසිදා නොවේ. | பயன்பாட்டு பதிப்பு மற்றும் உங்கள் தொலைபேசி அல்லது உலாவி வகையுடன் உங்கள் கணக்கில் தனிப்பட்ட முறையில் சேமிக்கப்படும். உங்கள் நிதித் தரவு ஒருபோதும் இல்லை. |
+| Send feedback | What were you doing, and what went wrong or could be better? | ඔබ කරමින් සිටියේ කුමක්ද, වැරදුණේ හෝ වඩා හොඳ කළ හැක්කේ කුමක්ද? | நீங்கள் என்ன செய்து கொண்டிருந்தீர்கள், என்ன தவறு நடந்தது அல்லது எதை மேம்படுத்தலாம்? |
+| Send feedback | Send feedback | අදහස් යවන්න | கருத்தை அனுப்பு |
+| Send feedback | Sending… | යවමින්… | அனுப்புகிறது… |
+| Send feedback | Thanks! Your feedback was sent. | ස්තූතියි! ඔබේ අදහස් යැවුණා. | நன்றி! உங்கள் கருத்து அனுப்பப்பட்டது. |
+| Send feedback | Send feedback | අදහස් යවන්න | கருத்தை அனுப்பு |
 | Navigation | Everyday | දෛනික | அன்றாடம் |
 | Navigation | Planning & credit | සැලසුම් සහ ණය | திட்டமிடல் & கடன் |
 | Navigation | Reports & settings | වාර්තා සහ සැකසුම් | அறிக்கைகள் & அமைப்புகள் |

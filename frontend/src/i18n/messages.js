@@ -10,6 +10,14 @@ export const LANGUAGES = [
 
 export const MESSAGES = {
   en: {
+    "fb.title": "Send feedback",
+    "fb.label": "What happened?",
+    "fb.placeholder": "What were you doing, and what went wrong or could be better?",
+    "fb.send": "Send feedback",
+    "fb.sending": "Sending…",
+    "fb.sent": "Thanks! Your feedback was sent.",
+    "fb.failed": "Could not send. Check your connection and try again.",
+    "fb.note": "Saved privately with your account, with the app version and your phone or browser type. Never your financial data.",
     "an3d.title": "Last 6 months",
     "an3d.income": "Income",
     "an3d.spending": "Spending",
@@ -169,6 +177,14 @@ export const MESSAGES = {
   },
 
   si: {
+    "fb.title": "අදහස් යවන්න",
+    "fb.label": "සිදු වූයේ කුමක්ද?",
+    "fb.placeholder": "ඔබ කරමින් සිටියේ කුමක්ද, වැරදුණේ හෝ වඩා හොඳ කළ හැක්කේ කුමක්ද?",
+    "fb.send": "අදහස් යවන්න",
+    "fb.sending": "යවමින්…",
+    "fb.sent": "ස්තූතියි! ඔබේ අදහස් යැවුණා.",
+    "fb.failed": "යැවිය නොහැකි විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න.",
+    "fb.note": "යෙදුම් අනුවාදය සහ ඔබේ දුරකථන හෝ බ්‍රවුසර වර්ගය සමඟ ඔබේ ගිණුමේ පෞද්ගලිකව සුරැකේ. ඔබේ මූල්‍ය දත්ත කිසිදා නොවේ.",
     "an3d.title": "පසුගිය මාස 6",
     "an3d.income": "ආදායම",
     "an3d.spending": "වියදම",
@@ -328,6 +344,14 @@ export const MESSAGES = {
   },
 
   ta: {
+    "fb.title": "கருத்தை அனுப்பு",
+    "fb.label": "என்ன நடந்தது?",
+    "fb.placeholder": "நீங்கள் என்ன செய்து கொண்டிருந்தீர்கள், என்ன தவறு நடந்தது அல்லது எதை மேம்படுத்தலாம்?",
+    "fb.send": "கருத்தை அனுப்பு",
+    "fb.sending": "அனுப்புகிறது…",
+    "fb.sent": "நன்றி! உங்கள் கருத்து அனுப்பப்பட்டது.",
+    "fb.failed": "அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.",
+    "fb.note": "பயன்பாட்டு பதிப்பு மற்றும் உங்கள் தொலைபேசி அல்லது உலாவி வகையுடன் உங்கள் கணக்கில் தனிப்பட்ட முறையில் சேமிக்கப்படும். உங்கள் நிதித் தரவு ஒருபோதும் இல்லை.",
     "an3d.title": "கடந்த 6 மாதங்கள்",
     "an3d.income": "வருமானம்",
     "an3d.spending": "செலவு",

@@ -2,7 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { initializeApp, deleteApp } from 'firebase/app';
-import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, deleteDoc, writeBatch } from 'firebase/firestore';
+import { getFirestore, connectFirestoreEmulator, doc, setDoc, getDoc, deleteDoc, writeBatch, serverTimestamp, updateDoc } from 'firebase/firestore';
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 if (!host || !/^(127\.0\.0\.1|localhost):\d+$/.test(host)) throw new Error('Start the local Firestore emulator and set FIRESTORE_EMULATOR_HOST=127.0.0.1:8080');
 await fetch(`http://${host}`, { signal: AbortSignal.timeout(2000) });
@@ -184,4 +184,22 @@ test('guest (anonymous) users get their own data and a directory entry without a
  const acc=account('guest-acc');
  await setDoc(doc(guest,'accounts',acc),{uid:'guest1',name:'Cash',type:'Cash',balance:0});
  await denied(getDoc(doc(alice,'accounts',acc)));
+});
+
+test('feedback: owners can send and delete their own, nothing else gets in',async()=>{
+ const fb=()=>({message:'Save button froze',app_version:'20261202_1530',platform:'android',ua:'Mozilla/5.0',created_at:serverTimestamp()});
+ const ref=doc(alice,'users','alice','feedback',account('fb1'));
+ await setDoc(ref,fb());
+ assert.equal((await getDoc(ref)).data().message,'Save button froze');
+ await denied(getDoc(doc(bob,'users','alice','feedback',account('fb1'))));
+ await denied(setDoc(doc(bob,'users','alice','feedback',account('fb-foreign')),fb()));
+ await denied(setDoc(doc(anonymous,'users','alice','feedback',account('fb-anon')),fb()));
+ await setDoc(doc(alice,'users','alice','feedback',account('fb-max')),{...fb(),message:'x'.repeat(2000)});
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-big')),{...fb(),message:'x'.repeat(2001)}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-empty')),{...fb(),message:''}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-extra')),{...fb(),email:'alice@example.com'}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-platform')),{...fb(),platform:'ios'}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-time')),{...fb(),created_at:'2020-01-01'}));
+ await denied(updateDoc(ref,{message:'edited'}));
+ await deleteDoc(ref);
 });

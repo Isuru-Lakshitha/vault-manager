@@ -26,6 +26,7 @@ export const USER_SUBCOLLECTIONS = [
   'invoices',
   'ious',
   'error_logs',
+  'feedback',
 ];
 
 /**
