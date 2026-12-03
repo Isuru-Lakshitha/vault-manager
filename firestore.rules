@@ -216,8 +216,8 @@ service cloud.firestore {
         validPrefValues(request.resource.data);
     }
 
-    // Only the keys this write changes are checked, so an older prefs doc
-    // with a key the app no longer writes can still be updated.
+    // Only the keys this write adds, changes or removes are checked, so an
+    // older prefs doc with a key the app no longer writes can still be updated.
     function isPrefUpdateValid(prefId) {
       return isPrefOwner(prefId) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(prefKeys()) &&
@@ -623,7 +623,8 @@ service cloud.firestore {
         allow create: if isActiveSelf(userId) && section in ['rules', 'shared_tabs', 'invoices', 'ious'] &&
           request.resource.data.keys().hasOnly(sectionKeys(section)) &&
           validSectionValues(section, userId, request.resource.data);
-        // Only changed keys are checked, so docs with older keys can still be saved.
+        // Only keys this write adds, changes or removes are checked, so a doc
+        // with an older key can still be saved as long as the write keeps it.
         allow update: if isActiveSelf(userId) && section in ['rules', 'shared_tabs', 'invoices', 'ious'] &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(sectionKeys(section)) &&
           validSectionValues(section, userId, request.resource.data);
