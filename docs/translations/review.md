@@ -1,11 +1,15 @@
 # Translation review
 
-147 phrases. Please check each Sinhala and Tamil phrase reads naturally for a Sri Lankan user.
+160 phrases. Please check each Sinhala and Tamil phrase reads naturally for a Sri Lankan user.
 Easiest: open **review.csv** in Google Sheets, type fixes in the *correction* columns, and send it back.
 Keep `{placeholders}` (like `{month}`) exactly as they are.
 
 | Area | English | සිංහල | தமிழ் |
 |---|---|---|---|
+| Other | Income | ආදායම | வருமானம் |
+| Other | Spending | වියදම | செலவு |
+| Other | {month}: income {income}, spending {spending} | {month}: ආදායම {income}, වියදම {spending} | {month}: வருமானம் {income}, செலவு {spending} |
+| Other | Last 6 months | පසුගිය මාස 6 | கடந்த 6 மாதங்கள் |
 | Buttons | Add bill | බිල්පතක් එක් කරන්න | பில்லைச் சேர் |
 | Buttons | Add investment | ආයෝජනයක් එක් කරන්න | முதலீட்டைச் சேர் |
 | Buttons | Add reminder | සිහිකැඳවීමක් එක් කරන්න | நினைவூட்டலைச் சேர் |
@@ -74,6 +78,15 @@ Keep `{placeholders}` (like `{month}`) exactly as they are.
 | Empty screens | Add monthly bills like electricity, internet or rent, or link a loan. They're set aside in your safe-to-spend. | විදුලිය, අන්තර්ජාලය හෝ කුලිය වැනි මාසික බිල්පත් එක් කරන්න, නැතහොත් ණයක් සම්බන්ධ කරන්න. ඒවා ඔබේ ආරක්ෂිත වියදම් මුදලින් වෙන් කෙරේ. | மின்சாரம், இணையம் அல்லது வாடகை போன்ற மாதாந்திர பில்களைச் சேர்க்கவும் அல்லது கடனை இணைக்கவும். அவை பாதுகாப்பாகச் செலவிடக்கூடிய தொகையிலிருந்து ஒதுக்கப்படும். |
 | Empty screens | Track a loan payment | ණය ගෙවීමක් නිරීක්ෂණය කරන්න | கடன் தவணையைக் கண்காணி |
 | Empty screens | No monthly reminders yet | තවම මාසික සිහිකැඳවීම් නැත | இன்னும் மாதாந்திர நினைவூட்டல்கள் இல்லை |
+| Send feedback | Could not send. Check your connection and try again. | යැවිය නොහැකි විය. සම්බන්ධතාවය පරීක්ෂා කර නැවත උත්සාහ කරන්න. | அனுப்ப முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும். |
+| Send feedback | What happened? | සිදු වූයේ කුමක්ද? | என்ன நடந்தது? |
+| Send feedback | Sent to the app developer to read. It is stored with your account (with the app version and your phone or browser type) and deleted if you delete your account. Please don’t include bank or card details. | යෙදුම් සංවර්ධකයාට කියවීමට යැවේ. එය ඔබේ ගිණුම සමඟ (යෙදුම් අනුවාදය සහ ඔබේ දුරකථන හෝ බ්‍රවුසර වර්ගය සමඟ) සුරැකෙන අතර ඔබ ගිණුම මැකුවහොත් මැකේ. කරුණාකර බැංකු හෝ කාඩ්පත් විස්තර ඇතුළත් නොකරන්න. | பயன்பாட்டு டெவலப்பர் படிப்பதற்காக அனுப்பப்படும். இது உங்கள் கணக்குடன் (பயன்பாட்டு பதிப்பு மற்றும் உங்கள் தொலைபேசி அல்லது உலாவி வகையுடன்) சேமிக்கப்படும்; உங்கள் கணக்கை நீக்கினால் நீக்கப்படும். வங்கி அல்லது அட்டை விவரங்களைச் சேர்க்க வேண்டாம். |
+| Send feedback | What were you doing, and what went wrong or could be better? | ඔබ කරමින් සිටියේ කුමක්ද, වැරදුණේ හෝ වඩා හොඳ කළ හැක්කේ කුමක්ද? | நீங்கள் என்ன செய்து கொண்டிருந்தீர்கள், என்ன தவறு நடந்தது அல்லது எதை மேம்படுத்தலாம்? |
+| Send feedback | Saved. It will be sent when you are back online. | සුරැකුණා. ඔබ නැවත අන්තර්ජාලයට සම්බන්ධ වූ විට යැවේ. | சேமிக்கப்பட்டது. நீங்கள் மீண்டும் இணையத்தில் இணைந்ததும் அனுப்பப்படும். |
+| Send feedback | Send feedback | අදහස් යවන්න | கருத்தை அனுப்பு |
+| Send feedback | Sending… | යවමින්… | அனுப்புகிறது… |
+| Send feedback | Thanks! Your feedback was sent. | ස්තූතියි! ඔබේ අදහස් යැවුණා. | நன்றி! உங்கள் கருத்து அனுப்பப்பட்டது. |
+| Send feedback | Send feedback | අදහස් යවන්න | கருத்தை அனுப்பு |
 | Navigation | Everyday | දෛනික | அன்றாடம் |
 | Navigation | Planning & credit | සැලසුම් සහ ණය | திட்டமிடல் & கடன் |
 | Navigation | Reports & settings | වාර්තා සහ සැකසුම් | அறிக்கைகள் & அமைப்புகள் |

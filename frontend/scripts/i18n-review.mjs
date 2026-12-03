@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true });
 const keys = Object.keys(MESSAGES.en).sort();
 const area = (k) => ({ nav: 'Navigation', group: 'Navigation', shell: 'App shell', page: 'Page titles', tab: 'Tabs',
   gs: 'Get started', mc: 'Month close', common: 'Common', settings: 'Settings', cur: 'Currency picker', qa: 'Quick Add',
-  dash: 'Dashboard', sub: 'Page subtitles', btn: 'Buttons', seg: 'Tabs', empty: 'Empty screens' }[k.split('.')[0]] || 'Other');
+  dash: 'Dashboard', fb: 'Send feedback', sub: 'Page subtitles', btn: 'Buttons', seg: 'Tabs', empty: 'Empty screens' }[k.split('.')[0]] || 'Other');
 
 const csvCell = (v) => `"${String(v).replace(/"/g, '""')}"`;
 const csv = ['﻿' + ['Area', 'Key', 'English', 'Sinhala', 'Sinhala correction', 'Tamil', 'Tamil correction'].map(csvCell).join(',')]

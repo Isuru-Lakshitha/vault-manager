@@ -4,4 +4,7 @@
     <string name="title_activity_main">Vault Manager</string>
     <string name="package_name">app.vaultmanager.isuru</string>
     <string name="custom_url_scheme">app.vaultmanager.isuru</string>
+    <!-- Long-press app icon shortcuts (res/xml/shortcuts.xml) -->
+    <string name="shortcut_add_expense">Add expense</string>
+    <string name="shortcut_add_income">Add income</string>
 </resources>

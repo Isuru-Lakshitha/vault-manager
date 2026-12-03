@@ -315,3 +315,27 @@ test('an admin directory change and its audit record commit together', async () 
  await b.commit();
  assert.equal((await getDoc(doc(admin, 'user_directory', 'hank'))).data().status, 'Suspended');
 });
+
+test('feedback: owners can send and delete their own, nothing else gets in',async()=>{
+ const fb=()=>({message:'Save button froze',app_version:'20261202_1530',platform:'android',ua:'Mozilla/5.0',created_at:serverTimestamp()});
+ const ref=doc(alice,'users','alice','feedback',account('fb1'));
+ await setDoc(ref,fb());
+ assert.equal((await getDoc(ref)).data().message,'Save button froze');
+ await denied(getDoc(doc(bob,'users','alice','feedback',account('fb1'))));
+ await denied(setDoc(doc(bob,'users','alice','feedback',account('fb-foreign')),fb()));
+ await denied(setDoc(doc(anonymous,'users','alice','feedback',account('fb-anon')),fb()));
+ await setDoc(doc(alice,'users','alice','feedback',account('fb-max')),{...fb(),message:'x'.repeat(2000)});
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-big')),{...fb(),message:'x'.repeat(2001)}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-empty')),{...fb(),message:''}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-extra')),{...fb(),email:'alice@example.com'}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-platform')),{...fb(),platform:'ios'}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-time')),{...fb(),created_at:'2020-01-01'}));
+ const {created_at:_omit,...noTime}=fb();
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-notime')),noTime));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-num')),{...fb(),message:42}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-ua')),{...fb(),ua:'u'.repeat(301)}));
+ await denied(setDoc(doc(alice,'users','alice','feedback',account('fb-ver')),{...fb(),app_version:'v'.repeat(41)}));
+ await denied(updateDoc(ref,{message:'edited'}));
+ await denied(deleteDoc(doc(bob,'users','alice','feedback',account('fb1'))));
+ await deleteDoc(ref);
+});

@@ -92,6 +92,7 @@ test('accountService lists all user collections and subcollections for GDPR expo
   assert.ok(USER_TOP_LEVEL_COLLECTIONS.includes('accounts'));
   assert.ok(USER_TOP_LEVEL_COLLECTIONS.includes('transactions'));
   assert.ok(USER_SUBCOLLECTIONS.includes('error_logs'));
+  assert.ok(USER_SUBCOLLECTIONS.includes('feedback'));
 });
 
 test('every collection that export & deletion reads is allowed by firestore.rules', () => {
