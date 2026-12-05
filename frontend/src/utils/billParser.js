@@ -49,20 +49,39 @@ export function normalizeLines(lines) {
 }
 
 /**
- * The amount on the same line, after the label. The last amount wins so that
- * "VAT 18% 180.00" gives 180.00. Null if there is none or it is not clean.
+ * The amount for a total: exactly one number after the label on the same line.
+ * Any other number (item count, percentage, date) makes the line ambiguous.
+ * The number needs a .dd decimal part, a Rs/LKR marker or "/=". Zero is rejected.
  * @param {string} text
  * @param {RegExpMatchArray} label
  * @returns {number | null}
  */
 function amountAfter(text, label) {
   const rest = text.slice((label.index ?? 0) + label[0].length);
+  const runs = rest.match(/\d[\d.,]*/g);
+  if (!runs || runs.length !== 1) return null;
+  const run = runs[0].replace(/[.,]+$/, '');
+  const marked = /(?:Rs\.?|LKR)\s*\d/i.test(rest) || /\d\s*\/=/.test(rest);
+  if (!marked && !/\.\d\d$/.test(run)) return null;
+  const cents = parseMoney(run);
+  return cents && cents > 0 ? cents : null;
+}
+
+/**
+ * Lenient amount for tax/discount lines: the last amount on the line, so
+ * "VAT 18% 180.00" gives 180.00. Only used for the sum check, never for a total.
+ * @param {string} text
+ * @param {RegExpMatchArray} label
+ * @returns {number | null}
+ */
+function lastAmountAfter(text, label) {
+  const rest = text.slice((label.index ?? 0) + label[0].length);
   const tokens = rest.match(MONEY_TOKEN);
   return tokens ? parseMoney(tokens[tokens.length - 1]) : null;
 }
 
 /**
- * Sum of the amounts of every line matching `labelRe` (skipping total lines).
+ * Sum of the amounts of every line matching `labelRe`, skipping total lines.
  * @param {Line[]} lines
  * @param {RegExp} labelRe
  * @returns {{ found: boolean, cents: number }}
@@ -72,8 +91,9 @@ function sumLabelled(lines, labelRe) {
   let cents = 0;
   for (const { text } of lines) {
     if (TOP_LABEL.test(text)) continue;
+    if (labelRe !== SUBTOTAL_LABEL && /\btotal\b/i.test(text)) continue;
     const m = text.match(labelRe);
-    const amount = m ? amountAfter(text, m) : null;
+    const amount = m ? lastAmountAfter(text, m) : null;
     if (amount === null) continue;
     found = true;
     cents += amount;

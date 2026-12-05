@@ -70,3 +70,41 @@ test('discount is subtracted in the sum check', () => {
   const r = findTotal(['Subtotal 1,000.00', 'Discount 100.00', 'Net Amount 900.00']);
   assert.equal(r.confidence, 'sure');
 });
+
+test('trailing numbers never become the total', () => {
+  for (const line of [
+    'Grand Total 1,180.00 (5 items)',
+    'Grand Total 1,180.00 (incl. VAT 18%)',
+    'Grand Total 1.180,00',
+    'Grand Total 5',
+    'Grand Total 0.00',
+  ]) {
+    assert.deepEqual(findTotal([line]), { value: '', confidence: 'check', evidence: '' }, line);
+  }
+});
+
+test('a bare integer is never a total, a Rs marker or /= is accepted', () => {
+  assert.equal(findTotal(['Total Due 4250']).value, '');
+  assert.equal(findTotal(['Total Due Rs. 4,250']).value, '4250.00');
+  assert.equal(findTotal(['Total Due 4,250/=']).value, '4250.00');
+});
+
+test('two top labels with the same value are sure', () => {
+  const r = findTotal(['Grand Total 1,180.00', 'Net Amount 1,180.00']);
+  assert.equal(r.value, '1180.00');
+  assert.equal(r.confidence, 'sure');
+});
+
+test('best-confidence line is the evidence and decides sure', () => {
+  const r = findTotal([
+    { text: 'Grand Total 1,180.00', conf: 55 },
+    { text: 'Net Amount 1,180.00', conf: 91 },
+  ]);
+  assert.equal(r.confidence, 'sure');
+  assert.equal(r.evidence, 'Net Amount 1,180.00');
+});
+
+test('a Total Tax line is not added to the tax sum', () => {
+  const r = findTotal(['Sub Total 1,000.00', 'VAT 180.00', 'Total Tax 180.00', 'Grand Total 1,180.00']);
+  assert.equal(r.confidence, 'sure');
+});
