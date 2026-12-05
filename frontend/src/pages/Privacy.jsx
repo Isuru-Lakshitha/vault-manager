@@ -55,7 +55,7 @@ const Privacy = () => {
       color: '#a78bfa',
       id: 'third-parties',
       title: '6. Outside Services the App Contacts',
-      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Receipt scanning runs on your device.',
+      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Bill scanning (photos and PDFs) runs on your device. If you tap Improve with AI and then Continue, that one bill image or PDF is sent through our Firebase Cloud Function (Mumbai, asia-south1) to Anthropic (Claude) so it can read the bill. The function does not store the image or the text it reads. It only keeps a daily count of your AI scans (up to 20 a day) so the limit can work. Anthropic does not use data sent through its API to train its models by default, but it may keep that data for a short time under its own policy (anthropic.com/legal/privacy). The result comes back to your phone for you to check. Improve with AI is optional; nothing is sent unless you choose it.',
     },
   ];
 
