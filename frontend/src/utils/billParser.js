@@ -151,7 +151,9 @@ export function findTotal(input) {
 
   // Best evidence among lines that agree on the value.
   const best = pool.reduce((a, b) => (b.conf > a.conf ? b : a));
-  const sure = top.length > 0 && best.conf >= MIN_SURE_CONF && sumsAgree(lines, best.cents);
+  // A plain "Total" line with another amount means the document disagrees with itself.
+  const plainAgrees = plain.every((p) => p.cents === best.cents);
+  const sure = top.length > 0 && best.conf >= MIN_SURE_CONF && plainAgrees && sumsAgree(lines, best.cents);
   return {
     value: fromCents(best.cents).toFixed(2),
     confidence: sure ? 'sure' : 'check',

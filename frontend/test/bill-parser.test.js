@@ -27,6 +27,14 @@ test('a plain Total is only check', () => {
   assert.equal(r.confidence, 'check');
 });
 
+test('a plain Total that disagrees with the top-priority amount makes it check, not sure', () => {
+  const r = findTotal(['TOTAL 2,350.00', 'Amount Payable 2,530.00']);
+  assert.equal(r.value, '2530.00');
+  assert.equal(r.confidence, 'check');
+  // A plain Total that agrees does not weaken it.
+  assert.equal(findTotal(['TOTAL 2,530.00', 'Amount Payable 2,530.00']).confidence, 'sure');
+});
+
 test('two different top-priority totals leave the field blank', () => {
   const r = findTotal(['Amount Payable 4,250.00', 'Total Due 4,520.00']);
   assert.deepEqual(r, { value: '', confidence: 'check', evidence: '' });
