@@ -37,3 +37,6 @@ firestore-debug.log
 !.vscode/extensions.json
 .idea/
 *.sw?
+
+# Real user bills for accuracy checks - never commit
+frontend/test/fixtures/bills-private/

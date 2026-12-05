@@ -954,7 +954,7 @@ const Settings = () => {
                 { title: 'Money Assistant', desc: 'Ledger audit & affordability simulator', icon: '🧠', event: 'vm:open-ai-copilot', color: '#818cf8' },
                 { title: 'Cash Flow Calendar', desc: 'Monthly bill & liquidity timeline', icon: '📅', event: 'vm:open-cash-calendar', color: '#38bdf8' },
                 { title: 'FIRE & Retirement', desc: 'Freedom age & compound forecast', icon: '🔥', event: 'vm:open-fire-planner', color: '#fb923c' },
-                { title: 'Receipt Scanner', desc: 'On-device camera & OCR matching', icon: '🧾', event: 'vm:open-receipt-scanner', color: '#a78bfa' },
+                { title: 'Scan a bill', desc: 'Read a bill photo or PDF on this device', icon: '🧾', event: 'vm:open-receipt-scanner', color: '#a78bfa' },
                 { title: 'Tax & Capital Gains', desc: 'Deductions, brackets & PDF schedule', icon: '📑', event: 'vm:open-tax-suite', color: '#4ade80' },
                 { title: 'Split & Settle', desc: 'Household tabs & debt minimization', icon: '👥', event: 'vm:open-split-settle', color: '#ec4899' },
                 { title: 'Invoices & Billing', desc: 'Client billing & 1-click ledger sync', icon: '💼', event: 'vm:open-invoices', color: '#38bdf8' },

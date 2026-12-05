@@ -26,7 +26,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >
-          <Camera size={14} color="#a78bfa" /> Scan Receipt
+          <Camera size={14} color="#a78bfa" /> Scan a bill
         </button>
         <button
           type="button"

@@ -27,20 +27,20 @@ export default defineConfig({
 
         // Precache the app shell (all core JS/CSS chunks built by Vite)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', '**/tesseract/**', 'icon.jpg'],
+        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', '**/pdf-*.js', '**/pdf.worker*', '**/tesseract/**', 'icon.jpg'],
 
         // Max precache file size (3 MB)
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
 
         // Runtime caching rules
         runtimeCaching: [
-          // Heavy chart and 3D (three, wide screens only) chunks — cached on demand via StaleWhileRevalidate instead of upfront precaching
+          // Heavy chart, 3D (three, wide screens only) and PDF-reader (pdf.js + worker) chunks — cached on demand via StaleWhileRevalidate instead of upfront precaching
           {
-            urlPattern: /\/assets\/(charts|three)-.*\.js$/i,
+            urlPattern: /\/assets\/(charts|three|pdf|pdf\.worker\.min)-.*\.m?js$/i,
             handler: 'StaleWhileRevalidate',
             options: {
               cacheName: 'lazy-chart-chunks',
-              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 30 }
+              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 }
             }
           },
           // Receipt scanner (tesseract) engine and English data, ~4 MB each and served

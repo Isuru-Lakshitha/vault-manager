@@ -1,0 +1,17 @@
+LANKA ELECTRICITY COMPANY (PVT) LTD
+Customer Electricity Bill
+
+Account Number : 0412/345/67
+Customer       : S. FERNANDO
+Premises       : 18, SEA AVENUE, MOUNT LAVINIA
+Tariff Code    : D1
+Bill Date      : 20-Nov-2026
+Billing Period : 20-Oct-2026 to 19-Nov-2026
+Units Used     : 138 kWh
+
+Energy Charge             3,350.50
+Fixed Charge                495.00
+Total Payable             3,845.50
+
+Due Date       : 10-Dec-2026
+Payments can be made via LECO Customer Service Centres and partner banks.

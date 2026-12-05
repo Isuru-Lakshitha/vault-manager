@@ -150,7 +150,7 @@ const InvoiceModal = lazyWithRetry(() => import('./components/InvoiceModal'));
 const BankSyncModal = lazyWithRetry(() => import('./components/BankSyncModal'));
 const CashFlowCalendarModal = lazyWithRetry(() => import('./components/CashFlowCalendarModal'));
 const FIREPlannerModal = lazyWithRetry(() => import('./components/FIREPlannerModal'));
-const ReceiptScannerModal = lazyWithRetry(() => import('./components/ReceiptScannerModal'));
+const BillScannerModal = lazyWithRetry(() => import('./components/BillScannerModal'));
 const OnboardingWizardModal = lazyWithRetry(() => import('./components/OnboardingWizardModal'));
 const SecurityAuditModal = lazyWithRetry(() => import('./components/SecurityAuditModal'));
 
@@ -905,7 +905,7 @@ function App() {
         <WhenOpened open={firePlannerOpen}><FIREPlannerModal isOpen={firePlannerOpen} onClose={() => setFirePlannerOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
-        <WhenOpened open={receiptScannerOpen}><ReceiptScannerModal isOpen={receiptScannerOpen} onClose={() => setReceiptScannerOpen(false)} /></WhenOpened>
+        <WhenOpened open={receiptScannerOpen}><BillScannerModal isOpen={receiptScannerOpen} onClose={() => setReceiptScannerOpen(false)} /></WhenOpened>
       </Suspense>
       <Suspense fallback={null}>
         <WhenOpened open={onboardingOpen}><OnboardingWizardModal

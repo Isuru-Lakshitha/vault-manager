@@ -13,6 +13,12 @@ export async function recognizeReceipt(image, onProgress) {
   // so scanning works offline once the files are cached.
   const dir=new URL(import.meta.env.VITE_TESSERACT_DIR,window.location.href).href;
   const worker=await createWorker('eng',1,{workerPath:dir+'worker.min.js',corePath:dir,langPath:dir,workerBlobURL:false,logger:message=>onProgress?.(message.status, message.progress)});
-  try { const {data}=await worker.recognize(image);return {...parseReceiptText(data.text),text:data.text,confidence:data.confidence}; }
+  try {
+    // tesseract.js v7 only returns the block tree when asked: blocks > paragraphs > lines.
+    const {data}=await worker.recognize(image,{},{text:true,blocks:true});
+    const lines=(data.blocks||[]).flatMap(b=>b.paragraphs||[]).flatMap(p=>p.lines||[])
+      .map(l=>({text:String(l.text||'').trim(),conf:l.confidence})).filter(l=>l.text);
+    return {...parseReceiptText(data.text),text:data.text,confidence:data.confidence,lines};
+  }
   finally {await worker.terminate();}
 }

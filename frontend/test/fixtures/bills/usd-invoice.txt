@@ -1,0 +1,20 @@
+Northwind Cloud Services Inc.
+548 Market Street, Suite 120
+San Francisco, CA 94104
+
+INVOICE
+Invoice No: INV-20261103
+Invoice Date: November 3, 2026
+Due Date: November 17, 2026
+Account ID: NW-55012
+
+Description                      Qty   Unit     Amount
+Cloud hosting - Starter plan       1   $29.00   $29.00
+Extra storage 100GB                2   $10.00   $20.00
+
+Subtotal                                        $49.00
+Tax                                              $0.00
+Total (USD)                                     $49.00
+Amount due                                      $49.00
+
+Payment by card on file.

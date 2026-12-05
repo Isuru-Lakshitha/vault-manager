@@ -55,7 +55,7 @@ const Privacy = () => {
       color: '#a78bfa',
       id: 'third-parties',
       title: '6. Outside Services the App Contacts',
-      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Receipt scanning runs on your device.',
+      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Bill scanning (photos and PDFs) runs on your device. If you tap Improve with AI (the first time, you are also asked to confirm with Continue), that one bill image or PDF is sent through our Firebase Cloud Function (Mumbai, asia-south1) to Anthropic (Claude), which reads it on its own servers. The function does not store the image or the text it reads. It keeps only a daily count of your AI scans, linked to your account, so the limit of 20 a day can work; the count holds no bill details and is deleted automatically after about two days. Its logs record only the file type, size, AI model name, token counts, a shortened pseudonymous id and whether the scan worked. Under Anthropic\'s API terms, it does not use this data to train its models, but it may keep it for a limited time under its own policy (anthropic.com/legal/privacy). The result comes back to your phone for you to check. Improve with AI is optional; nothing is sent unless you choose it.',
     },
   ];
 
@@ -112,7 +112,7 @@ const Privacy = () => {
                 Privacy Policy & Data Rights
               </h1>
               <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                Last updated: November 15, 2026 · Hosted on Google Firebase
+                Last updated: December 5, 2026 · Hosted on Google Firebase
               </div>
             </div>
           </div>
