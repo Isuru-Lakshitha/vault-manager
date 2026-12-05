@@ -1,5 +1,6 @@
 // @ts-check
 import { toCents, fromCents } from './money.js';
+import { predictCategory } from './autoCategorize.js';
 
 /**
  * @typedef {{ text: string, conf: number }} Line  conf is 0-100 (100 for PDF text)
@@ -320,4 +321,212 @@ export function findDates(input) {
     dueDate.confidence = 'check';
   }
   return { billDate, dueDate };
+}
+
+/** @type {Array<{ name: string, match: RegExp, category: string }>} */
+export const KNOWN_BILLERS = [
+  { name: 'Ceylon Electricity Board (CEB)', match: /ceylon\s+electricity\s+board|\bCEB\b/i, category: '⚡ Utilities' },
+  { name: 'Lanka Electricity Company (LECO)', match: /lanka\s+electricity\s+company|\bLECO\b/i, category: '⚡ Utilities' },
+  {
+    name: 'National Water Supply & Drainage Board (NWSDB)',
+    match: /national\s+water\s+supply|\bNWSDB\b/i,
+    category: '⚡ Utilities',
+  },
+  { name: 'Dialog', match: /\bdialog\b/i, category: '📱 Phone' },
+  { name: 'SLT-Mobitel', match: /\bSLT\b|slt[\s-]*mobitel|sri\s+lanka\s+telecom/i, category: '📱 Phone' },
+  { name: 'Mobitel', match: /\bmobitel\b/i, category: '📱 Phone' },
+  { name: 'Hutch', match: /\bhutch\b/i, category: '📱 Phone' },
+  { name: 'Airtel', match: /\bairtel\b/i, category: '📱 Phone' },
+  { name: 'Keells', match: /\bkeells\b/i, category: '🍔 Food' },
+  { name: 'Cargills Food City', match: /\bcargills\b/i, category: '🍔 Food' },
+  { name: 'Arpico', match: /\barpico\b/i, category: '🍔 Food' },
+  { name: 'Laugfs', match: /\blaugfs?\b/i, category: '🚗 Transport' },
+  { name: 'Lanka IOC', match: /lanka\s+ioc|\bLIOC\b/i, category: '🚗 Transport' },
+  { name: 'Ceypetco', match: /\bceypetco\b|ceylon\s+petroleum/i, category: '🚗 Transport' },
+];
+
+const BILLER_WINDOW = 15;
+const MAX_LINE_ITEMS = 50;
+// A money amount: a .dd number, or any number with an Rs/LKR marker or "/=".
+const AMOUNT_RE = /(?:(?:Rs\.?|LKR)\s*)?\d[\d,]*\.\d{2}(?!\d)|(?:Rs\.?|LKR)\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*\s*\/=/gi;
+const ACCOUNT_LABEL =
+  /\b(?:account|acct|acc|a\/c|customer|reference|ref|subscriber|contract)\s*(?:no\.?|number|num|#|id)\s*[:.\-#]?\s*/i;
+const CURRENCY_RE = /\b(USD|EUR|GBP|AUD|INR)\b|(\$)|(€)|(£)/i;
+const CURRENCY_SYMBOLS = { $: 'USD', '€': 'EUR', '£': 'GBP' };
+const CURRENT_CHARGES = /\bcurrent\s+charges?\b/i;
+
+/**
+ * @param {string} text
+ * @returns {number[]} cents of every clean money amount on the line
+ */
+function amountsIn(text) {
+  return (text.match(AMOUNT_RE) ?? []).map(parseMoney).filter((c) => c !== null);
+}
+
+/**
+ * Known biller from the first lines (earliest line wins), else the first line with letters.
+ * @param {Line[]} lines
+ * @returns {{ field: Field, biller: typeof KNOWN_BILLERS[number] | null }}
+ */
+function findMerchant(lines) {
+  for (const { text, conf } of lines.slice(0, BILLER_WINDOW)) {
+    const biller = KNOWN_BILLERS.find((b) => b.match.test(text));
+    if (biller) {
+      return {
+        field: { value: biller.name, confidence: conf >= MIN_SURE_CONF ? 'sure' : 'check', evidence: text },
+        biller,
+      };
+    }
+  }
+  const first = lines.find(({ text }) => /[A-Za-z]{3,}/.test(text));
+  if (!first) return { field: blank(), biller: null };
+  return { field: { value: first.text, confidence: 'check', evidence: first.text }, biller: null };
+}
+
+/**
+ * Token right after an account label: 4-20 chars of letters, digits, '-', '/', with a digit.
+ * @param {Line[]} lines
+ * @returns {Field}
+ */
+function findAccountNo(lines) {
+  /** @type {Array<{ value: string, conf: number, text: string }>} */
+  const hits = [];
+  for (const { text, conf } of lines) {
+    const label = text.match(ACCOUNT_LABEL);
+    if (!label) continue;
+    const rest = text.slice((label.index ?? 0) + label[0].length);
+    const token = rest.match(/^[A-Za-z0-9][A-Za-z0-9\-/]*/)?.[0];
+    if (!token || token.length < 4 || token.length > 20 || !/\d/.test(token)) continue;
+    hits.push({ value: token, conf, text });
+  }
+  if (!hits.length || new Set(hits.map((h) => h.value)).size > 1) return blank();
+  const best = hits.reduce((a, b) => (b.conf > a.conf ? b : a));
+  return { value: best.value, confidence: best.conf >= MIN_SURE_CONF ? 'sure' : 'check', evidence: best.text };
+}
+
+/**
+ * Sum of VAT/SSCL/NBT/Tax lines that have exactly one amount, skipping total lines.
+ * @param {Line[]} lines
+ * @param {boolean} pdf
+ * @returns {Field}
+ */
+function findTax(lines, pdf) {
+  let cents = 0;
+  /** @type {string[]} */
+  const used = [];
+  let allSure = true;
+  for (const { text, conf } of lines) {
+    if (/\btotal\b/i.test(text) || !TAX_LABEL.test(text)) continue;
+    const amounts = amountsIn(text);
+    if (amounts.length !== 1) continue;
+    cents += amounts[0];
+    used.push(text);
+    if (conf < MIN_SURE_CONF) allSure = false;
+  }
+  if (!used.length) return blank();
+  return {
+    value: fromCents(cents).toFixed(2),
+    confidence: allSure && pdf ? 'sure' : 'check',
+    evidence: used.join(' | '),
+  };
+}
+
+/** @param {Line[]} lines @returns {Field} */
+function findSubtotal(lines) {
+  /** @type {Array<{ cents: number, conf: number, text: string }>} */
+  const hits = [];
+  for (const { text, conf } of lines) {
+    const label = text.match(SUBTOTAL_LABEL);
+    const cents = label ? amountAfter(text, label) : null;
+    if (cents !== null) hits.push({ cents, conf, text });
+  }
+  if (!hits.length || new Set(hits.map((h) => h.cents)).size > 1) return blank();
+  const best = hits.reduce((a, b) => (b.conf > a.conf ? b : a));
+  return {
+    value: fromCents(best.cents).toFixed(2),
+    confidence: best.conf >= MIN_SURE_CONF ? 'sure' : 'check',
+    evidence: best.text,
+  };
+}
+
+/**
+ * LKR unless the total line names another currency.
+ * @param {Line[]} lines @param {Field} total @param {boolean} pdf
+ * @returns {Field}
+ */
+function findCurrency(lines, total, pdf) {
+  const evidence = total.evidence || lines.find(({ text }) => TOP_LABEL.test(text))?.text || '';
+  const m = evidence.match(CURRENCY_RE);
+  if (!m) return { value: 'LKR', confidence: 'sure', evidence: '' };
+  const code = m[1] ? m[1].toUpperCase() : CURRENCY_SYMBOLS[/** @type {'$'|'€'|'£'} */ (m[2] || m[3] || m[4])];
+  return { value: code, confidence: pdf ? 'sure' : 'check', evidence };
+}
+
+/**
+ * Description + one trailing amount, before the first total line (utility
+ * "Current charges" lines anywhere). Display only: never summed into the total.
+ * @param {Line[]} lines @param {boolean} utility
+ * @returns {Array<{ description: string, amount: string }>}
+ */
+function findLineItems(lines, utility) {
+  const firstTotal = lines.findIndex(
+    ({ text }) => TOP_LABEL.test(text) || PLAIN_TOTAL.test(text) || SUBTOTAL_LABEL.test(text),
+  );
+  /** @type {Array<{ description: string, amount: string }>} */
+  const items = [];
+  lines.forEach(({ text }, i) => {
+    if (items.length >= MAX_LINE_ITEMS) return;
+    const early = firstTotal === -1 || i < firstTotal;
+    if (!early && !(utility && CURRENT_CHARGES.test(text))) return;
+    if (TOP_LABEL.test(text) || PLAIN_TOTAL.test(text) || EXCLUDED_LABEL.test(text)) return;
+    const m = text.match(/^(.*[A-Za-z].*?)[\s:]+((?:(?:Rs\.?|LKR)\s*)?\d[\d,]*\.\d{2})\s*$/i);
+    if (!m) return;
+    const cents = amountsIn(text);
+    if (cents.length !== 1 || amountsIn(m[1]).length) return;
+    items.push({ description: m[1].trim(), amount: fromCents(cents[0]).toFixed(2) });
+  });
+  return items;
+}
+
+/**
+ * Parse bill text into fields. A string is split on newlines (every line conf 100).
+ * @param {string | Array<string | { text: string, conf?: number }>} input
+ * @param {{ source?: 'pdf' | 'ocr' }} [opts]
+ */
+export function parseBill(input, opts = {}) {
+  const pdf = opts.source === 'pdf';
+  const lines = normalizeLines(typeof input === 'string' ? input.split(/\r?\n/) : input);
+  const { field: merchant, biller } = findMerchant(lines);
+  const total = findTotal(lines);
+  const accountNo = findAccountNo(lines);
+  const { billDate, dueDate } = findDates(lines);
+
+  /** @type {Field} */
+  let category = blank();
+  if (biller) {
+    category = { value: biller.category, confidence: 'sure', evidence: merchant.evidence };
+  } else if (merchant.value) {
+    try {
+      const guess = predictCategory(merchant.value);
+      if (guess?.category) category = { value: guess.category, confidence: 'check', evidence: merchant.value };
+    } catch {
+      // no browser storage here: leave the category blank
+    }
+  }
+
+  return {
+    merchant,
+    total,
+    subtotal: findSubtotal(lines),
+    tax: findTax(lines, pdf),
+    billDate,
+    dueDate,
+    currency: findCurrency(lines, total, pdf),
+    accountNo,
+    category,
+    lineItems: findLineItems(lines, biller?.category === '⚡ Utilities'),
+    kind: dueDate.value || accountNo.value ? /** @type {const} */ ('bill') : /** @type {const} */ ('receipt'),
+    frequency: /** @type {const} */ ('Once'),
+    knownBiller: biller !== null,
+  };
 }

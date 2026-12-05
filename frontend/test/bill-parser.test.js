@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMoney, findTotal, parseDate, findDates } from '../src/utils/billParser.js';
+import { parseMoney, findTotal, parseDate, findDates, parseBill, KNOWN_BILLERS } from '../src/utils/billParser.js';
 
 test('parseMoney reads Sri Lankan amount formats into cents', () => {
   assert.equal(parseMoney('Rs. 4,250.00'), 425000);
@@ -210,4 +210,117 @@ test('only a four-digit-year d/m/y date proves day-first order', () => {
 test('an ISO date with both parts up to 12 is not ambiguous', () => {
   assert.equal(parseDate('2026-05-06').ambiguous, false);
   assert.equal(findDates(['Date 2026-05-06']).billDate.confidence, 'sure');
+});
+
+const CEB = [
+  'CEYLON ELECTRICITY BOARD',
+  'Account No: 0123456789',
+  'Current charges 3,980.00',
+  'Arrears 270.00',
+  'Amount Payable 4,250.00',
+  'Due Date 21/11/2026',
+];
+
+test('parseBill reads a CEB bill', () => {
+  const b = parseBill(CEB.join('\n'), { source: 'pdf' });
+  assert.equal(b.merchant.value, 'Ceylon Electricity Board (CEB)');
+  assert.equal(b.merchant.confidence, 'sure');
+  assert.equal(b.category.value, '⚡ Utilities');
+  assert.equal(b.category.confidence, 'sure');
+  assert.equal(b.accountNo.value, '0123456789');
+  assert.equal(b.accountNo.confidence, 'sure');
+  assert.equal(b.total.value, '4250.00');
+  assert.equal(b.total.confidence, 'sure');
+  assert.ok(b.lineItems.some((i) => i.description === 'Current charges' && i.amount === '3980.00'));
+  assert.equal(b.kind, 'bill');
+  assert.equal(b.frequency, 'Once');
+  assert.equal(b.knownBiller, true);
+  assert.equal(b.currency.value, 'LKR');
+  assert.equal(b.currency.confidence, 'sure');
+});
+
+test('OCR lines below 80 confidence make the account number check', () => {
+  const b = parseBill(CEB.map((text) => ({ text, conf: text.startsWith('Account') ? 60 : 95 })), { source: 'ocr' });
+  assert.equal(b.accountNo.value, '0123456789');
+  assert.equal(b.accountNo.confidence, 'check');
+});
+
+test('account number: no token after the label means blank', () => {
+  assert.equal(parseBill('Shop\nAccount No:\nTotal 100.00').accountNo.value, '');
+  assert.equal(parseBill('Shop\nAccount No: 12\nTotal 100.00').accountNo.value, '');
+  assert.equal(parseBill('Shop\nAccount No: ABC\nTotal 100.00').accountNo.value, '');
+  assert.equal(parseBill('Shop\nAcc No: 1234-5/6\nTotal 100.00').accountNo.value, '1234-5/6');
+});
+
+test('Dialog bill is Phone, Keells receipt is Food and a receipt', () => {
+  const d = parseBill('Dialog Axiata PLC\nAccount No: 077123456\nAmount Due 1,500.00');
+  assert.equal(d.category.value, '📱 Phone');
+  assert.equal(d.kind, 'bill');
+  const k = parseBill('KEELLS SUPER\nMilk 250.00\nBread 120.00\nTotal 370.00\nCash 500.00');
+  assert.equal(k.category.value, '🍔 Food');
+  assert.equal(k.kind, 'receipt');
+  assert.equal(k.knownBiller, true);
+});
+
+test('a Dialog footer on a supermarket receipt does not win', () => {
+  const lines = ['KEELLS SUPER', 'Milk 250.00', 'Total 250.00', 'Paid via Dialog'];
+  assert.equal(parseBill(lines.join('\n')).merchant.value, 'Keells');
+  const filler = Array.from({ length: 20 }, (_, i) => `Item ${i} 10.00`);
+  const far = parseBill(['Corner Shop', ...filler, 'Paid via Dialog'].join('\n'));
+  assert.equal(far.knownBiller, false);
+});
+
+test('earliest biller line wins when two match', () => {
+  const b = parseBill('Arpico Super\nDialog 5.00\nTotal 5.00');
+  assert.equal(b.merchant.value, 'Arpico');
+});
+
+test('unknown shop: merchant is the first letter line, check, category blank', () => {
+  const b = parseBill('123\nZZ Qwerty Co\nWidget 100.00\nTotal 100.00');
+  assert.equal(b.merchant.value, 'ZZ Qwerty Co');
+  assert.equal(b.merchant.confidence, 'check');
+  assert.equal(b.category.value, '');
+  assert.equal(b.category.confidence, 'check');
+  assert.equal(b.knownBiller, false);
+});
+
+test('tax sums VAT and SSCL lines, ignores total lines and multi-amount lines', () => {
+  const b = parseBill('Shop\nVAT 180.00\nSSCL 25.00\nTotal Tax 205.00\nTotal 1,205.00', { source: 'pdf' });
+  assert.equal(b.tax.value, '205.00');
+  assert.equal(b.tax.confidence, 'sure');
+  assert.equal(parseBill('Shop\nVAT 180.00\nSSCL 25.00', { source: 'ocr' }).tax.confidence, 'check');
+  assert.equal(parseBill('Shop\nVAT 180.00 25.00').tax.value, '');
+  assert.equal(parseBill('Shop\nTotal 100.00').tax.value, '');
+});
+
+test('currency follows the total line', () => {
+  const b = parseBill('Acme\nTotal USD 120.00', { source: 'pdf' });
+  assert.equal(b.currency.value, 'USD');
+  assert.equal(b.currency.confidence, 'sure');
+  assert.equal(parseBill('Acme\nGrand Total € 50.00').currency.value, 'EUR');
+  assert.equal(parseBill('Acme\nGrand Total £50.00', { source: 'ocr' }).currency.confidence, 'check');
+  assert.equal(parseBill('Acme\nPrice $ 50.00\nTotal 50.00').currency.value, 'LKR');
+});
+
+test('line items stop at the first total, skip tax/cash lines, never change the total', () => {
+  const b = parseBill('Shop\nRice 1kg 250.00\nMilk 2 x 150.00 300.00\nVAT 10.00\nSub Total 560.00\nCoke 100.00\nTotal 660.00');
+  assert.deepEqual(b.lineItems, [{ description: 'Rice 1kg', amount: '250.00' }]);
+  assert.equal(b.total.value, '660.00');
+});
+
+test('line items are capped at 50', () => {
+  const lines = ['Shop', ...Array.from({ length: 80 }, (_, i) => `Item${i} 1.00`), 'Total 80.00'];
+  assert.equal(parseBill(lines.join('\n')).lineItems.length, 50);
+});
+
+test('KNOWN_BILLERS lists the billers', () => {
+  assert.ok(KNOWN_BILLERS.length >= 14);
+  assert.ok(KNOWN_BILLERS.every((b) => b.name && b.match instanceof RegExp && b.category));
+});
+
+test('empty input gives blank fields and a receipt', () => {
+  const b = parseBill('');
+  assert.equal(b.merchant.value, '');
+  assert.equal(b.kind, 'receipt');
+  assert.deepEqual(b.lineItems, []);
 });
