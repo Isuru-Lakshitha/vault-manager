@@ -55,8 +55,8 @@ const GlobalSearch = ({ open, onClose }) => {
       },
       {
         type: 'command', id: 'cmd_scan_receipt', emoji: '📷',
-        label: 'Scan Receipt',
-        sub: 'Extract merchant, date & total from receipt photo',
+        label: 'Scan a bill',
+        sub: 'Read the amount and dates from a bill photo or PDF',
         action: () => window.dispatchEvent(new Event('vm:open-receipt-scanner')),
       },
       {

@@ -141,10 +141,13 @@ export async function readPdf(file) {
   const { default: workerUrl } = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
   pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
   const data = new Uint8Array(await file.arrayBuffer());
+  // pdfjs-dist v6: cleanup lives on the loading task (PDFDocumentProxy has no destroy()).
+  const task = pdfjs.getDocument({ data, isEvalSupported: false });
   let doc;
   try {
-    doc = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
+    doc = await task.promise;
   } catch (e) {
+    task.destroy().catch(() => {});
     if (e?.name === 'PasswordException') throw new Error('This PDF is password protected. Open it, save a copy without a password and retry.');
     throw new Error('This PDF could not be opened. Choose another file.');
   }
@@ -179,7 +182,7 @@ export async function readPdf(file) {
     }
     return { lines, source: usedOcr ? 'ocr' : 'pdf', previewDataUrl };
   } finally {
-    await doc.destroy();
+    await task.destroy();
   }
 }
 
