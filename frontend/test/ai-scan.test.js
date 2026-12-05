@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { requestAiScan, messageFor } from '../src/utils/aiScan.js';
+
+const prepare = async () => ({ mime: 'image/jpeg', base64: 'AAAA' });
+const failWith = (code, message = 'x') => async () => { throw Object.assign(new Error(message), { code }); };
+
+test('success returns the function result untouched', async () => {
+  const ai = { merchant: 'CEB', total: '100.00' };
+  const seen = [];
+  const out = await requestAiScan({ previewDataUrl: 'data:image/jpeg;base64,AAAA' }, { prepare, call: async (d) => { seen.push(d); return ai; } });
+  assert.equal(out, ai);
+  assert.deepEqual(seen, [{ mime: 'image/jpeg', base64: 'AAAA' }]);
+});
+
+test('a function that is not deployed says AI is not set up yet', async () => {
+  for (const code of ['functions/not-found', 'functions/internal', 'not-found']) {
+    assert.deepEqual(await requestAiScan({}, { prepare, call: failWith(code) }), { error: "AI reading isn't set up yet" });
+  }
+});
+
+test('daily limit shows the server message', async () => {
+  const out = await requestAiScan({}, { prepare, call: failWith('functions/resource-exhausted', 'Daily AI scan limit reached (20)') });
+  assert.deepEqual(out, { error: 'Daily AI scan limit reached (20)' });
+});
+
+test('signed-out users are asked to sign in', async () => {
+  assert.deepEqual(await requestAiScan({}, { prepare, call: failWith('functions/unauthenticated') }), { error: 'Sign in to use AI reading' });
+});
+
+test('anything else (offline, model down, bad input, a failure preparing the file) is a general failure', async () => {
+  for (const code of ['functions/unavailable', 'functions/invalid-argument', undefined]) {
+    assert.deepEqual(await requestAiScan({}, { prepare, call: failWith(code) }), { error: 'AI reading failed. Try again later.' });
+  }
+  assert.deepEqual(await requestAiScan({}, { prepare: failWith(undefined), call: async () => ({}) }), { error: 'AI reading failed. Try again later.' });
+  assert.equal(messageFor(null), 'AI reading failed. Try again later.');
+});

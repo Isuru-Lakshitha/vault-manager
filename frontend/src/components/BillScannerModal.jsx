@@ -17,6 +17,8 @@ const READ_FAILED = 'Could not read this file. Try another photo or PDF, or ente
 // Messages billText writes for the user; anything else (raw pdf.js / canvas errors) gets READ_FAILED.
 const FRIENDLY_READ = /^(This PDF|This photo|Image is too detailed|Choose a JPG)/;
 const SAVE_AS = [['expense', 'Expense'], ['bill', 'Bill to pay'], ['billPaid', 'Bill already paid'], ['attach', 'Attach to a transaction']];
+const AI_EXPLAINED = 'vm_ai_scan_explained';
+const aiExplained = () => { try { return localStorage.getItem(AI_EXPLAINED) === '1'; } catch { return false; } };
 const reasonOf = (e) => String(e?.message || 'unknown error').trim().replace(/[.\s]+$/, '');
 
 export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }) {
@@ -39,6 +41,8 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
   const [partial, setPartial] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiMessage, setAiMessage] = useState('');
+  const [explainAi, setExplainAi] = useState(false);
+  const fileRef = useRef(null);
   const savingRef = useRef(false);
   const generation = useRef(0);
   const fileInputRef = useRef(null);
@@ -55,10 +59,11 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
   };
 
   // Also drops any AI request in flight: its result is ignored once the generation changes.
-  const clearOutcome = () => { setReviewed(false); setDuplicate(''); setSaveError(''); setAiMessage(''); setAiBusy(false); };
+  const clearOutcome = () => { setReviewed(false); setDuplicate(''); setSaveError(''); setAiMessage(''); setAiBusy(false); setExplainAi(false); };
 
   const startOver = () => {
     generation.current++;
+    fileRef.current = null;
     setForm(null); setPreview(''); setFileName(''); setLines([]); setSource(''); setReadError(''); setReading(false); setPartial('');
     clearOutcome();
   };
@@ -77,6 +82,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
     if (problem) { setReadError(problem); return; }
     const gen = ++generation.current;
     startOverFields(file.name);
+    fileRef.current = file;
     setReading(true);
     try {
       const read = await readBillFile(file);
@@ -115,14 +121,25 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
   const mode = form?.saveAs;
   const done = !!partial;
 
-  const improveWithAi = async () => {
+  // The first tap explains what is sent; nothing leaves the device until Continue.
+  const improveWithAi = () => {
     if (aiBusy) return;
+    if (!aiExplained()) { setExplainAi(true); return; }
+    runAi();
+  };
+  const continueAi = () => {
+    try { localStorage.setItem(AI_EXPLAINED, '1'); } catch { /* private mode: asks again next time */ }
+    setExplainAi(false);
+    runAi();
+  };
+
+  const runAi = async () => {
     // A result that arrives after start over, another file or closing belongs to the old bill.
     const gen = generation.current;
     const current = () => gen === generation.current;
     setAiBusy(true); setAiMessage('');
     try {
-      const result = await requestAiScan({ lines, source, previewDataUrl: preview });
+      const result = await requestAiScan({ lines, source, previewDataUrl: preview, file: fileRef.current });
       if (!current()) return;
       if (!result || result.error) setAiMessage(result?.error || 'AI reading failed. Your details are unchanged.');
       else { setForm((cur) => (cur ? mergeAi(cur, result) : cur)); setReviewed(false); setAiMessage('AI suggestions added. Check the fields marked "AI · check".'); }
@@ -258,9 +275,18 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
 
             {mode !== 'attach' && !done && (
               <div>
-                <button type="button" className="btn btn-secondary" onClick={improveWithAi} disabled={aiBusy || saving || (!text && !preview)}>
+                <button type="button" className="btn btn-secondary" onClick={improveWithAi} disabled={aiBusy || saving || explainAi || (!text && !preview)}>
                   {aiBusy ? 'Asking AI…' : 'Improve with AI'}
                 </button>
+                {explainAi && (
+                  <div role="group" aria-label="About AI reading" style={{ ...box, marginTop: 8, background: 'rgba(129,140,248,0.08)', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <span>This sends this bill's image to Anthropic (Claude) to read it. It isn't stored.</span>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                      <button type="button" className="btn btn-primary" onClick={continueAi}>Continue</button>
+                      <button type="button" className="btn btn-secondary" onClick={() => setExplainAi(false)}>Cancel</button>
+                    </div>
+                  </div>
+                )}
                 {aiMessage && <p role="status" style={{ margin: '6px 0 0', fontSize: '0.75rem', color: 'var(--mm-text-3)' }}>{aiMessage}</p>}
               </div>
             )}

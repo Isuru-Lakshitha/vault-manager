@@ -59,8 +59,16 @@ test('scan a bill: a CEB PDF fills the review form', async ({ page }) => {
   await expect(dialog.locator('[data-field="frequency"] select')).toHaveValue('Once');
   // AI isn't set up yet: the message shows and nothing changes.
   await dialog.getByRole('button', { name: 'Improve with AI' }).click();
+  // First use: the explainer comes first and nothing is sent until Continue.
+  await expect(dialog.getByText("This sends this bill's image to Anthropic (Claude) to read it. It isn't stored.")).toBeVisible();
+  await expect(dialog.getByText("AI reading isn't set up yet")).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Continue' }).click();
   await expect(dialog.getByText("AI reading isn't set up yet")).toBeVisible();
   await expect(amount.locator('input')).toHaveValue(expected.total);
+  expect(await page.evaluate(() => localStorage.getItem('vm_ai_scan_explained'))).toBe('1');
+  // Seen once: the next tap goes straight through.
+  await dialog.getByRole('button', { name: 'Improve with AI' }).click();
+  await expect(dialog.getByRole('button', { name: 'Continue' })).toHaveCount(0);
 });
 
 // The harness stub (test/browser/aiScan-stub.js) lets the test hold the AI answer back.
@@ -74,6 +82,7 @@ test('scan a bill: a late AI answer for an old bill is ignored, and Save waits f
   }));
   await dialog.getByRole('checkbox', { name: /I checked these details/ }).check();
   await dialog.getByRole('button', { name: 'Improve with AI' }).click();
+  await dialog.getByRole('button', { name: 'Continue' }).click();
   await expect(dialog.getByRole('button', { name: 'Asking AI…' })).toBeDisabled();
   await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
 
@@ -91,6 +100,15 @@ test('scan a bill: a late AI answer for an old bill is ignored, and Save waits f
   await expect(dialog.getByText(/AI read|AI · check|AI suggestions added/)).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Improve with AI' })).toBeEnabled();
   expect(errors).toEqual([]);
+});
+
+test('scan a bill: Cancel on the AI explainer sends nothing and remembers nothing', async ({ page }) => {
+  const dialog = await openWithBill(page, () => page.evaluate(() => { window.__vmAiCalls = 0; window.__vmAiScan = async () => { window.__vmAiCalls++; return { error: 'x' }; }; }));
+  await dialog.getByRole('button', { name: 'Improve with AI' }).click();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog.getByRole('button', { name: 'Continue' })).toHaveCount(0);
+  expect(await page.evaluate(() => window.__vmAiCalls)).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem('vm_ai_scan_explained'))).toBeNull();
 });
 
 test('scan a bill: fields stack in one column on narrow screens', async ({ page }) => {
