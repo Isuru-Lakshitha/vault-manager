@@ -29,11 +29,16 @@ test('signed-out users are asked to sign in', async () => {
 });
 
 test('anything else (offline, model down, bad input, a failure preparing the file) is a general failure', async () => {
-  for (const code of ['functions/unavailable', 'functions/internal', 'functions/invalid-argument', undefined]) {
+  for (const code of ['functions/unavailable', 'functions/internal', undefined]) {
     assert.deepEqual(await requestAiScan({}, { prepare, call: failWith(code) }), { error: 'AI reading failed. Try again later.' });
   }
   assert.deepEqual(await requestAiScan({}, { prepare: failWith(undefined), call: async () => ({}) }), { error: 'AI reading failed. Try again later.' });
   assert.equal(messageFor(null), 'AI reading failed. Try again later.');
+});
+
+test("the function's own invalid-argument message (too many pages, too large) is shown", () => {
+  const err = Object.assign(new Error('AI reading takes PDFs of up to 3 pages'), { code: 'functions/invalid-argument' });
+  assert.equal(messageFor(err), 'AI reading takes PDFs of up to 3 pages');
 });
 
 test('a PDF over 7 MB is refused on the phone before anything is sent', async () => {

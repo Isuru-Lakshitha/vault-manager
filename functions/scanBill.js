@@ -4,6 +4,10 @@ const crypto = require('node:crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 
 const DAILY_LIMIT = 20;
+// Cap for all users together, so many new accounts can't run up an unbounded bill.
+const GLOBAL_DAILY_LIMIT = 300;
+// Same page cap as the on-device reader. Counted from the PDF's own page objects.
+const MAX_PDF_PAGES = 3;
 // Usage docs carry expireAt so a Firestore TTL policy on aiScanUsage.expireAt deletes them.
 const USAGE_KEEP_MS = 2 * 24 * 60 * 60 * 1000;
 const MAX_BYTES = { 'image/jpeg': 5, 'image/png': 5, 'image/webp': 5, 'application/pdf': 7 };
@@ -95,6 +99,16 @@ function toAiResult(raw) {
 
 // ---- request checks ----
 
+// Best effort: page objects in compressed object streams are not visible, so 0 means "unknown".
+// The size cap and the global daily cap still bound the cost of such files.
+function pdfPageCount(base64) {
+  const text = Buffer.from(base64, 'base64').toString('latin1');
+  const pages = (text.match(/\/Type\s*\/Page(?![A-Za-z])/g) || []).length;
+  const counts = [...text.matchAll(/\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)|\/Count\s+(\d+)[^>]*?\/Type\s*\/Pages\b/g)]
+    .map((m) => Number(m[1] || m[2]));
+  return Math.max(pages, ...counts, 0);
+}
+
 function checkInput(data) {
   const mime = data?.mime;
   const base64 = data?.base64;
@@ -102,6 +116,9 @@ function checkInput(data) {
   if (typeof base64 !== 'string' || base64.length === 0 || !BASE64.test(base64)) throw new HttpsError('invalid-argument', 'The file could not be read');
   const bytes = Math.floor((base64.length * 3) / 4) - (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0);
   if (bytes > MAX_BYTES[mime] * 1024 * 1024) throw new HttpsError('invalid-argument', `File is too large (max ${MAX_BYTES[mime]} MB)`);
+  if (mime === 'application/pdf' && pdfPageCount(base64) > MAX_PDF_PAGES) {
+    throw new HttpsError('invalid-argument', `AI reading takes PDFs of up to ${MAX_PDF_PAGES} pages`);
+  }
   return { mime, base64, bytes };
 }
 
@@ -111,11 +128,17 @@ const colomboDay = (now) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/C
 async function useOneScan(db, uid, now) {
   const date = colomboDay(now);
   const ref = db.doc(`aiScanUsage/${uid}_${date}`);
+  const totalRef = db.doc(`aiScanTotals/${date}`);
+  const expireAt = new Date(now.getTime() + USAGE_KEEP_MS);
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(ref);
+    const totalSnap = await tx.get(totalRef);
     const count = snap.exists ? Number(snap.data().count) || 0 : 0;
+    const total = totalSnap.exists ? Number(totalSnap.data().count) || 0 : 0;
     if (count >= DAILY_LIMIT) throw new HttpsError('resource-exhausted', `Daily AI scan limit reached (${DAILY_LIMIT})`);
-    tx.set(ref, { uid, date, count: count + 1, expireAt: new Date(now.getTime() + USAGE_KEEP_MS) });
+    if (total >= GLOBAL_DAILY_LIMIT) throw new HttpsError('resource-exhausted', 'AI reading is busy today. Try again tomorrow.');
+    tx.set(ref, { uid, date, count: count + 1, expireAt });
+    tx.set(totalRef, { date, count: total + 1, expireAt });
   });
 }
 
@@ -167,4 +190,4 @@ async function handleScanBill(request, { anthropic, db, model, now = () => new D
   return toAiResult(raw);
 }
 
-module.exports = { handleScanBill, DAILY_LIMIT, SCHEMA, PROMPT };
+module.exports = { handleScanBill, DAILY_LIMIT, GLOBAL_DAILY_LIMIT, MAX_PDF_PAGES, pdfPageCount, SCHEMA, PROMPT };

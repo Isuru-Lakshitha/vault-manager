@@ -10,7 +10,7 @@ For you to fill in the Google Play Console form yourself. Nothing here is submit
 - Only if the user taps **Improve with AI** is that one bill (image or PDF) sent. The first time, they must also confirm with **Continue** on a short explainer.
 - It goes through our Firebase Cloud Function (region asia-south1, Mumbai) to Anthropic's Claude API, which reads it on Anthropic's own servers.
 - The function does not store the image or the text.
-- The function keeps one thing: a daily counter per user (max 20 AI scans a day) in Firestore, holding the user id, date and count. No bill data. Each counter has an `expireAt` time two days later; a Firestore TTL policy on `aiScanUsage.expireAt` deletes it (you must turn this policy on once before going live).
+- The function keeps one thing: a daily counter per user (max 20 AI scans a day) in Firestore, holding the user id, date and count. No bill data. Each counter has an `expireAt` time two days later; a Firestore TTL policy on `expireAt` in `aiScanUsage` deletes it (you must turn this on once before going live, for `aiScanUsage` and for `aiScanTotals`, the all-users daily total that holds no user data).
 - Function logs hold only file type, size, token counts, a shortened hashed id and the outcome. No bill content.
 - The result comes back to the phone. The user reviews it before saving.
 - It is optional. It never runs on its own.

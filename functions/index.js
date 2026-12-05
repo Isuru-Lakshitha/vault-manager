@@ -25,6 +25,6 @@ function realDeps() {
 }
 
 exports.scanBill = onCall(
-  { region: 'asia-south1', secrets: [ANTHROPIC_API_KEY], memory: '512MiB', timeoutSeconds: 60 },
+  { region: 'asia-south1', secrets: [ANTHROPIC_API_KEY], memory: '512MiB', timeoutSeconds: 60, maxInstances: 5 },
   (request) => handleScanBill(request, realDeps()),
 );

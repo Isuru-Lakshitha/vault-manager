@@ -10,6 +10,10 @@ const MIN_PAGE_CHARS = 20;
 const OCR_MAX_SIDE = 2000;
 const PREVIEW_MAX_SIDE = 900;
 const MAX_PREVIEW_CHARS = 700000;
+// A small file can decode to a huge bitmap; refuse above this many pixels.
+const MAX_IMAGE_PIXELS = 40 * 1000 * 1000;
+// Scanned PDF pages are drawn at 2x, but never with a side bigger than this.
+const PDF_RENDER_MAX_SIDE = 4000;
 
 const BAD_TYPE = 'Choose a JPG, PNG or PDF';
 const HEIC_MSG = "This photo format can't be opened here. Choose JPG or PNG, or set your camera to 'Most compatible'.";
@@ -126,6 +130,7 @@ async function decodeImage(file) {
 export async function readImage(file) {
   const dec = await decodeImage(file);
   try {
+    if (dec.w * dec.h > MAX_IMAGE_PIXELS) throw new Error(TOO_DETAILED);
     const previewDataUrl = previewOf(dec.source, dec.w, dec.h);
     const ocrCanvas = enhance(scaledCanvas(dec.source, dec.w, dec.h, OCR_MAX_SIDE));
     const { lines } = await recognizeReceipt(ocrCanvas);
@@ -162,7 +167,9 @@ export async function readPdf(file) {
       const textLines = linesFromPdfItems(content.items).map((text) => ({ text, conf: 100 }));
       const scanned = textLines.reduce((sum, l) => sum + l.text.length, 0) < MIN_PAGE_CHARS;
       if (scanned || n === 1) {
-        const vp = page.getViewport({ scale: scanned ? 2 : PREVIEW_MAX_SIDE / Math.max(page.getViewport({ scale: 1 }).width, page.getViewport({ scale: 1 }).height) });
+        const vp1 = page.getViewport({ scale: 1 });
+        const side = Math.max(vp1.width, vp1.height);
+        const vp = page.getViewport({ scale: scanned ? Math.min(2, PDF_RENDER_MAX_SIDE / side) : PREVIEW_MAX_SIDE / side });
         const canvas = canvasOf(Math.ceil(vp.width), Math.ceil(vp.height));
         const ctx = canvas.getContext('2d');
         ctx.fillStyle = '#fff';

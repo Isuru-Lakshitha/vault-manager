@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { handleScanBill, DAILY_LIMIT } = require('../scanBill');
+const { handleScanBill, DAILY_LIMIT, GLOBAL_DAILY_LIMIT, pdfPageCount } = require('../scanBill');
 
 // 4 bytes of "image" is enough: the function never decodes the picture itself.
 const BASE64 = Buffer.from('FAKE-IMAGE-BYTES-SECRET').toString('base64');
@@ -200,7 +200,7 @@ test('the counter is per user and per Colombo day', async () => {
   const d = deps();
   await handleScanBill(request(), d);
   // 20:00Z on 5 Dec is already 6 Dec in Colombo.
-  assert.deepEqual([...d.db.store.keys()], ['aiScanUsage/user-1_2026-12-06']);
+  assert.deepEqual([...d.db.store.keys()].sort(), ['aiScanTotals/2026-12-06', 'aiScanUsage/user-1_2026-12-06']);
   await handleScanBill(request({ auth: { uid: 'user-2' } }), d);
   assert.ok(d.db.store.has('aiScanUsage/user-2_2026-12-06'));
   const next = { ...d, now: () => new Date('2026-12-06T20:00:00Z') };
@@ -216,6 +216,54 @@ test('the counter expires two days after the scan (for the TTL policy)', async (
   assert.ok(doc.expireAt instanceof Date);
   assert.equal(doc.expireAt.toISOString(), '2026-12-07T20:00:00.000Z');
   assert.deepEqual(Object.keys(doc).sort(), ['count', 'date', 'expireAt', 'uid']);
+});
+
+test('the global daily cap stops all users once reached, without calling the API', async () => {
+  const d = deps({ db: fakeDb({ 'aiScanTotals/2026-12-06': { date: '2026-12-06', count: GLOBAL_DAILY_LIMIT } }) });
+  await assert.rejects(handleScanBill(request({ auth: { uid: 'fresh-user' } }), d), (e) => {
+    assert.equal(e.code, 'resource-exhausted');
+    assert.equal(e.message, 'AI reading is busy today. Try again tomorrow.');
+    return true;
+  });
+  assert.equal(d.anthropic.calls.length, 0);
+  assert.equal(d.db.store.has('aiScanUsage/fresh-user_2026-12-06'), false);
+});
+
+test('the global counter goes up with every user and expires too', async () => {
+  const d = deps();
+  await handleScanBill(request(), d);
+  await handleScanBill(request({ auth: { uid: 'user-2' } }), d);
+  const t = d.db.store.get('aiScanTotals/2026-12-06');
+  assert.equal(t.count, 2);
+  assert.ok(t.expireAt instanceof Date);
+});
+
+const pdfOf = (n, { count = true } = {}) => {
+  const kids = Array.from({ length: n }, (_, i) => `${i + 3} 0 R`).join(' ');
+  let s = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [${kids}]${count ? ` /Count ${n}` : ''} >> endobj\n`;
+  for (let i = 0; i < n; i++) s += `${i + 3} 0 obj << /Type /Page /Parent 2 0 R >> endobj\n`;
+  return Buffer.from(s + '%%EOF', 'latin1').toString('base64');
+};
+
+test('pdfPageCount reads page objects and the /Count of the page tree', () => {
+  assert.equal(pdfPageCount(pdfOf(1)), 1);
+  assert.equal(pdfPageCount(pdfOf(3)), 3);
+  assert.equal(pdfPageCount(pdfOf(12)), 12);
+  assert.equal(pdfPageCount(pdfOf(5, { count: false })), 5);
+  assert.equal(pdfPageCount(Buffer.from('%PDF-1.7 compressed').toString('base64')), 0);
+});
+
+test('a PDF over 3 pages is refused before it uses a scan or reaches the API', async () => {
+  const d = deps();
+  await assert.rejects(handleScanBill(request({ data: { mime: 'application/pdf', base64: pdfOf(4) } }), d), (e) => {
+    assert.equal(e.code, 'invalid-argument');
+    assert.equal(e.message, 'AI reading takes PDFs of up to 3 pages');
+    return true;
+  });
+  assert.equal(d.anthropic.calls.length, 0);
+  assert.equal(d.db.store.size, 0);
+  await handleScanBill(request({ data: { mime: 'application/pdf', base64: pdfOf(3) } }), d);
+  assert.equal(d.anthropic.calls.length, 1);
 });
 
 test('the scan is counted even when the AI call then fails', async () => {

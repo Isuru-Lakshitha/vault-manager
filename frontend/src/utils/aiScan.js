@@ -17,6 +17,8 @@ export function messageFor(err) {
   if (code === 'not-found') return NOT_SET_UP;
   if (code === 'too-large') return err.message;
   if (code === 'resource-exhausted') return err?.message || FAILED;
+  // The function's own plain messages (file too large, too many PDF pages).
+  if (code === 'invalid-argument') return err?.message || FAILED;
   if (code === 'unauthenticated') return 'Sign in to use AI reading';
   return FAILED;
 }
