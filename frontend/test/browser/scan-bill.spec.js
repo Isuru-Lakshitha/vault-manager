@@ -198,6 +198,23 @@ test('scan a bill: attach the bill to an existing transaction', async ({ page })
   expect(tx.receipt_name).toBe('ceb-bill.pdf');
 });
 
+test('scan a bill: attaching over an existing receipt asks first', async ({ page }) => {
+  const dialog = await openWithBill(page, () => api(page, "await vm.createTransaction({ type: 'Expense', amount: 50, date: '2026-11-20', category: 'Bills', notes: 'Has old receipt', from_account_id: 'cash', to_account_id: '', receipt_url: 'receipt:old', receipt_name: 'old.jpg' });"));
+  await dialog.getByRole('radio', { name: 'Attach to a transaction' }).check();
+  await dialog.getByRole('radio', { name: /Has old receipt/ }).check();
+  await tickAndSave(dialog);
+  await expect(dialog.getByRole('alert')).toContainText('already has a receipt');
+  await expect(dialog.getByRole('button', { name: 'Attach instead' })).toHaveCount(0);
+  let tx = (await transactions(page)).find((t) => t.notes === 'Has old receipt');
+  expect(tx.receipt_url).toBe('receipt:old');
+  await dialog.getByRole('button', { name: 'Replace receipt' }).click();
+  await expect(page.getByText('Bill attached to "Has old receipt"')).toBeVisible();
+  tx = (await transactions(page)).find((t) => t.notes === 'Has old receipt');
+  expect(tx.receipt_url).toMatch(/^receipt:/);
+  expect(tx.receipt_url).not.toBe('receipt:old');
+  expect(tx.receipt_name).toBe('ceb-bill.pdf');
+});
+
 // payBill refuses a payment dated in a closed month; createBill does not check,
 // so the bill is saved and the payment is not.
 test('scan a bill: bill already paid keeps the bill when the payment fails', async ({ page }) => {
@@ -206,9 +223,19 @@ test('scan a bill: bill already paid keeps the bill when the payment fails', asy
   });
   const dialog = await openWithBill(page);
   const before = await bankBalance(page);
+  // The tick given in another mode does not carry over.
+  await dialog.getByRole('checkbox', { name: /I checked these details/ }).check();
   await dialog.getByRole('radio', { name: 'Bill already paid' }).check();
+  await expect(dialog.getByRole('checkbox', { name: /I checked these details/ })).not.toBeChecked();
   await dialog.getByLabel('Account', { exact: true }).selectOption('bank');
-  await expect(dialog.locator('[data-field="date"] input')).toHaveValue(expected.billDate);
+  // The payment date is not on the bill: it starts as today and needs a check (never the bill's date with ✓).
+  const today = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; });
+  const paid = dialog.locator('[data-field="paidDate"]');
+  await expect(paid.locator('input')).toHaveValue(today);
+  await expect(paid.getByText('Check', { exact: true })).toBeVisible();
+  await expect(paid.getByLabel('Read with confidence')).toHaveCount(0);
+  // Paid in the closed month, so payBill refuses it.
+  await paid.locator('input').fill(expected.billDate);
   await tickAndSave(dialog);
   await expect(dialog.getByRole('alert')).toContainText("Bill saved, but the payment wasn't recorded: 2026-11 is closed");
   await expect(dialog.getByRole('alert')).toContainText('Open Bills to pay it.');

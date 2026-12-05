@@ -186,8 +186,62 @@ test('toTransaction tax deductible fields', () => {
   assert.equal(t.receipt_url, '');
 });
 
-test('toPayment matches payBill payment shape', () => {
-  assert.deepEqual(toPayment(initialForm(parsed(), TODAY), 'a1'), { amount: 4250, date: '2026-11-03', account_id: 'a1' });
+test('toPayment matches payBill payment shape and uses the payment date, not the bill date', () => {
+  assert.deepEqual(toPayment(initialForm(parsed(), TODAY), 'a1'), { amount: 4250, date: TODAY, account_id: 'a1' });
+  const form = initialForm(parsed(), TODAY);
+  form.fields.paidDate = { value: '2026-11-10', confidence: 'check', source: 'user' };
+  assert.equal(toPayment(form, 'a1').date, '2026-11-10');
+});
+
+test('bill already paid: payment date defaults to today, needs a check, and is not the issue date', () => {
+  const form = initialForm(parsed(), TODAY);
+  assert.deepEqual(form.fields.paidDate, { value: TODAY, confidence: 'check', evidence: '' });
+  // The issue date stays on `date` (used by Expense) and is still sure.
+  assert.equal(form.fields.date.value, '2026-11-03');
+  assert.equal(form.fields.date.confidence, 'sure');
+  // Switching mode does not change it.
+  form.saveAs = 'billPaid';
+  assert.equal(form.fields.paidDate.value, TODAY);
+  assert.equal(form.fields.paidDate.confidence, 'check');
+});
+
+test('mergeAi never fills or changes the payment date', () => {
+  const form = initialForm(parsed({ billDate: f('') }), TODAY);
+  form.saveAs = 'billPaid';
+  const m = mergeAi(form, { billDate: '2026-11-03' });
+  assert.deepEqual(m.fields.paidDate, { value: TODAY, confidence: 'check', evidence: '' });
+  assert.equal(toPayment(m, 'a1').date, TODAY);
+});
+
+test('billPaid validates the payment date, expense validates the bill date', () => {
+  const form = initialForm(parsed(), TODAY);
+  form.saveAs = 'billPaid';
+  form.fields.paidDate = { value: '', confidence: 'check', source: 'user' };
+  assert.equal(validate(form, { accounts, bills: [], accountId: 'a1' }).errors.paidDate, 'Required');
+  form.fields.paidDate = { value: '2026-02-30', confidence: 'check', source: 'user' };
+  assert.equal(validate(form, { accounts, bills: [], accountId: 'a1' }).errors.paidDate, 'Enter a valid date');
+  form.saveAs = 'expense';
+  assert.equal(validate(form, { accounts, bills: [], accountId: 'a1' }).ok, true);
+});
+
+test('currency check uses the same fallbacks as createBill and payBill', () => {
+  for (const saveAs of ['expense', 'billPaid']) {
+    // Blank bill currency is saved as the display currency.
+    const blank = initialForm(parsed({ currency: f('') }), TODAY);
+    blank.saveAs = saveAs;
+    const r = validate(blank, { accounts, bills: [], accountId: 'a1', displayCurrency: 'USD' });
+    assert.equal(r.errors.account, 'This bill is in USD but the account is LKR', saveAs);
+    assert.equal(validate(blank, { accounts, bills: [], accountId: 'a2', displayCurrency: 'USD' }).ok, true, saveAs);
+    // No display currency given: LKR.
+    assert.equal(validate(blank, { accounts, bills: [], accountId: 'a1' }).ok, true, saveAs);
+    // An account with no currency is treated as LKR.
+    const noCur = [{ id: 'a3', name: 'Old', archived: false }];
+    const usd = initialForm(parsed({ currency: f('USD') }), TODAY);
+    usd.saveAs = saveAs;
+    assert.equal(validate(usd, { accounts: noCur, bills: [], accountId: 'a3' }).errors.account, 'This bill is in USD but the account is LKR', saveAs);
+    assert.equal(validate(blank, { accounts: noCur, bills: [], accountId: 'a3' }).ok, true, saveAs);
+    assert.ok(validate(blank, { accounts: noCur, bills: [], accountId: 'a3', displayCurrency: 'EUR' }).errors.account, saveAs);
+  }
 });
 
 test('billPaid rejects an unknown frequency; blank is allowed', () => {

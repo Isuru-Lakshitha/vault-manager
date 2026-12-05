@@ -28,7 +28,8 @@ export default function ReviewFields({ form, mode, errors, accounts, accountId, 
       </div>
       <div className="bill-scan-grid">
         {isBill && text('dueDate', 'Due date', { type: 'date' })}
-        {mode !== 'bill' && text('date', mode === 'billPaid' ? 'Payment date' : 'Date', { type: 'date' })}
+        {mode === 'expense' && text('date', 'Date', { type: 'date' })}
+        {mode === 'billPaid' && text('paidDate', 'Payment date', { type: 'date' })}
         {isBill && (
           <FieldRow name="frequency" label="Repeats" field={f.frequency} error={errors.frequency} badge={false} onUseAlt={onUseAlt}>
             {(p) => (

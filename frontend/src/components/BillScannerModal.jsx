@@ -9,7 +9,7 @@ import { readBillFile, checkBillFile } from '../utils/billText';
 import { parseBill } from '../utils/billParser';
 import { initialForm, mergeAi, validate, toTransaction, toBill, toPayment } from '../utils/billReview';
 import { requestAiScan } from '../utils/aiScan';
-import { haptic } from '../utils/format';
+import { haptic, getCurrency } from '../utils/format';
 import { todayYMD } from '../utils/dates';
 import { toCents } from '../utils/money';
 
@@ -64,7 +64,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
   const startOver = () => {
     generation.current++;
     fileRef.current = null;
-    setForm(null); setPreview(''); setFileName(''); setLines([]); setSource(''); setReadError(''); setReading(false); setPartial('');
+    setForm(null); setPreview(''); setFileName(''); setLines([]); setSource(''); setReadError(''); setReading(false); setPartial(''); setTransactionId('');
     clearOutcome();
   };
 
@@ -115,9 +115,10 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
       return { ...cur, fields: { ...cur.fields, [name]: { ...rest, value: alt, source: 'user' } } };
     });
   };
-  const setSaveAs = (mode) => { setForm((cur) => ({ ...cur, saveAs: mode })); setDuplicate(''); setSaveError(''); };
+  // A tick given for one mode's fields does not cover another mode's fields.
+  const setSaveAs = (mode) => { setForm((cur) => ({ ...cur, saveAs: mode })); setReviewed(false); setDuplicate(''); setSaveError(''); };
 
-  const check = useMemo(() => (form ? validate(form, { accounts, bills, accountId, transactionId }) : { ok: false, errors: {}, notes: [] }), [form, accounts, bills, accountId, transactionId]);
+  const check = useMemo(() => (form ? validate(form, { accounts, bills, accountId, transactionId, displayCurrency: getCurrency() }) : { ok: false, errors: {}, notes: [] }), [form, accounts, bills, accountId, transactionId]);
   const mode = form?.saveAs;
   const done = !!partial;
 
@@ -160,6 +161,9 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
 
   const save = async (force = false) => {
     if (savingRef.current || done || !form || !reviewed || !check.ok) return;
+    // After start over or closing, messages from this save belong to the old bill.
+    const gen = generation.current;
+    const current = () => gen === generation.current;
     savingRef.current = true; setSaving(true); setSaveError(''); setDuplicate('');
     try {
       if (mode === 'expense') {
@@ -167,7 +171,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
         let receiptUrl = '';
         if (preview) {
           receiptUrl = `receipt:${await saveReceipt(preview)}`;
-          if (!force && transactions.some((t) => t.receipt_url === receiptUrl)) { setDuplicate('This bill is already saved on another transaction.'); return; }
+          if (!force && transactions.some((t) => t.receipt_url === receiptUrl)) { if (current()) setDuplicate('This bill is already saved on another transaction.'); return; }
         }
         await createTransaction(toTransaction(form, { accountId, receiptUrl, receiptName: receiptUrl ? fileName : '' }));
         finish('Expense saved');
@@ -181,19 +185,20 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
         try {
           await payBill({ id: ref.id, ...bill }, toPayment(form, accountId));
         } catch (e) {
-          setPartial(`Bill saved, but the payment wasn't recorded: ${reasonOf(e)}. Open Bills to pay it.`);
+          if (current()) setPartial(`Bill saved, but the payment wasn't recorded: ${reasonOf(e)}. Open Bills to pay it.`);
           if (onReceiptProcessed) onReceiptProcessed();
           return;
         }
         finish('Bill saved and paid');
       } else if (mode === 'attach') {
         const tx = transactions.find((t) => String(t.id) === String(transactionId));
+        if (!force && tx?.receipt_url) { setDuplicate('This transaction already has a receipt. Saving replaces it.'); return; }
         const receiptId = await saveReceipt(preview);
         await updateTransaction(transactionId, { receipt_url: `receipt:${receiptId}`, receipt_name: fileName });
         finish(`Bill attached to "${tx?.notes || tx?.category || 'transaction'}"`);
       }
     } catch (e) {
-      setSaveError(`Not saved: ${reasonOf(e)}.`);
+      if (current()) setSaveError(`Not saved: ${reasonOf(e)}.`);
     } finally {
       savingRef.current = false; setSaving(false);
     }
@@ -252,7 +257,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
             </div>
 
             {mode === 'attach'
-              ? <AttachList transactions={transactions} selectedId={transactionId} onSelect={(id) => { setTransactionId(id); setSaveError(''); }} error={check.errors.transaction} />
+              ? <AttachList transactions={transactions} selectedId={transactionId} onSelect={(id) => { setTransactionId(id); setSaveError(''); setDuplicate(''); }} error={check.errors.transaction} />
               : <ReviewFields form={form} mode={mode} errors={check.errors} accounts={accounts} accountId={accountId}
                   onAccount={(id) => { setAccountId(id); setSaveError(''); setDuplicate(''); }} onField={setField} onUseAlt={useAlt} />}
 
@@ -295,8 +300,8 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
               <div role="alert" style={{ ...box, background: 'rgba(251,191,36,0.1)', color: '#fbbf24', display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <span>{duplicate}</span>
                 <span style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button type="button" className="btn btn-secondary" onClick={() => save(true)} disabled={saving}>Save anyway</button>
-                  {preview && <button type="button" className="btn btn-secondary" onClick={() => setSaveAs('attach')} disabled={saving}>Attach instead</button>}
+                  <button type="button" className="btn btn-secondary" onClick={() => save(true)} disabled={saving}>{mode === 'attach' ? 'Replace receipt' : 'Save anyway'}</button>
+                  {preview && mode !== 'attach' && <button type="button" className="btn btn-secondary" onClick={() => setSaveAs('attach')} disabled={saving}>Attach instead</button>}
                 </span>
               </div>
             )}

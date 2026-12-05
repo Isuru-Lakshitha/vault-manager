@@ -62,7 +62,7 @@ function cleanLineItems(items) {
 /**
  * Build the review form from a parsed bill.
  * Form = { saveAs, fields: { merchant, amount, date, dueDate, currency, accountNo,
- *   category, tax, notes, frequency }, lineItems }
+ *   category, tax, paidDate, notes, frequency }, lineItems }
  * Each field: { value, confidence: 'sure'|'check', evidence?, source?, alt? }.
  * A date defaulted to `today` carries `defaultedValue`; mergeAi treats it as blank only while value still equals it.
  */
@@ -75,6 +75,10 @@ export function initialForm(parsed, today) {
   if (isBlank(fields.date.value)) {
     fields.date = { value: today, confidence: 'check', evidence: '', defaultedValue: today };
   }
+  // "Bill already paid": the payment date is not on the bill, so it starts as today
+  // and always needs a check. Separate from `date` so the bill's issue date never
+  // becomes the payment date and AI (mergeAi) never fills it.
+  fields.paidDate = { value: today, confidence: 'check', evidence: '' };
   fields.notes = { value: '', confidence: 'check' };
   fields.frequency = { value: 'Once', confidence: 'sure' };
   return {
@@ -113,11 +117,12 @@ const val = (form, name) => str(form.fields[name]?.value).trim();
 /**
  * Validate the form for its saveAs mode.
  * ctx = { accounts: [{id,name,currency,archived}], bills: [{id,name}],
- *         accountId?: selected account id, transactionId?: selected transaction (attach mode) }
+ *         accountId?: selected account id, transactionId?: selected transaction (attach mode),
+ *         displayCurrency?: what createBill uses for a blank currency (default 'LKR') }
  * Returns { ok, errors: { field: message }, notes: string[] }.
  */
 export function validate(form, ctx = {}) {
-  const { accounts = [], bills = [], accountId = '', transactionId = '' } = ctx;
+  const { accounts = [], bills = [], accountId = '', transactionId = '', displayCurrency = '' } = ctx;
   const mode = form.saveAs;
   const errors = {};
   const notes = [];
@@ -136,11 +141,11 @@ export function validate(form, ctx = {}) {
   else if (!isMoneyString(amount) || toCents(amount) <= 0) errors.amount = 'Enter an amount above 0 with up to 2 decimals';
 
   if (mode === 'expense' || mode === 'billPaid') {
-    const d = val(form, 'date');
-    if (!d) errors.date = required;
-    else if (!isRealDate(d)) errors.date = 'Enter a valid date';
+    const dateField = mode === 'billPaid' ? 'paidDate' : 'date';
+    const d = val(form, dateField);
+    if (!d) errors[dateField] = required;
+    else if (!isRealDate(d)) errors[dateField] = 'Enter a valid date';
   }
-
   if (isBill) {
     const name = val(form, 'merchant');
     if (!name) errors.merchant = required;
@@ -165,9 +170,10 @@ export function validate(form, ctx = {}) {
       if (!acct) errors.account = 'Choose an account';
       else if (acct.archived) errors.account = 'This account is archived';
       else {
-        const cur = val(form, 'currency').toUpperCase();
-        const acur = str(acct.currency).toUpperCase();
-        if (cur && acur && cur !== acur) errors.account = `This bill is in ${cur} but the account is ${acur}`;
+        // Same fallbacks as createBill (blank -> display currency) and payBill (missing -> LKR).
+        const cur = (val(form, 'currency') || str(displayCurrency).trim() || 'LKR').toUpperCase();
+        const acur = (str(acct.currency).trim() || 'LKR').toUpperCase();
+        if (cur !== acur) errors.account = `This bill is in ${cur} but the account is ${acur}`;
       }
     }
   }
@@ -229,7 +235,7 @@ export function toBill(form) {
   };
 }
 
-/** Payload for payBill(bill, payment). Date is the payment date (the form's `date`). */
+/** Payload for payBill(bill, payment). Date is the payment date (the form's `paidDate`), not the bill's date. */
 export function toPayment(form, accountId) {
-  return { amount: money(form, 'amount'), date: val(form, 'date'), account_id: accountId };
+  return { amount: money(form, 'amount'), date: val(form, 'paidDate'), account_id: accountId };
 }

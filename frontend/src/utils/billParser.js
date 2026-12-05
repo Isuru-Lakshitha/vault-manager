@@ -484,7 +484,8 @@ function findSubtotal(lines) {
 function findCurrency(lines, total, pdf) {
   const evidence = total.evidence || lines.find(({ text }) => TOP_LABEL.test(text))?.text || '';
   const m = evidence.match(CURRENCY_RE);
-  if (!m) return { value: 'LKR', confidence: 'sure', evidence: '' };
+  // Not read from the bill: a default the user must check.
+  if (!m) return { value: 'LKR', confidence: 'check', evidence: '' };
   const code = m[1] ? m[1].toUpperCase() : CURRENCY_SYMBOLS[/** @type {'$'|'€'|'£'} */ (m[2] || m[3] || m[4])];
   return { value: code, confidence: pdf ? 'sure' : 'check', evidence };
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { requestAiScan, messageFor } from '../src/utils/aiScan.js';
+import { requestAiScan, messageFor, prepareScanData } from '../src/utils/aiScan.js';
 
 const prepare = async () => ({ mime: 'image/jpeg', base64: 'AAAA' });
 const failWith = (code, message = 'x') => async () => { throw Object.assign(new Error(message), { code }); };
@@ -47,4 +47,10 @@ test('a PDF over 7 MB is refused on the phone before anything is sent', async ()
   const out = await requestAiScan({ file: big }, { call: async () => { called = true; return {}; } });
   assert.deepEqual(out, { error: 'This PDF is too large for AI reading (max 7 MB)' });
   assert.equal(called, false);
+});
+
+test('a .pdf with no type is treated as a PDF (same rule as billText)', async () => {
+  // Over the PDF cap: only the PDF branch throws too-large, so this proves it was taken.
+  await assert.rejects(prepareScanData({ file: { name: 'bill.PDF', type: '', size: 8 * 1024 * 1024 } }), { code: 'too-large' });
+  await assert.rejects(prepareScanData({ file: { name: 'bill.pdf', type: 'application/pdf', size: 8 * 1024 * 1024 } }), { code: 'too-large' });
 });

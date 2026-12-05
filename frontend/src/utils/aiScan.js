@@ -23,6 +23,9 @@ export function messageFor(err) {
   return FAILED;
 }
 
+// Same rule as billText.js: a PDF type, or a .pdf name when the browser gives no type.
+const isPdf = (f) => f?.type === 'application/pdf' || /\.pdf$/i.test(f?.name || '');
+
 const base64Of = (dataUrl) => dataUrl.slice(dataUrl.indexOf(',') + 1);
 
 function readAsDataUrl(blob) {
@@ -57,7 +60,7 @@ async function toJpegDataUrl(source) {
 export async function prepareScanData(input) {
   const file = typeof input === 'object' && input ? (input.file || (typeof Blob !== 'undefined' && input instanceof Blob ? input : null)) : null;
   const dataUrl = typeof input === 'string' ? input : input?.previewDataUrl;
-  if (file && file.type === 'application/pdf') {
+  if (file && isPdf(file)) {
     if (file.size > MAX_PDF_BYTES) throw Object.assign(new Error(PDF_TOO_LARGE), { code: 'too-large' });
     return { mime: 'application/pdf', base64: base64Of(await readAsDataUrl(file)) };
   }

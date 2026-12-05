@@ -261,7 +261,9 @@ test('parseBill reads a CEB bill', () => {
   assert.equal(b.frequency, 'Once');
   assert.equal(b.knownBiller, true);
   assert.equal(b.currency.value, 'LKR');
-  assert.equal(b.currency.confidence, 'sure');
+  // No currency on the bill: LKR is a default, so it must be checked.
+  assert.equal(b.currency.confidence, 'check');
+  assert.equal(b.currency.evidence, '');
 });
 
 test('OCR lines below 80 confidence make the account number check', () => {
