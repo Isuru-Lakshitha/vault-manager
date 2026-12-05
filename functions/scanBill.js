@@ -4,6 +4,8 @@ const crypto = require('node:crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 
 const DAILY_LIMIT = 20;
+// Usage docs carry expireAt so a Firestore TTL policy on aiScanUsage.expireAt deletes them.
+const USAGE_KEEP_MS = 2 * 24 * 60 * 60 * 1000;
 const MAX_BYTES = { 'image/jpeg': 5, 'image/png': 5, 'image/webp': 5, 'application/pdf': 7 };
 const MAX_LINE_ITEMS = 50;
 const AMOUNT = /^\d+(\.\d{1,2})?$/;
@@ -113,7 +115,7 @@ async function useOneScan(db, uid, now) {
     const snap = await tx.get(ref);
     const count = snap.exists ? Number(snap.data().count) || 0 : 0;
     if (count >= DAILY_LIMIT) throw new HttpsError('resource-exhausted', `Daily AI scan limit reached (${DAILY_LIMIT})`);
-    tx.set(ref, { uid, date, count: count + 1 });
+    tx.set(ref, { uid, date, count: count + 1, expireAt: new Date(now.getTime() + USAGE_KEEP_MS) });
   });
 }
 

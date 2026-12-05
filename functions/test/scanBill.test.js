@@ -209,6 +209,15 @@ test('the counter is per user and per Colombo day', async () => {
   assert.equal(d.db.store.get('aiScanUsage/user-1_2026-12-07').count, 1);
 });
 
+test('the counter expires two days after the scan (for the TTL policy)', async () => {
+  const d = deps();
+  await handleScanBill(request(), d);
+  const doc = d.db.store.get('aiScanUsage/user-1_2026-12-06');
+  assert.ok(doc.expireAt instanceof Date);
+  assert.equal(doc.expireAt.toISOString(), '2026-12-07T20:00:00.000Z');
+  assert.deepEqual(Object.keys(doc).sort(), ['count', 'date', 'expireAt', 'uid']);
+});
+
 test('the scan is counted even when the AI call then fails', async () => {
   const d = deps({ anthropic: fakeAnthropic(new Error('down')) });
   await assert.rejects(handleScanBill(request(), d), code('unavailable'));
