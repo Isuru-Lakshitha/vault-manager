@@ -230,7 +230,7 @@ export function parseDate(raw) {
   return date && { iso: date.iso, ambiguous: date.ambiguous };
 }
 
-const DUE_LABEL = /\b(?:due\s+date|pay\s+before|payment\s+due|last\s+date\s+for\s+payment|pay\s+on\s+or\s+before)\b/gi;
+const DUE_LABEL = /\b(?:due\s+date|pay\s+before|pay\s+by|payment\s+due(?:\s+date)?|last\s+date\s+(?:for|of)\s+payment|pay\s+on\s+or\s+before)\b/gi;
 const BILL_LABEL = /\b(?:bill\s+date|invoice\s+date|statement\s+date|date)\b/gi;
 
 /**

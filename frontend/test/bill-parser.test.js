@@ -35,6 +35,23 @@ test('a plain Total that disagrees with the top-priority amount makes it check, 
   assert.equal(findTotal(['TOTAL 2,530.00', 'Amount Payable 2,530.00']).confidence, 'sure');
 });
 
+test('"Last Date of Payment" is a due label and does not clash with Bill Date', () => {
+  const r = findDates(['Bill Date  : 03/11/2026', 'Last Date of Payment : 24/11/2026']);
+  assert.equal(r.billDate.value, '2026-11-03');
+  assert.equal(r.dueDate.value, '2026-11-24');
+});
+
+test('"Payment Due Date" is a due label and does not clash with Statement Date', () => {
+  const r = findDates(['Statement Date : 30/11/2026', 'Payment Due Date : 15/12/2026']);
+  assert.equal(r.billDate.value, '2026-11-30');
+  assert.equal(r.dueDate.value, '2026-12-15');
+});
+
+test('"Please pay by" and "Pay by" are due labels', () => {
+  assert.equal(findDates(['Bill Date : 25/11/2026', 'Please pay by 12/12/2026']).dueDate.value, '2026-12-12');
+  assert.equal(findDates(['Bill Date : 25/11/2026', 'Pay by 12/12/2026']).dueDate.value, '2026-12-12');
+});
+
 test('two different top-priority totals leave the field blank', () => {
   const r = findTotal(['Amount Payable 4,250.00', 'Total Due 4,520.00']);
   assert.deepEqual(r, { value: '', confidence: 'check', evidence: '' });
