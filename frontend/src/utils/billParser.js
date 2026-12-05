@@ -171,7 +171,7 @@ const DATE_PATTERNS = [
 
 /**
  * Build a checked date, or null for an impossible date or a year outside 2000-2099.
- * @param {number} y @param {number} m @param {number} d @param {boolean} twoDigit @param {boolean} named
+ * @param {number} y @param {number} m @param {number} d @param {boolean} twoDigit @param {boolean} named (not a d/m/y numeric date)
  * @returns {{ iso: string, ambiguous: boolean, guess: boolean, short: boolean, proof: boolean } | null}
  */
 function makeDate(y, m, d, twoDigit, named) {
@@ -183,7 +183,7 @@ function makeDate(y, m, d, twoDigit, named) {
   // Numeric day/month order is only a guess when both parts could be a month.
   const orderGuess = !named && d <= 12 && m <= 12 && d !== m;
   // proof: a numeric day above 12 shows the document writes day first.
-  return { iso, ambiguous: twoDigit || orderGuess, guess: orderGuess, short: twoDigit, proof: !named && d > 12 };
+  return { iso, ambiguous: twoDigit || orderGuess, guess: orderGuess, short: twoDigit, proof: !named && !twoDigit && d > 12 };
 }
 
 /**
@@ -203,7 +203,7 @@ function scanDates(text) {
       else if (order === 'dmy') [d, mo, ys] = [+m[1], +m[2], m[3]];
       else if (order === 'dMy') [d, mo, ys] = [+m[1], MONTHS.indexOf(m[2].toLowerCase()) + 1, m[3]];
       else [mo, d, ys] = [MONTHS.indexOf(m[1].toLowerCase()) + 1, +m[2], m[3]];
-      const date = makeDate(+ys, mo, d, ys.length === 2, order === 'dMy' || order === 'Mdy');
+      const date = makeDate(+ys, mo, d, ys.length === 2, order !== 'dmy');
       found.push({ index, end: index + m[0].length, date });
     }
   }

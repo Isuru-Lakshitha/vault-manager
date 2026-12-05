@@ -196,3 +196,18 @@ test('a day above 12 elsewhere proves day-first order, but 2-digit years stay ch
   assert.equal(findDates(['Bill Date: 01/11/26', 'Due Date: 21/11/2026']).billDate.confidence, 'check');
   assert.equal(findDates(['Bill Date: 01/11/2026', 'Due Date: 02/11/2026']).billDate.confidence, 'check');
 });
+
+test('only a four-digit-year d/m/y date proves day-first order', () => {
+  // ISO order says nothing about how dd/mm is written
+  assert.equal(findDates(['Date 05/06/2026', 'Printed 2026-10-21 10:45']).billDate.confidence, 'check');
+  // 2-digit-year junk is not proof
+  assert.equal(findDates(['Date 05/06/2026', 'Tel 25.12.50']).billDate.confidence, 'check');
+  assert.equal(findDates(['Date 05/06/2026', 'Ref 13.05.26']).billDate.confidence, 'check');
+  // a real four-digit-year day above 12 still proves it
+  assert.equal(findDates(['Date 05/06/2026', 'Printed 21/10/2026']).billDate.confidence, 'sure');
+});
+
+test('an ISO date with both parts up to 12 is not ambiguous', () => {
+  assert.equal(parseDate('2026-05-06').ambiguous, false);
+  assert.equal(findDates(['Date 2026-05-06']).billDate.confidence, 'sure');
+});
