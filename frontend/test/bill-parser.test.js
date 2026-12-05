@@ -318,6 +318,40 @@ test('KNOWN_BILLERS lists the billers', () => {
   assert.ok(KNOWN_BILLERS.every((b) => b.name && b.match instanceof RegExp && b.category));
 });
 
+test('a reference number is check and does not make a receipt a bill', () => {
+  const b = parseBill('Corner Shop\nRef No: 4471\nTotal 100.00');
+  assert.equal(b.accountNo.value, '4471');
+  assert.equal(b.accountNo.confidence, 'check');
+  assert.equal(b.kind, 'receipt');
+  assert.equal(parseBill('Corner Shop\nConsumer No: 4471\nTotal 100.00').kind, 'bill');
+});
+
+test('tax ignores rates, registration numbers and amounts not below the total', () => {
+  assert.equal(parseBill('Shop\nVAT 15.00%\nTotal 500.00', { source: 'pdf' }).tax.value, '');
+  assert.equal(parseBill('Shop\nVAT 18% 90.00\nTotal 590.00', { source: 'pdf' }).tax.value, '90.00');
+  assert.equal(parseBill('Shop\nVAT Reg No 114.00\nTotal 500.00', { source: 'pdf' }).tax.value, '');
+  assert.equal(parseBill('Shop\nVAT 600.00\nTotal 500.00', { source: 'pdf' }).tax.confidence, 'check');
+});
+
+test('a biller word outside the first 3 lines is only check', () => {
+  const late = parseBill('Shop A\nMain St\nTel 011\nOpen daily\nDialog Pay\nTotal 5.00');
+  assert.equal(late.merchant.value, 'Dialog');
+  assert.equal(late.merchant.confidence, 'check');
+  assert.equal(late.category.confidence, 'check');
+  const counter = parseBill('Shop A\nMain St\nTel 011\nPay at CEB counter\nTotal 5.00');
+  assert.equal(counter.merchant.confidence, 'check');
+  assert.equal(parseBill('Shop A\nDialog\nTotal 5.00').merchant.confidence, 'sure');
+});
+
+test('merchant fallback skips banners and generic words', () => {
+  assert.equal(parseBill('*** WELCOME ***\nTax Invoice\nZZ Qwerty Co\nTotal 5.00').merchant.value, 'ZZ Qwerty Co');
+});
+
+test('line items skip phone-like numbers and strip a trailing currency symbol', () => {
+  const b = parseBill('Shop\nCall 0112345678.00\nCoke $ 100.00\nTotal 100.00');
+  assert.deepEqual(b.lineItems, [{ description: 'Coke', amount: '100.00' }]);
+});
+
 test('empty input gives blank fields and a receipt', () => {
   const b = parseBill('');
   assert.equal(b.merchant.value, '');

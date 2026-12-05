@@ -349,8 +349,12 @@ const BILLER_WINDOW = 15;
 const MAX_LINE_ITEMS = 50;
 // A money amount: a .dd number, or any number with an Rs/LKR marker or "/=".
 const AMOUNT_RE = /(?:(?:Rs\.?|LKR)\s*)?\d[\d,]*\.\d{2}(?!\d)|(?:Rs\.?|LKR)\s*\d[\d,]*(?:\.\d+)?|\d[\d,]*\s*\/=/gi;
+// A real account label makes a document a bill; reference labels are only a hint (always check).
 const ACCOUNT_LABEL =
-  /\b(?:account|acct|acc|a\/c|customer|reference|ref|subscriber|contract)\s*(?:no\.?|number|num|#|id)\s*[:.\-#]?\s*/i;
+  /\b(?:account|acct|acc|a\/c|consumer|connection|telephone|customer|subscriber|contract)\s*(?:no\.?|number|num|#|id)\s*[:.\-#]?\s*/i;
+const REF_LABEL = /\b(?:reference|ref|invoice|bill)\s*(?:no\.?|number|num|#|id)\s*[:.\-#]?\s*/i;
+const GENERIC_LINE = /^(?:welcome|receipt|invoice|tax invoice|bill|cash bill|thank you|customer copy|duplicate|original)$/;
+const EARLY_LINES = 3;
 const CURRENCY_RE = /\b(USD|EUR|GBP|AUD|INR)\b|(\$)|(€)|(£)/i;
 const CURRENCY_SYMBOLS = { $: 'USD', '€': 'EUR', '£': 'GBP' };
 const CURRENT_CHARGES = /\bcurrent\s+charges?\b/i;
@@ -366,67 +370,88 @@ function amountsIn(text) {
 /**
  * Known biller from the first lines (earliest line wins), else the first line with letters.
  * @param {Line[]} lines
- * @returns {{ field: Field, biller: typeof KNOWN_BILLERS[number] | null }}
+ * @returns {{ field: Field, biller: typeof KNOWN_BILLERS[number] | null, early: boolean }}
  */
 function findMerchant(lines) {
-  for (const { text, conf } of lines.slice(0, BILLER_WINDOW)) {
+  for (const [i, { text, conf }] of lines.slice(0, BILLER_WINDOW).entries()) {
     const biller = KNOWN_BILLERS.find((b) => b.match.test(text));
     if (biller) {
+      // A name in the header is the biller; the same word further down may be "Pay at CEB counter".
+      const early = i < EARLY_LINES;
       return {
-        field: { value: biller.name, confidence: conf >= MIN_SURE_CONF ? 'sure' : 'check', evidence: text },
+        field: { value: biller.name, confidence: early && conf >= MIN_SURE_CONF ? 'sure' : 'check', evidence: text },
         biller,
+        early,
       };
     }
   }
-  const first = lines.find(({ text }) => /[A-Za-z]{3,}/.test(text));
-  if (!first) return { field: blank(), biller: null };
-  return { field: { value: first.text, confidence: 'check', evidence: first.text }, biller: null };
+  const first = lines.find(({ text }) => {
+    const letters = (text.match(/[A-Za-z]/g) ?? []).length;
+    if (!/[A-Za-z]{3,}/.test(text) || letters * 2 < text.replace(/\s/g, '').length) return false;
+    return !GENERIC_LINE.test(text.replace(/[^A-Za-z ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase());
+  });
+  if (!first) return { field: blank(), biller: null, early: false };
+  return { field: { value: first.text, confidence: 'check', evidence: first.text }, biller: null, early: false };
 }
 
 /**
  * Token right after an account label: 4-20 chars of letters, digits, '-', '/', with a digit.
  * @param {Line[]} lines
- * @returns {Field}
+ * Real account labels win over reference labels; a reference value is always check.
+ * @param {Line[]} lines
+ * @returns {{ field: Field, trueLabel: boolean }}
  */
 function findAccountNo(lines) {
-  /** @type {Array<{ value: string, conf: number, text: string }>} */
-  const hits = [];
-  for (const { text, conf } of lines) {
-    const label = text.match(ACCOUNT_LABEL);
-    if (!label) continue;
-    const rest = text.slice((label.index ?? 0) + label[0].length);
-    const token = rest.match(/^[A-Za-z0-9][A-Za-z0-9\-/]*/)?.[0];
-    if (!token || token.length < 4 || token.length > 20 || !/\d/.test(token)) continue;
-    hits.push({ value: token, conf, text });
-  }
-  if (!hits.length || new Set(hits.map((h) => h.value)).size > 1) return blank();
+  /** @param {RegExp} re @returns {Array<{ value: string, conf: number, text: string }>} */
+  const collect = (re) => {
+    const hits = [];
+    for (const { text, conf } of lines) {
+      const label = text.match(re);
+      if (!label) continue;
+      const rest = text.slice((label.index ?? 0) + label[0].length);
+      const token = rest.match(/^[A-Za-z0-9][A-Za-z0-9\-/]*/)?.[0];
+      if (!token || token.length < 4 || token.length > 20 || !/\d/.test(token)) continue;
+      hits.push({ value: token, conf, text });
+    }
+    return hits;
+  };
+  const real = collect(ACCOUNT_LABEL);
+  const trueLabel = real.length > 0;
+  const hits = trueLabel ? real : collect(REF_LABEL);
+  if (!hits.length || new Set(hits.map((h) => h.value)).size > 1) return { field: blank(), trueLabel: false };
   const best = hits.reduce((a, b) => (b.conf > a.conf ? b : a));
-  return { value: best.value, confidence: best.conf >= MIN_SURE_CONF ? 'sure' : 'check', evidence: best.text };
+  const sure = trueLabel && best.conf >= MIN_SURE_CONF;
+  return { field: { value: best.value, confidence: sure ? 'sure' : 'check', evidence: best.text }, trueLabel };
 }
 
 /**
  * Sum of VAT/SSCL/NBT/Tax lines that have exactly one amount, skipping total lines.
  * @param {Line[]} lines
  * @param {boolean} pdf
+ * @param {number | null} totalCents
  * @returns {Field}
  */
-function findTax(lines, pdf) {
+function findTax(lines, pdf, totalCents) {
   let cents = 0;
   /** @type {string[]} */
   const used = [];
   let allSure = true;
   for (const { text, conf } of lines) {
     if (/\btotal\b/i.test(text) || !TAX_LABEL.test(text)) continue;
-    const amounts = amountsIn(text);
+    // Registration / TIN numbers are not tax amounts.
+    if (/\b(?:reg|registration|no|number|tin)\b/i.test(text)) continue;
+    // A percentage is a rate, not an amount.
+    const amounts = amountsIn(text.replace(/\d[\d.,]*\s*%/g, ' '));
     if (amounts.length !== 1) continue;
     cents += amounts[0];
     used.push(text);
     if (conf < MIN_SURE_CONF) allSure = false;
   }
   if (!used.length) return blank();
+  const sane = totalCents === null || cents < totalCents;
   return {
     value: fromCents(cents).toFixed(2),
-    confidence: allSure && pdf ? 'sure' : 'check',
+    confidence: allSure && pdf && sane ? 'sure' : 'check',
     evidence: used.join(' | '),
   };
 }
@@ -483,7 +508,12 @@ function findLineItems(lines, utility) {
     if (!m) return;
     const cents = amountsIn(text);
     if (cents.length !== 1 || amountsIn(m[1]).length) return;
-    items.push({ description: m[1].trim(), amount: fromCents(cents[0]).toFixed(2) });
+    // A phone-number-like or huge number is not a price.
+    const whole = m[2].replace(/^(?:Rs\.?|LKR)\s*/i, '').replace(/,/g, '').split('.')[0];
+    if (/^0\d/.test(whole) || whole.length > 10) return;
+    const description = m[1].replace(/\s*[$€£]\s*$/, '').trim();
+    if (!description) return;
+    items.push({ description, amount: fromCents(cents[0]).toFixed(2) });
   });
   return items;
 }
@@ -496,15 +526,15 @@ function findLineItems(lines, utility) {
 export function parseBill(input, opts = {}) {
   const pdf = opts.source === 'pdf';
   const lines = normalizeLines(typeof input === 'string' ? input.split(/\r?\n/) : input);
-  const { field: merchant, biller } = findMerchant(lines);
+  const { field: merchant, biller, early } = findMerchant(lines);
   const total = findTotal(lines);
-  const accountNo = findAccountNo(lines);
+  const { field: accountNo, trueLabel } = findAccountNo(lines);
   const { billDate, dueDate } = findDates(lines);
 
   /** @type {Field} */
   let category = blank();
   if (biller) {
-    category = { value: biller.category, confidence: 'sure', evidence: merchant.evidence };
+    category = { value: biller.category, confidence: early ? 'sure' : 'check', evidence: merchant.evidence };
   } else if (merchant.value) {
     try {
       const guess = predictCategory(merchant.value);
@@ -518,14 +548,14 @@ export function parseBill(input, opts = {}) {
     merchant,
     total,
     subtotal: findSubtotal(lines),
-    tax: findTax(lines, pdf),
+    tax: findTax(lines, pdf, total.value ? toCents(total.value) : null),
     billDate,
     dueDate,
     currency: findCurrency(lines, total, pdf),
     accountNo,
     category,
     lineItems: findLineItems(lines, biller?.category === '⚡ Utilities'),
-    kind: dueDate.value || accountNo.value ? /** @type {const} */ ('bill') : /** @type {const} */ ('receipt'),
+    kind: dueDate.value || (trueLabel && accountNo.value) ? /** @type {const} */ ('bill') : /** @type {const} */ ('receipt'),
     frequency: /** @type {const} */ ('Once'),
     knownBiller: biller !== null,
   };
