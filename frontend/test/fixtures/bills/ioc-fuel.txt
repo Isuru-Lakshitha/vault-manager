@@ -1,0 +1,12 @@
+LANKA IOC PLC
+IOC FILLING STATION - MATARA ROAD
+Date: 12/11/2026  14:32
+Pump: 03   Receipt: 55218
+
+Product      : PETROL 92 OCTANE
+Quantity     : 8.50 L
+Rate         : 372.00 /L
+Amount       : 3,162.00
+
+TOTAL (LKR)  : 3,162.00
+Paid by CASH

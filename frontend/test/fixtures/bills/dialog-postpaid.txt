@@ -1,0 +1,17 @@
+Dialog Axiata PLC
+Postpaid Monthly Bill
+
+Mobile Number : 077 123 4567
+Account No    : 700123456
+Bill Date     : 25/11/2026
+Billing Period: 25/10/2026 - 24/11/2026
+
+Monthly Rental          1,490.00
+Data Add-on               650.00
+Call Charges              312.50
+Sub Total               2,452.50
+VAT (18%)                 441.45
+Total Amount Due        2,893.95
+
+Please pay by 12/12/2026
+Pay via Dialog app, *#132# or any bank.

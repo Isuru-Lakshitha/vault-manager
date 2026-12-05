@@ -1,0 +1,29 @@
+CEYLON ELECTRICITY BOARD
+Electricity Bill
+Province : Western Province North
+Area : Kelaniya
+
+Account No      : 1234567890
+Customer Name   : K. M. PERERA
+Address         : 45/2, TEMPLE LANE, KELANIYA
+Tariff          : D-1 (Domestic)
+Bill Date       : 15/11/2026
+Meter No        : 40012345
+Previous Reading: 8 451
+Present Reading : 8 661
+Units Consumed  : 210
+
+Tariff Blocks
+0 - 60 units     60 x 12.00 =    720.00
+61 - 90 units    30 x 20.00 =    600.00
+91 - 120 units   30 x 35.00 =  1,050.00
+121 - 180 units  60 x 40.00 =  2,400.00
+181 + units      30 x 50.00 =  1,500.00
+Energy Charge                  6,270.00
+Fixed Charge                     400.00
+Current Month Charges          6,670.00
+Balance B/F                    1,200.00
+Amount Payable                 7,870.00
+
+Last date for payment : 05/12/2026
+Please pay at any CEB Cash Counter, bank or post office.

@@ -1,0 +1,19 @@
+NATIONAL WATER SUPPLY & DRAINAGE BOARD
+WATER BILL
+
+Account No : 5/123/4567
+Name       : W. A. SILVA
+Address    : 77, LAKE ROAD, RATMALANA
+Bill Date  : 03/11/2026
+Previous Meter Reading   : 1,204
+Present Meter Reading    : 1,216
+Consumption (units)      : 12
+
+Water Charge                 540.00
+Service Charge               300.00
+Current Charges              840.00
+Arrears                      120.00
+Total Due                    960.00
+
+Last Date of Payment : 24/11/2026
+Disconnection may follow non-payment after the due date.
