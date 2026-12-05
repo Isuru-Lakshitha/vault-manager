@@ -14,7 +14,7 @@ test('success returns the function result untouched', async () => {
 });
 
 test('a function that is not deployed says AI is not set up yet', async () => {
-  for (const code of ['functions/not-found', 'functions/internal', 'not-found']) {
+  for (const code of ['functions/not-found', 'not-found']) {
     assert.deepEqual(await requestAiScan({}, { prepare, call: failWith(code) }), { error: "AI reading isn't set up yet" });
   }
 });
@@ -29,9 +29,17 @@ test('signed-out users are asked to sign in', async () => {
 });
 
 test('anything else (offline, model down, bad input, a failure preparing the file) is a general failure', async () => {
-  for (const code of ['functions/unavailable', 'functions/invalid-argument', undefined]) {
+  for (const code of ['functions/unavailable', 'functions/internal', 'functions/invalid-argument', undefined]) {
     assert.deepEqual(await requestAiScan({}, { prepare, call: failWith(code) }), { error: 'AI reading failed. Try again later.' });
   }
   assert.deepEqual(await requestAiScan({}, { prepare: failWith(undefined), call: async () => ({}) }), { error: 'AI reading failed. Try again later.' });
   assert.equal(messageFor(null), 'AI reading failed. Try again later.');
+});
+
+test('a PDF over 7 MB is refused on the phone before anything is sent', async () => {
+  const big = new Blob([new Uint8Array(7 * 1024 * 1024 + 1)], { type: 'application/pdf' });
+  let called = false;
+  const out = await requestAiScan({ file: big }, { call: async () => { called = true; return {}; } });
+  assert.deepEqual(out, { error: 'This PDF is too large for AI reading (max 7 MB)' });
+  assert.equal(called, false);
 });

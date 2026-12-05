@@ -6,13 +6,16 @@
 // A PDF file is sent as the PDF; anything else is sent as a JPEG of at most 1600 px.
 const REGION = 'asia-south1';
 const MAX_SIDE = 1600;
+export const MAX_PDF_BYTES = 7 * 1024 * 1024; // the function's cap; bigger bodies fail before it runs
+const PDF_TOO_LARGE = 'This PDF is too large for AI reading (max 7 MB)';
 const NOT_SET_UP = "AI reading isn't set up yet";
 const FAILED = 'AI reading failed. Try again later.';
 
 export function messageFor(err) {
   const code = String(err?.code || '').replace(/^functions\//, '');
-  // A function that was never deployed answers not-found, or fails in a way the SDK reports as internal.
-  if (code === 'not-found' || code === 'internal') return NOT_SET_UP;
+  // A function that was never deployed answers not-found.
+  if (code === 'not-found') return NOT_SET_UP;
+  if (code === 'too-large') return err.message;
   if (code === 'resource-exhausted') return err?.message || FAILED;
   if (code === 'unauthenticated') return 'Sign in to use AI reading';
   return FAILED;
@@ -52,8 +55,18 @@ async function toJpegDataUrl(source) {
 export async function prepareScanData(input) {
   const file = typeof input === 'object' && input ? (input.file || (typeof Blob !== 'undefined' && input instanceof Blob ? input : null)) : null;
   const dataUrl = typeof input === 'string' ? input : input?.previewDataUrl;
-  if (file && file.type === 'application/pdf') return { mime: 'application/pdf', base64: base64Of(await readAsDataUrl(file)) };
-  const jpeg = await toJpegDataUrl(file || dataUrl);
+  if (file && file.type === 'application/pdf') {
+    if (file.size > MAX_PDF_BYTES) throw Object.assign(new Error(PDF_TOO_LARGE), { code: 'too-large' });
+    return { mime: 'application/pdf', base64: base64Of(await readAsDataUrl(file)) };
+  }
+  let jpeg;
+  try {
+    jpeg = await toJpegDataUrl(file || dataUrl);
+  } catch (err) {
+    // The original can't be decoded here (e.g. HEIC): use the preview the scanner already made.
+    if (!file || !dataUrl) throw err;
+    jpeg = await toJpegDataUrl(dataUrl);
+  }
   return { mime: 'image/jpeg', base64: base64Of(jpeg) };
 }
 

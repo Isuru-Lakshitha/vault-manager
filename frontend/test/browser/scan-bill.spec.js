@@ -60,7 +60,7 @@ test('scan a bill: a CEB PDF fills the review form', async ({ page }) => {
   // AI isn't set up yet: the message shows and nothing changes.
   await dialog.getByRole('button', { name: 'Improve with AI' }).click();
   // First use: the explainer comes first and nothing is sent until Continue.
-  await expect(dialog.getByText("This sends this bill's image to Anthropic (Claude) to read it. It isn't stored.")).toBeVisible();
+  await expect(dialog.getByText("This sends this bill (image or PDF) to Anthropic (Claude) to read it. It isn't stored.")).toBeVisible();
   await expect(dialog.getByText("AI reading isn't set up yet")).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Continue' }).click();
   await expect(dialog.getByText("AI reading isn't set up yet")).toBeVisible();

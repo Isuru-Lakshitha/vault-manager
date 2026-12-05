@@ -280,7 +280,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
                 </button>
                 {explainAi && (
                   <div role="group" aria-label="About AI reading" style={{ ...box, marginTop: 8, background: 'rgba(129,140,248,0.08)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <span>This sends this bill's image to Anthropic (Claude) to read it. It isn't stored.</span>
+                    <span>This sends this bill (image or PDF) to Anthropic (Claude) to read it. It isn't stored.</span>
                     <div style={{ display: 'flex', gap: 8 }}>
                       <button type="button" className="btn btn-primary" onClick={continueAi}>Continue</button>
                       <button type="button" className="btn btn-secondary" onClick={() => setExplainAi(false)}>Cancel</button>

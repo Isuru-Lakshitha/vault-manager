@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const { HttpsError } = require('firebase-functions/v2/https');
 
 const DAILY_LIMIT = 20;
-const MAX_BYTES = { 'image/jpeg': 5, 'image/png': 5, 'image/webp': 5, 'application/pdf': 10 };
+const MAX_BYTES = { 'image/jpeg': 5, 'image/png': 5, 'image/webp': 5, 'application/pdf': 7 };
 const MAX_LINE_ITEMS = 50;
 const AMOUNT = /^\d+(\.\d{1,2})?$/;
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
@@ -137,7 +137,7 @@ async function handleScanBill(request, { anthropic, db, model, now = () => new D
   try {
     response = await anthropic.messages.create({
       model,
-      max_tokens: 4096,
+      max_tokens: 16000,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
       messages: [{ role: 'user', content: [block, { type: 'text', text: PROMPT }] }],
     });

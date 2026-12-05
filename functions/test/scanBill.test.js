@@ -82,11 +82,11 @@ test('a bad file type is invalid-argument and does not use up a scan', async () 
   assert.equal(d.db.store.size, 0);
 });
 
-test('size limits: 5 MB for images, 10 MB for PDFs', async () => {
+test('size limits: 5 MB for images, 7 MB for PDFs', async () => {
   const big = (mb) => Buffer.alloc(mb * 1024 * 1024 + 3, 1).toString('base64');
   const d = deps();
   await assert.rejects(handleScanBill(request({ data: { mime: 'image/png', base64: big(5) } }), d), code('invalid-argument'));
-  await assert.rejects(handleScanBill(request({ data: { mime: 'application/pdf', base64: big(10) } }), d), code('invalid-argument'));
+  await assert.rejects(handleScanBill(request({ data: { mime: 'application/pdf', base64: big(7) } }), d), code('invalid-argument'));
   // A 6 MB PDF is fine (images would not be).
   const ok = await handleScanBill(request({ data: { mime: 'application/pdf', base64: big(6) } }), d);
   assert.equal(ok.merchant, 'Ceylon Electricity Board');
@@ -107,7 +107,7 @@ test('the API call has the documented shape: model, schema, low effort, image bl
   await handleScanBill(request(), d);
   const p = d.anthropic.calls[0];
   assert.equal(p.model, 'claude-opus-5-5');
-  assert.equal(p.max_tokens, 4096);
+  assert.equal(p.max_tokens, 16000);
   assert.equal(p.output_config.effort, 'low');
   assert.equal(p.output_config.format.type, 'json_schema');
   assert.ok(p.output_config.format.schema.properties.total);
