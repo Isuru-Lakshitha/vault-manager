@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseMoney, findTotal } from '../src/utils/billParser.js';
+import { parseMoney, findTotal, parseDate, findDates } from '../src/utils/billParser.js';
 
 test('parseMoney reads Sri Lankan amount formats into cents', () => {
   assert.equal(parseMoney('Rs. 4,250.00'), 425000);
@@ -107,4 +107,92 @@ test('best-confidence line is the evidence and decides sure', () => {
 test('a Total Tax line is not added to the tax sum', () => {
   const r = findTotal(['Sub Total 1,000.00', 'VAT 180.00', 'Total Tax 180.00', 'Grand Total 1,180.00']);
   assert.equal(r.confidence, 'sure');
+});
+
+test('parseDate reads every accepted format as 2026-10-21', () => {
+  for (const raw of ['2026-10-21', '21/10/2026', '21-10-2026', '21.10.2026', '21 Oct 2026', 'Oct 21, 2026', '21-OCT-26']) {
+    assert.equal(parseDate(raw)?.iso, '2026-10-21', raw);
+  }
+});
+
+test('parseDate marks day/month-ambiguous and 2-digit-year dates', () => {
+  assert.deepEqual(parseDate('05/06/2026'), { iso: '2026-06-05', ambiguous: true });
+  assert.equal(parseDate('21/10/26').ambiguous, true);
+  assert.equal(parseDate('21/10/2026').ambiguous, false);
+  assert.equal(parseDate('21 Oct 2026').ambiguous, false);
+});
+
+test('parseDate rejects impossible dates and years outside 2000-2099', () => {
+  assert.equal(parseDate('31/02/2026'), null);
+  assert.equal(parseDate('21/10/1999'), null);
+  assert.equal(parseDate('21/10/2100'), null);
+  assert.equal(parseDate('hello'), null);
+});
+
+test('findDates reads bill date and due date by label', () => {
+  const r = findDates(['Bill Date: 01/11/2026', 'Due Date: 21/11/2026']);
+  assert.equal(r.billDate.value, '2026-11-01');
+  assert.equal(r.billDate.confidence, 'sure');
+  assert.equal(r.dueDate.value, '2026-11-21');
+  assert.equal(r.dueDate.confidence, 'sure');
+  assert.equal(r.dueDate.evidence, 'Due Date: 21/11/2026');
+});
+
+test('a lone unlabelled date is a check bill date, never a due date', () => {
+  const r = findDates(['21/10/2026']);
+  assert.equal(r.billDate.value, '2026-10-21');
+  assert.equal(r.billDate.confidence, 'check');
+  assert.equal(r.dueDate.value, '');
+});
+
+test('an unlabelled date is ignored when there are other dates', () => {
+  assert.equal(findDates(['21/10/2026', '22/10/2026']).billDate.value, '');
+});
+
+test('due date before bill date makes both check', () => {
+  const r = findDates(['Date 10/11/2026', 'Pay before 01/11/2026']);
+  assert.equal(r.billDate.confidence, 'check');
+  assert.equal(r.dueDate.confidence, 'check');
+  assert.equal(r.billDate.value, '2026-11-10');
+});
+
+test('two different bill dates leave billDate blank', () => {
+  assert.equal(findDates(['Date 01/11/2026', 'Date 02/11/2026']).billDate.value, '');
+});
+
+test('plain "Date" does not match inside "Due Date" or "Last Date for Payment"', () => {
+  const r = findDates(['Due Date: 21/11/2026', 'Last Date for Payment 25/11/2026']);
+  assert.equal(r.billDate.value, '');
+  assert.equal(findDates(['Last Date for Payment 25/11/2026']).dueDate.value, '2026-11-25');
+});
+
+test('a labelled line with two different dates leaves that field blank', () => {
+  const r = findDates(['Bill Date: 01/11/2026 to 30/11/2026', 'Due Date: 21/11/2026']);
+  assert.equal(r.billDate.value, '');
+  assert.equal(r.dueDate.value, '2026-11-21');
+});
+
+test('both labels on one line are read separately', () => {
+  const r = findDates(['Bill Date 01/11/2026 Due Date 21/11/2026']);
+  assert.equal(r.billDate.value, '2026-11-01');
+  assert.equal(r.dueDate.value, '2026-11-21');
+});
+
+test('ambiguous, invalid and low-confidence OCR dates are not sure', () => {
+  assert.equal(findDates(['Bill Date: 05/06/2026']).billDate.confidence, 'check');
+  assert.equal(findDates(['Bill Date: 31/02/2026']).billDate.value, '');
+  assert.equal(findDates([{ text: 'Bill Date: 21/10/2026', conf: 60 }]).billDate.confidence, 'check');
+  assert.equal(findDates([{ text: 'Bill Date: 21/10/2026', conf: 95 }]).billDate.confidence, 'sure');
+});
+
+test('other due labels are recognised', () => {
+  for (const l of ['Pay Before', 'Payment Due', 'Pay on or before', 'Due Date']) {
+    assert.equal(findDates([`${l}: 21/11/2026`]).dueDate.value, '2026-11-21', l);
+  }
+});
+
+test('a day above 12 elsewhere proves day-first order, but 2-digit years stay check', () => {
+  assert.equal(findDates(['Bill Date: 01/11/2026', 'Due Date: 21/11/2026']).billDate.confidence, 'sure');
+  assert.equal(findDates(['Bill Date: 01/11/26', 'Due Date: 21/11/2026']).billDate.confidence, 'check');
+  assert.equal(findDates(['Bill Date: 01/11/2026', 'Due Date: 02/11/2026']).billDate.confidence, 'check');
 });

@@ -157,3 +157,167 @@ export function findTotal(input) {
     evidence: best.text,
   };
 }
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MON = '(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+
+/** Each pattern says which capture group is the day, month and year. */
+const DATE_PATTERNS = [
+  { re: /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g, order: 'ymd' },
+  { re: /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/g, order: 'dmy' },
+  { re: new RegExp(`\\b(\\d{1,2})[\\s-]+${MON}\\.?[\\s,-]+(\\d{4}|\\d{2})\\b`, 'gi'), order: 'dMy' },
+  { re: new RegExp(`\\b${MON}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4}|\\d{2})\\b`, 'gi'), order: 'Mdy' },
+];
+
+/**
+ * Build a checked date, or null for an impossible date or a year outside 2000-2099.
+ * @param {number} y @param {number} m @param {number} d @param {boolean} twoDigit @param {boolean} named
+ * @returns {{ iso: string, ambiguous: boolean, guess: boolean, short: boolean, proof: boolean } | null}
+ */
+function makeDate(y, m, d, twoDigit, named) {
+  const year = twoDigit ? 2000 + y : y;
+  if (year < 2000 || year > 2099 || m < 1 || m > 12 || d < 1) return null;
+  const probe = new Date(Date.UTC(year, m - 1, d));
+  if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== m - 1 || probe.getUTCDate() !== d) return null;
+  const iso = `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  // Numeric day/month order is only a guess when both parts could be a month.
+  const orderGuess = !named && d <= 12 && m <= 12 && d !== m;
+  // proof: a numeric day above 12 shows the document writes day first.
+  return { iso, ambiguous: twoDigit || orderGuess, guess: orderGuess, short: twoDigit, proof: !named && d > 12 };
+}
+
+/**
+ * Every date-shaped token in the text. `date` is null when the token is not a real date.
+ * @param {string} text
+ * @returns {Array<{ index: number, end: number, date: { iso: string, ambiguous: boolean, guess: boolean, short: boolean, proof: boolean } | null }>}
+ */
+function scanDates(text) {
+  const found = [];
+  for (const { re, order } of DATE_PATTERNS) {
+    for (const m of text.matchAll(re)) {
+      const index = m.index ?? 0;
+      let mo;
+      let d;
+      let ys;
+      if (order === 'ymd') [ys, mo, d] = [m[1], +m[2], +m[3]];
+      else if (order === 'dmy') [d, mo, ys] = [+m[1], +m[2], m[3]];
+      else if (order === 'dMy') [d, mo, ys] = [+m[1], MONTHS.indexOf(m[2].toLowerCase()) + 1, m[3]];
+      else [mo, d, ys] = [MONTHS.indexOf(m[1].toLowerCase()) + 1, +m[2], m[3]];
+      const date = makeDate(+ys, mo, d, ys.length === 2, order === 'dMy' || order === 'Mdy');
+      found.push({ index, end: index + m[0].length, date });
+    }
+  }
+  // Longest first at a position; drop tokens that overlap an earlier one.
+  found.sort((a, b) => a.index - b.index || b.end - a.end);
+  const kept = [];
+  for (const t of found) if (!kept.length || t.index >= kept[kept.length - 1].end) kept.push(t);
+  return kept;
+}
+
+/**
+ * Read one date. Sri Lankan numeric order is day/month/year.
+ * @param {string} raw
+ * @returns {{ iso: string, ambiguous: boolean } | null}
+ */
+export function parseDate(raw) {
+  const text = String(raw ?? '').trim();
+  const tokens = scanDates(text);
+  if (tokens.length !== 1 || tokens[0].index !== 0 || tokens[0].end !== text.length) return null;
+  const date = tokens[0].date;
+  return date && { iso: date.iso, ambiguous: date.ambiguous };
+}
+
+const DUE_LABEL = /\b(?:due\s+date|pay\s+before|payment\s+due|last\s+date\s+for\s+payment|pay\s+on\s+or\s+before)\b/gi;
+const BILL_LABEL = /\b(?:bill\s+date|invoice\s+date|statement\s+date|date)\b/gi;
+
+/**
+ * Label hits on one line, in order. A plain "Date" inside a due label
+ * ("Due Date", "Last Date for Payment") is part of that label, not a bill date.
+ * @param {string} text
+ * @returns {Array<{ kind: 'due' | 'bill', index: number, end: number }>}
+ */
+function dateLabels(text) {
+  /** @type {Array<{ kind: 'due' | 'bill', index: number, end: number }>} */
+  const labels = [];
+  for (const m of text.matchAll(DUE_LABEL)) {
+    labels.push({ kind: 'due', index: m.index ?? 0, end: (m.index ?? 0) + m[0].length });
+  }
+  for (const m of text.matchAll(BILL_LABEL)) {
+    const index = m.index ?? 0;
+    if (labels.some((l) => index >= l.index && index < l.end)) continue;
+    labels.push({ kind: 'bill', index, end: index + m[0].length });
+  }
+  return labels.sort((a, b) => a.index - b.index);
+}
+
+/**
+ * @typedef {{ iso: string, ambiguous: boolean, guess: boolean, short: boolean, conf: number, text: string }} DateHit
+ */
+
+/**
+ * Find the bill date and due date. A due date needs a due label; a bill date
+ * needs a bill label, or must be the only date in the whole text (then check).
+ * Two different dates for one field, or two on one labelled segment, leave it blank.
+ * @param {Array<string | { text: string, conf?: number }>} input
+ * @returns {{ billDate: Field, dueDate: Field }}
+ */
+export function findDates(input) {
+  const lines = normalizeLines(input);
+  /** @type {Record<'bill' | 'due', DateHit[]>} */
+  const hits = { bill: [], due: [] };
+  const conflict = { bill: false, due: false };
+  /** @type {Set<string>} */
+  const allDates = new Set();
+  /** @type {DateHit | null} */
+  let anyDate = null;
+  let dayFirstProven = false;
+
+  for (const { text, conf } of lines) {
+    const tokens = scanDates(text);
+    for (const t of tokens) {
+      if (!t.date) continue;
+      if (t.date.proof) dayFirstProven = true;
+      allDates.add(t.date.iso);
+      anyDate ??= { ...t.date, conf, text };
+    }
+    const labels = dateLabels(text);
+    labels.forEach((label, i) => {
+      const stop = labels[i + 1]?.index ?? text.length;
+      const inside = tokens.filter((t) => t.index >= label.end && t.index < stop);
+      if (!inside.length) return;
+      const valid = inside.filter((t) => t.date);
+      const distinct = new Set(valid.map((t) => t.date?.iso));
+      // A fake date or a second date beside the label means we cannot tell which is meant.
+      if (valid.length !== inside.length || distinct.size > 1) {
+        conflict[label.kind] = true;
+        return;
+      }
+      const date = /** @type {NonNullable<typeof valid[0]['date']>} */ (valid[0].date);
+      hits[label.kind].push({ ...date, conf, text });
+    });
+  }
+
+  /** @param {'bill' | 'due'} kind @returns {Field} */
+  const pick = (kind) => {
+    const list = hits[kind];
+    if (conflict[kind] || !list.length || new Set(list.map((h) => h.iso)).size > 1) return blank();
+    const best = list.reduce((a, b) => (b.conf > a.conf ? b : a));
+    // If another date proves day-first order, a pure day/month guess is no longer a guess.
+    const unsure = list.some((h) => h.ambiguous && !(h.guess && dayFirstProven && !h.short)) || best.conf < MIN_SURE_CONF;
+    return { value: best.iso, confidence: unsure ? 'check' : 'sure', evidence: best.text };
+  };
+  const billDate = pick('bill');
+  const dueDate = pick('due');
+
+  // The only date in the whole text, with no label at all, is a guess at the bill date.
+  const noLabels = !hits.bill.length && !hits.due.length && !conflict.bill && !conflict.due;
+  if (noLabels && allDates.size === 1 && anyDate) {
+    Object.assign(billDate, { value: anyDate.iso, confidence: 'check', evidence: anyDate.text });
+  }
+
+  if (billDate.value && dueDate.value && dueDate.value < billDate.value) {
+    billDate.confidence = 'check';
+    dueDate.confidence = 'check';
+  }
+  return { billDate, dueDate };
+}
