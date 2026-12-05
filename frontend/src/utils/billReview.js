@@ -64,7 +64,7 @@ function cleanLineItems(items) {
  * Form = { saveAs, fields: { merchant, amount, date, dueDate, currency, accountNo,
  *   category, tax, notes, frequency }, lineItems }
  * Each field: { value, confidence: 'sure'|'check', evidence?, source?, alt? }.
- * A date that was defaulted to `today` carries `defaulted: true` so mergeAi may replace it.
+ * A date defaulted to `today` carries `defaultedValue`; mergeAi treats it as blank only while value still equals it.
  */
 export function initialForm(parsed, today) {
   const fields = {};
@@ -73,7 +73,7 @@ export function initialForm(parsed, today) {
     fields[to] = { ...p, value: str(p.value), confidence: p.confidence === 'sure' ? 'sure' : 'check' };
   }
   if (isBlank(fields.date.value)) {
-    fields.date = { value: today, confidence: 'check', evidence: '', defaulted: true };
+    fields.date = { value: today, confidence: 'check', evidence: '', defaultedValue: today };
   }
   fields.notes = { value: '', confidence: 'check' };
   fields.frequency = { value: 'Once', confidence: 'sure' };
@@ -96,8 +96,9 @@ export function mergeAi(form, ai) {
     const cur = next.fields[to];
     if (!aiValue || !cur) continue;
     const isUser = cur.source === 'user';
-    if (!isUser && (isBlank(cur.value) || cur.defaulted)) {
-      const { defaulted: _d, alt: _a, ...rest } = cur;
+    const stillDefault = cur.defaultedValue !== undefined && cur.value === cur.defaultedValue;
+    if (!isUser && (isBlank(cur.value) || stillDefault)) {
+      const { defaultedValue: _d, alt: _a, ...rest } = cur;
       next.fields[to] = { ...rest, value: aiValue, confidence: 'check', source: 'ai' };
     } else if (!sameValue(to, cur.value, aiValue)) {
       next.fields[to] = isUser ? { ...cur, alt: aiValue } : { ...cur, confidence: 'check', alt: aiValue };
@@ -147,11 +148,10 @@ export function validate(form, ctx = {}) {
     const due = val(form, 'dueDate');
     if (!due) errors.dueDate = required;
     else if (!isRealDate(due)) errors.dueDate = 'Enter a valid date';
-    if (mode === 'bill') {
-      const freq = val(form, 'frequency');
-      if (!freq) errors.frequency = required;
-      else if (!FREQUENCIES.includes(freq)) errors.frequency = 'Choose Once, Weekly, Monthly or Yearly';
-    }
+    const freq = val(form, 'frequency');
+    if (!freq) {
+      if (mode === 'bill') errors.frequency = required;
+    } else if (!FREQUENCIES.includes(freq)) errors.frequency = 'Choose Once, Weekly, Monthly or Yearly';
     if (val(form, 'notes').length > NOTES_MAX) errors.notes = `Notes must be ${NOTES_MAX} characters or fewer`;
     const wanted = name.toLowerCase();
     const dup = wanted && bills.find((b) => String(b.name ?? '').trim().toLowerCase() === wanted);
@@ -201,13 +201,23 @@ export function toTransaction(form, { accountId, receiptUrl = '', receiptName = 
   };
 }
 
+// Whole items only, then "…"; result is at most `budget` characters.
+function lineItemSummary(items, budget) {
+  if (!items.length || budget < 10) return '';
+  let out = 'Items:';
+  for (let i = 0; i < items.length; i++) {
+    const piece = `${i ? ';' : ''} ${items[i].description} ${items[i].amount}`;
+    if (out.length + piece.length + 1 > budget) return out === 'Items:' ? '' : out + '…';
+    out += piece;
+  }
+  return out;
+}
+
 /** Payload for createBill. Never includes `paid`. */
 export function toBill(form) {
   const items = (form.lineItems || []).filter((i) => i && i.description);
-  const summary = items.length
-    ? 'Items: ' + items.map((i) => `${i.description} ${i.amount}`).join('; ')
-    : '';
-  const notes = [reference(form), val(form, 'notes'), summary].filter(Boolean).join(' · ').slice(0, NOTES_MAX);
+  const head = [reference(form), val(form, 'notes')].filter(Boolean).join(' · ').slice(0, NOTES_MAX);
+  const notes = [head, lineItemSummary(items, NOTES_MAX - (head ? head.length + 3 : 0))].filter(Boolean).join(' · ');
   return {
     name: val(form, 'merchant'),
     amount: money(form, 'amount'),

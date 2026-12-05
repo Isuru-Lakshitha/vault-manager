@@ -189,3 +189,32 @@ test('toTransaction tax deductible fields', () => {
 test('toPayment matches payBill payment shape', () => {
   assert.deepEqual(toPayment(initialForm(parsed(), TODAY), 'a1'), { amount: 4250, date: '2026-11-03', account_id: 'a1' });
 });
+
+test('billPaid rejects an unknown frequency; blank is allowed', () => {
+  const form = initialForm(parsed(), TODAY);
+  form.saveAs = 'billPaid';
+  form.fields.frequency = f('Daily');
+  assert.ok(validate(form, { accounts, bills: [], accountId: 'a1' }).errors.frequency);
+  form.fields.frequency = f('');
+  assert.equal(validate(form, { accounts, bills: [], accountId: 'a1' }).ok, true);
+  assert.equal(toBill(form).frequency, 'Once');
+});
+
+test('a typed date without source user is not overwritten by AI, only alt', () => {
+  const form = initialForm(parsed({ billDate: f('') }), TODAY);
+  form.fields.date = { ...form.fields.date, value: '2026-12-01' };
+  const m = mergeAi(form, { billDate: '2026-11-03' });
+  assert.equal(m.fields.date.value, '2026-12-01');
+  assert.equal(m.fields.date.alt, '2026-11-03');
+});
+
+test('toBill never cuts the user notes; line items are trimmed whole with an ellipsis', () => {
+  const lineItems = Array.from({ length: 60 }, (_, i) => ({ description: 'Item number ' + i, amount: '1.00' }));
+  const form = initialForm(parsed({ lineItems }), TODAY);
+  form.fields.notes = { value: 'my own note', confidence: 'check', source: 'user' };
+  const n = toBill(form).notes;
+  assert.ok(n.length <= 500);
+  assert.ok(n.startsWith('Acc 0123456789 · my own note · Items:'));
+  assert.ok(n.endsWith('…'));
+  assert.ok(!/Item number \d*$/.test(n.slice(0, -1)) || /1\.00$/.test(n.slice(0, -1)));
+});
