@@ -54,7 +54,8 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
     fetchTransactions().then((t) => setTransactions(t || [])).catch(() => {});
   };
 
-  const clearOutcome = () => { setReviewed(false); setDuplicate(''); setSaveError(''); setAiMessage(''); };
+  // Also drops any AI request in flight: its result is ignored once the generation changes.
+  const clearOutcome = () => { setReviewed(false); setDuplicate(''); setSaveError(''); setAiMessage(''); setAiBusy(false); };
 
   const startOver = () => {
     generation.current++;
@@ -116,14 +117,18 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
 
   const improveWithAi = async () => {
     if (aiBusy) return;
+    // A result that arrives after start over, another file or closing belongs to the old bill.
+    const gen = generation.current;
+    const current = () => gen === generation.current;
     setAiBusy(true); setAiMessage('');
     try {
       const result = await requestAiScan({ lines, source, previewDataUrl: preview });
+      if (!current()) return;
       if (!result || result.error) setAiMessage(result?.error || 'AI reading failed. Your details are unchanged.');
-      else { setForm((cur) => mergeAi(cur, result)); setReviewed(false); setAiMessage('AI suggestions added. Check the fields marked "AI · check".'); }
+      else { setForm((cur) => (cur ? mergeAi(cur, result) : cur)); setReviewed(false); setAiMessage('AI suggestions added. Check the fields marked "AI · check".'); }
     } catch {
-      setAiMessage('AI reading failed. Your details are unchanged.');
-    } finally { setAiBusy(false); }
+      if (current()) setAiMessage('AI reading failed. Your details are unchanged.');
+    } finally { if (current()) setAiBusy(false); }
   };
 
   const finish = (message) => {
@@ -203,10 +208,13 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
             {preview && (
               <div style={{ position: 'relative', borderRadius: 12, overflow: 'hidden', background: '#000', display: 'flex', justifyContent: 'center' }}>
                 <img src={preview} alt={`Preview of ${fileName}`} style={{ maxWidth: '100%', maxHeight: 220, objectFit: 'contain' }} />
-                <button type="button" aria-label="Choose another file" onClick={startOver} disabled={saving}
-                  style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.7)', border: 'none', borderRadius: '50%', padding: 6, color: '#fff', cursor: 'pointer' }}>
-                  <X size={16} />
-                </button>
+                {/* Not after a partial save: starting over there could save a second bill. */}
+                {!done && (
+                  <button type="button" aria-label="Choose another file" onClick={startOver} disabled={saving}
+                    style={{ position: 'absolute', top: 8, right: 8, background: 'rgba(0,0,0,0.7)', border: 'none', borderRadius: '50%', padding: 6, color: '#fff', cursor: 'pointer' }}>
+                    <X size={16} />
+                  </button>
+                )}
               </div>
             )}
             {!preview && !done && (
@@ -214,7 +222,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
             )}
             {source && <p data-testid="read-source" style={{ margin: 0, fontSize: '0.72rem', color: 'var(--mm-text-3)' }}>{source === 'pdf' ? 'Read from the PDF text' : 'Read with on-device text recognition'}</p>}
 
-            <div role="radiogroup" aria-label="Save as" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 6 }}>
+            <div role="radiogroup" aria-label="Save as" className="bill-scan-grid bill-scan-grid--choices">
               {SAVE_AS.map(([value, label]) => {
                 const disabled = done || (value === 'attach' && !preview);
                 return (
@@ -279,7 +287,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
                   <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
                   I checked these details against the bill.
                 </label>
-                <button type="button" className="btn btn-primary" onClick={() => save(false)} disabled={!reviewed || saving || !check.ok}>
+                <button type="button" className="btn btn-primary" onClick={() => save(false)} disabled={!reviewed || saving || aiBusy || !check.ok}>
                   {saving ? 'Saving…' : 'Save'}
                 </button>
               </>

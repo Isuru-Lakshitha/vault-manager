@@ -63,6 +63,51 @@ test('scan a bill: a CEB PDF fills the review form', async ({ page }) => {
   await expect(amount.locator('input')).toHaveValue(expected.total);
 });
 
+// The harness stub (test/browser/aiScan-stub.js) lets the test hold the AI answer back.
+test('scan a bill: a late AI answer for an old bill is ignored, and Save waits for AI', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const dialog = await openWithBill(page, () => page.evaluate(() => {
+    window.__vmAiScan = () => new Promise((resolve) => {
+      window.__vmReleaseAi = () => resolve({ merchant: 'Someone Else', total: '1.00', dueDate: '2027-01-01', billDate: null, currency: 'LKR', accountNo: '999', subtotal: null, tax: null, lineItems: [] });
+    });
+  }));
+  await dialog.getByRole('checkbox', { name: /I checked these details/ }).check();
+  await dialog.getByRole('button', { name: 'Improve with AI' }).click();
+  await expect(dialog.getByRole('button', { name: 'Asking AI…' })).toBeDisabled();
+  await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+
+  // Start over while the request is out; the answer arrives with no form showing (no crash)...
+  await dialog.getByRole('button', { name: 'Choose another file' }).click();
+  await page.evaluate(() => window.__vmReleaseAi());
+  await expect(dialog.getByRole('button', { name: /Choose a photo or PDF/ })).toBeVisible();
+
+  // ...and a new scan of a bill is untouched by it.
+  await page.evaluate(() => { window.__vmAiScan = undefined; });
+  await dialog.locator('input[type="file"]').setInputFiles(cebPdf());
+  await expect(dialog.getByTestId('read-source')).toHaveText('Read from the PDF text', { timeout: 20000 });
+  await expect(dialog.locator('[data-field="amount"] input')).toHaveValue(expected.total);
+  await expect(dialog.locator('[data-field="dueDate"] input')).toHaveValue(expected.dueDate);
+  await expect(dialog.getByText(/AI read|AI · check|AI suggestions added/)).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Improve with AI' })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test('scan a bill: fields stack in one column on narrow screens', async ({ page }) => {
+  const dialog = await openWithBill(page);
+  const amount = await dialog.locator('[data-field="amount"]').boundingBox();
+  const currency = await dialog.locator('[data-field="currency"]').boundingBox();
+  const expense = await dialog.getByRole('radio', { name: 'Expense' }).boundingBox();
+  const bill = await dialog.getByRole('radio', { name: 'Bill to pay' }).boundingBox();
+  if (page.viewportSize().width < 640) {
+    expect(Math.abs(currency.x - amount.x)).toBeLessThan(2);
+    expect(currency.y).toBeGreaterThan(amount.y);
+    expect(Math.abs(bill.x - expense.x)).toBeLessThan(2);
+  } else {
+    expect(currency.x).toBeGreaterThan(amount.x);
+  }
+});
+
 test('scan a bill: an unreadable file shows a plain message and lets you type the details', async ({ page }) => {
   await page.goto('/test/browser/scan');
   const dialog = page.getByRole('dialog', { name: 'Scan a bill' });
@@ -150,6 +195,8 @@ test('scan a bill: bill already paid keeps the bill when the payment fails', asy
   await expect(dialog.getByRole('alert')).toContainText("Bill saved, but the payment wasn't recorded: 2026-11 is closed");
   await expect(dialog.getByRole('alert')).toContainText('Open Bills to pay it.');
   await expect(dialog.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0);
+  // No way to start over and save a second bill from here.
+  await expect(dialog.getByRole('button', { name: 'Choose another file' })).toHaveCount(0);
   const saved = await bills(page);
   expect(saved).toHaveLength(1);
   expect(saved[0].paid).toBeFalsy();

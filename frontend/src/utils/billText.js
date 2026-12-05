@@ -182,7 +182,7 @@ export async function readPdf(file) {
     }
     return { lines, source: usedOcr ? 'ocr' : 'pdf', previewDataUrl };
   } finally {
-    await task.destroy();
+    await task.destroy().catch(() => {});
   }
 }
 

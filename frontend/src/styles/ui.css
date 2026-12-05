@@ -227,3 +227,8 @@ body.light-mode .set-row-icon { color: color-mix(in srgb, var(--row-color, var(-
   .main-content-wrapper > .guest-banner { padding-top: calc(.35rem + env(safe-area-inset-top, 0px)); }
   .main-content-wrapper:has(> .guest-banner) .mobile-header { padding-top: .65rem !important; }
 }
+
+/* Scan a bill (BillScannerModal): field rows and "Save as" choices; one column on phones. */
+.bill-scan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; }
+.bill-scan-grid--choices { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
+@media (max-width: 639px) { .bill-scan-grid, .bill-scan-grid--choices { grid-template-columns: 1fr; } }

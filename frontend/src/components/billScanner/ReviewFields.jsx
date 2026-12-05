@@ -4,7 +4,6 @@ import { FREQUENCIES } from '../../utils/billReview';
 
 const TAX_CATEGORIES = ['Business', 'Medical', 'Charity', 'Education', 'Home Office', 'Work Supplies'];
 
-const row = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '0.65rem' };
 
 /** The editable fields for one "Save as" mode (not used for attach). */
 export default function ReviewFields({ form, mode, errors, accounts, accountId, onAccount, onField, onUseAlt }) {
@@ -23,11 +22,11 @@ export default function ReviewFields({ form, mode, errors, accounts, accountId, 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
       {text('merchant', isBill ? 'Name' : 'Merchant', { maxLength: 100 })}
-      <div style={row}>
+      <div className="bill-scan-grid">
         {text('amount', `Amount${f.currency?.value ? ` (${f.currency.value})` : ''}`, { inputMode: 'decimal' })}
         {text('currency', 'Currency', { maxLength: 3 })}
       </div>
-      <div style={row}>
+      <div className="bill-scan-grid">
         {isBill && text('dueDate', 'Due date', { type: 'date' })}
         {mode !== 'bill' && text('date', mode === 'billPaid' ? 'Payment date' : 'Date', { type: 'date' })}
         {isBill && (
@@ -40,7 +39,7 @@ export default function ReviewFields({ form, mode, errors, accounts, accountId, 
           </FieldRow>
         )}
       </div>
-      <div style={row}>
+      <div className="bill-scan-grid">
         {usesAccount && (
           <FieldRow name="account" label="Account" error={errors.account} badge={false} onUseAlt={onUseAlt}>
             {(p) => (
