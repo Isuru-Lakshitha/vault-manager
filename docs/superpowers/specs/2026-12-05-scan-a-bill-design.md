@@ -43,8 +43,8 @@ This is a money app. A wrong number saved silently is worse than a blank field. 
 3. Cloud provider: **Claude via a Firebase Cloud Function** (proposed, user did not object). The model starts as `claude-opus-5-5` (~LKR 6 per scan). The model name is one config value so the user can switch to Sonnet 5.5 (~LKR 3) or Haiku 5.5 (<LKR 1) later.
 4. **Save as**: Expense / Bill to pay / Bill already paid. Default is *Bill to pay* when a due date or account number is found, otherwise *Expense*. The user can always switch.
 5. **No auto-update** of existing bills. If a bill with the same (case-insensitive) name already exists, show a small note, "You already have a bill named CEB", and still create a new one.
-7. Scanned bills default to **Once**. Because every scan creates a new bill, a Monthly default would pile up duplicate repeating bills, and paying a Monthly bill rolls it to next month (`advanceBill`). The user can still choose Monthly.
 6. Approach **A**: the phone also reads PDFs, using `pdfjs-dist` (new dependency, loaded lazily). HEIC is accepted only when the browser can decode it. No extra HEIC library.
+7. Scanned bills default to **Once**. Because every scan creates a new bill, a Monthly default would pile up duplicate repeating bills, and paying a Monthly bill rolls it to next month (`advanceBill`). The user can still choose Monthly.
 
 ## Approaches considered
 
