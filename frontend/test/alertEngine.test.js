@@ -65,6 +65,12 @@ test('computeBackupAlert warns when backup is missing or older than reminder int
   const stale = now.getTime() - 9 * DAY_MS;
   const [alert] = computeBackupAlert({ lastBackupTs: stale, everyDays: 7, now });
   assert.match(alert.title, /9 days old/);
+  assert.match(alert.body, /every 7 days/);
+});
+
+test('a brand-new account with nothing to back up gets no backup reminder', () => {
+  assert.equal(computeBackupAlert({ lastBackupTs: null, everyDays: 7, now, hasData: false }).length, 0);
+  assert.equal(computeAlerts({ transactions: [], lastBackupTs: null, backupEveryDays: 7, now }).length, 0);
 });
 
 test('computeAlerts deduplicates and dismiss/snooze state isolates per uid', () => {

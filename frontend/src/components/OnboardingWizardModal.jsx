@@ -218,10 +218,10 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
             >
               <div style={{ textAlign: 'center', marginBottom: '0.5rem' }}>
                 <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
-                  Fund Your Portfolio or Test Drive Sandbox
+                  Start fresh or try sample data
                 </h3>
                 <p style={{ margin: '4px 0 0', color: 'var(--mm-text-3)', fontSize: '0.8rem' }}>
-                  Start with a clean personal account, or populate a realistic demo dataset to test every SaaS feature.
+                  Start with an empty account, or add sample data to see how everything works.
                 </p>
               </div>
 
@@ -240,10 +240,10 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
               >
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#818cf8', fontWeight: 700, fontSize: '0.9rem' }}>
-                    <Play size={16} /> Try Instant Demo Sandbox
+                    <Play size={16} /> Try with sample data
                   </div>
                   <div style={{ fontSize: '0.72rem', color: 'var(--mm-text-3)', marginTop: 2 }}>
-                    Pre-populates 4 accounts, 15 categorized transactions, loan schedules & bills. Clearable anytime.
+                    Adds 5 sample accounts, 15 transactions, bills, goals and a loan, in rupees. Remove it any time in Settings.
                   </div>
                 </div>
                 <button

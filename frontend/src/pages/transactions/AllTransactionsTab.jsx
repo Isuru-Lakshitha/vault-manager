@@ -9,7 +9,8 @@ import TransactionInsights from '../../components/TransactionInsights';
 import getCategoryEmoji from '../../utils/categoryEmoji';
 import { m as motion } from 'framer-motion';
 import { haptic } from '../../utils/format';
-import { formatCurrency } from '../../utils/format';
+import { formatCurrency, getCurrency } from '../../utils/format';
+import { sumByCurrency } from '../../utils/reportingCurrency';
 import { todayYMD } from '../../utils/dates';
 
 const Highlight = ({ text, query }) => {
@@ -28,7 +29,7 @@ const Highlight = ({ text, query }) => {
 };
 
 // Transactions → 'All' tab: summary strip, filters, search and the transaction list.
-export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap, applyView, auditFilter, bulkMode, bulkValue, cancelQuickEdit, compact, createSuggestedReminder, dateFrom, dateTo, deleteView, dismissSuggestion, duplicateTx, filterAccount, filterAnomalies, filterTag, filterTaxDeductible, filterType, filtered, formatGroupDate, getAccountName, grouped, handleBulkDelete, handleBulkEdit, handleExportCSV, handleExportExcel, handlePreset, hasActiveFilters, isMobile, loading, maxAmt, minAmt, openEditModal, quickCat, quickEditId, quickNotes, recurringSuggestion, rememberedNotes, runningBalanceMap, saveQuickEdit, saveView, savedViews, savingView, searchQuery, selectedIds, setAuditFilter, setBulkMode, setBulkValue, setConfirm, setDateFrom, setDateTo, setFilterAccount, setFilterAnomalies, setFilterTag, setFilterTaxDeductible, setFilterType, setMaxAmt, setMinAmt, setPopupTx, setQuickCat, setQuickNotes, setSavingView, setSearchQuery, setSelectedIds, setSortBy, setViewName, setVisibleLimit, showInsights, sortBy, startQuickEdit, stats, toggleCompact, toggleInsights, transactions, typeCounts, viewName, visibleFiltered }) {
+export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap, applyView, auditFilter, bulkMode, bulkValue, cancelQuickEdit, compact, createSuggestedReminder, dateFrom, dateTo, deleteView, dismissSuggestion, duplicateTx, filterAccount, filterAnomalies, filterTag, filterTaxDeductible, filterType, filtered, insightRows, formatGroupDate, getAccountName, grouped, handleBulkDelete, handleBulkEdit, handleExportCSV, handleExportExcel, handlePreset, hasActiveFilters, isMobile, loading, maxAmt, minAmt, openEditModal, quickCat, quickEditId, quickNotes, recurringSuggestion, rememberedNotes, runningBalanceMap, saveQuickEdit, saveView, savedViews, savingView, searchQuery, selectedIds, setAuditFilter, setBulkMode, setBulkValue, setConfirm, setDateFrom, setDateTo, setFilterAccount, setFilterAnomalies, setFilterTag, setFilterTaxDeductible, setFilterType, setMaxAmt, setMinAmt, setPopupTx, setQuickCat, setQuickNotes, setSavingView, setSearchQuery, setSelectedIds, setSortBy, setViewName, setVisibleLimit, showInsights, sortBy, startQuickEdit, stats, toggleCompact, toggleInsights, transactions, typeCounts, viewName, visibleFiltered }) {
   return (
     <>
       <>
@@ -64,7 +65,7 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
           })()}
         </motion.div>
 
-        {showInsights && <TransactionInsights rows={filtered} activeSearch={searchQuery} onPickCategory={setSearchQuery} />}
+        {showInsights && insightRows && <TransactionInsights rows={insightRows} activeSearch={searchQuery} onPickCategory={setSearchQuery} />}
 
         {recurringSuggestion && (
           <div className="tx-suggest" role="status">
@@ -330,8 +331,8 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
             )}
 
             {grouped.map(([date, txs], groupIdx) => {
-              const dayIncome  = txs.filter(isActivePayment).filter(t=>t.type==='Income').reduce((s,t)=>s+t.amount,0);
-              const dayExpense = txs.filter(isActivePayment).filter(t=>t.type==='Expense'||t.type==='Loan Payment').reduce((s,t)=>s+t.amount,0);
+              // Day totals per currency: never add dollars and rupees together.
+              const dayTotals = sumByCurrency(txs.filter(isActivePayment), accounts, getCurrency());
               return (
                 <div key={date} className={groupIdx >= 2 ? 'heavy-section-deferred' : undefined}>
                   {/* Date group header */}
@@ -340,8 +341,8 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
                       {formatGroupDate(date)}
                     </div>
                     <div style={{ display:'flex', gap:'1rem', fontSize:'0.72rem' }}>
-                      {dayIncome  > 0 && <span style={{ color:'var(--success)' }}>+{formatCurrency(dayIncome)}</span>}
-                      {dayExpense > 0 && <span style={{ color:'var(--danger)' }}>-{formatCurrency(dayExpense)}</span>}
+                      {dayTotals.map(({ currency, income }) => income > 0 && <span key={`i-${currency}`} style={{ color:'var(--success)' }}>+{formatCurrency(income, { currency })}</span>)}
+                      {dayTotals.map(({ currency, expense }) => expense > 0 && <span key={`e-${currency}`} style={{ color:'var(--danger)' }}>-{formatCurrency(expense, { currency })}</span>)}
                     </div>
                   </div>
 

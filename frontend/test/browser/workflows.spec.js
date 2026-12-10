@@ -82,8 +82,15 @@ test('invoice settlement records the selected account and survives repeated open
 });
 test('legacy opening balance setup leaves the current balance unchanged',async({page})=>{
  await page.getByRole('button',{name:'Reconcile ledger',exact:true}).click();
- await page.getByRole('row').filter({hasText:'Legacy Account'}).getByRole('button',{name:'Set opening balance',exact:true}).click();
- await page.getByLabel('Verified opening balance',{exact:true}).fill('500');
+ // The reconcile table can re-render right after it opens (slow CI), which may
+ // swallow the first click, so click again until the dialog is open.
+ const openBaseline=page.getByRole('row').filter({hasText:'Legacy Account'}).getByRole('button',{name:'Set opening balance',exact:true});
+ const baselineInput=page.getByLabel('Verified opening balance',{exact:true});
+ await expect(async()=>{
+  if(!(await baselineInput.isVisible())) await openBaseline.click({timeout:3000});
+  await expect(baselineInput).toBeVisible({timeout:3000});
+ }).toPass({timeout:20000});
+ await baselineInput.fill('500');
  await page.getByRole('button',{name:'Save opening balance',exact:true}).click();
  await expect(page.getByRole('dialog')).toBeHidden();
  const cells=page.getByRole('row').filter({hasText:'Legacy Account'}).getByRole('cell');

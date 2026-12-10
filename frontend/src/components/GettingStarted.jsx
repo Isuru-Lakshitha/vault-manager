@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, X } from 'lucide-react';
+import { Check, ChevronRight, X, Sparkles } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 import { setupProgress } from '../utils/onboarding';
 import { spring } from '../motion/presets';
 import { useT } from '../i18n';
@@ -13,13 +14,14 @@ const HIDE_KEY = 'vm_getting_started_hidden';
  * Dashboard "Get started" checklist. Shows until every step is done (judged
  * from real data) or the user hides it.
  */
-export default function GettingStarted({ accounts, transactions, budgets }) {
+export default function GettingStarted({ accounts, transactions, budgets, canOfferDemo = false }) {
   const navigate = useNavigate();
   const t = useT();
   const [hidden, setHidden] = useState(() => {
     try { return localStorage.getItem(HIDE_KEY) === '1'; } catch { return false; }
   });
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [demoBusy, setDemoBusy] = useState(false);
   const [currencyChosen, setCurrencyChosen] = useState(() => {
     try { return localStorage.getItem(CURRENCY_CHOSEN_KEY) === '1'; } catch { return false; }
   });
@@ -36,6 +38,21 @@ export default function GettingStarted({ accounts, transactions, budgets }) {
     else if (step.to) navigate(step.to);
   };
   const next = steps.find((s) => !s.done);
+  // Brand-new account (nothing added yet): offer sample data to look around.
+  const isNew = canOfferDemo && !(accounts?.length) && !(transactions?.length);
+  const tryDemo = async () => {
+    setDemoBusy(true);
+    const id = toast.loading(t('gs.demoLoading'));
+    try {
+      const { loadDemoPortfolio } = await import('../utils/demoData');
+      await loadDemoPortfolio();
+      toast.success(t('gs.demoDone'), { id, duration: 6000 });
+    } catch {
+      toast.error(t('gs.demoFailed'), { id });
+    } finally {
+      setDemoBusy(false);
+    }
+  };
 
   return (
     <>
@@ -53,6 +70,7 @@ export default function GettingStarted({ accounts, transactions, budgets }) {
           <header className="gs-head">
             <div>
               <h2>{t('gs.title')}</h2>
+              {isNew && <p className="gs-welcome">{t('gs.welcome')}</p>}
               <p>{t('gs.progress', { done: completed, total })}</p>
             </div>
             <button type="button" className="gs-close" onClick={hide} aria-label={t('gs.hide')}>
@@ -76,6 +94,11 @@ export default function GettingStarted({ accounts, transactions, budgets }) {
               </li>
             ))}
           </ol>
+          {isNew && (
+            <button type="button" className="gs-demo" onClick={tryDemo} disabled={demoBusy} aria-busy={demoBusy}>
+              <Sparkles size={15} aria-hidden="true" /> {demoBusy ? t('gs.demoLoading') : t('gs.demo')}
+            </button>
+          )}
         </motion.section>
       )}
     </AnimatePresence>

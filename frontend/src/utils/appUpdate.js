@@ -71,6 +71,17 @@ export function whatsNewToShow() {
   return RELEASE;
 }
 
+/**
+ * Call at app start, before sign-in. A device that has never signed in is a
+ * fresh install: record the version now, because signing in sets vm_last_uid
+ * and would otherwise make a brand-new user look like an updating one.
+ */
+export function recordFreshInstall() {
+  if (read(SEEN_KEY)) return;
+  if (read('vm_last_uid') || read('vm_signed_in')) return;
+  write(SEEN_KEY, RELEASE.version);
+}
+
 export function markWhatsNewSeen() {
   write(SEEN_KEY, RELEASE.version);
 }

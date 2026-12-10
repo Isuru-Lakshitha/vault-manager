@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ShieldCheck, Lock, Database, Download, Trash2, ArrowLeft, Globe } from 'lucide-react';
 import PageWrapper from '../components/PageWrapper';
+import { canReopenConsent, reopenConsent } from '../utils/ads';
 
 // Public address for deletion requests from people who can't open the app.
 // Shown on /privacy#delete, which is the web deletion link given to Google Play.
@@ -27,8 +28,8 @@ const Privacy = () => {
     {
       icon: Lock,
       color: '#818cf8',
-      title: '2. Zero Third-Party Selling or Ad Tracking',
-      body: 'Money Manager does not sell, rent, or share your financial data with advertisers, data brokers, or third-party analytics networks. Optional local backups can be encrypted on your device using PBKDF2 (600,000 iterations) + AES-256-GCM before saving.',
+      title: '2. No Selling of Your Data, and Ads on the Website Only',
+      body: 'Money Manager does not sell, rent, or share your financial data with advertisers, data brokers, or third-party analytics networks. The website (not the Android app) shows one small Google AdSense banner at the bottom of the Dashboard and Transactions pages. Once that ad has loaded, Google\'s ad code stays active on the website while you use it; it may set cookies and receives your browser\'s details, IP address and the page address (such as /dashboard). We never send Google your accounts, transactions, balances or any other financial records, and no ad is shown while a page address contains your own text, such as a search or a note. Where the law requires it (for example in the EEA and UK), Google asks for your consent first, and you can change your choice any time with the Privacy and cookie settings link at the bottom of this page. You can turn off personalised ads at adssettings.google.com, and Google\'s use of this data is explained at policies.google.com/technologies/ads. Optional local backups can be encrypted on your device using PBKDF2 (600,000 iterations) + AES-256-GCM before saving.',
     },
     {
       icon: ShieldCheck,
@@ -55,7 +56,7 @@ const Privacy = () => {
       color: '#a78bfa',
       id: 'third-parties',
       title: '6. Outside Services the App Contacts',
-      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Bill scanning (photos and PDFs) runs on your device. If you tap Improve with AI (the first time, you are also asked to confirm with Continue), that one bill image or PDF is sent through our Firebase Cloud Function (Mumbai, asia-south1) to Anthropic (Claude), which reads it on its own servers. The function does not store the image or the text it reads. It keeps only a daily count of your AI scans, linked to your account, so the limit of 20 a day can work; the count holds no bill details and is deleted automatically after about two days. Its logs record only the file type, size, AI model name, token counts, a shortened pseudonymous id and whether the scan worked. Under Anthropic\'s API terms, it does not use this data to train its models, but it may keep it for a limited time under its own policy (anthropic.com/legal/privacy). The result comes back to your phone for you to check. Improve with AI is optional; nothing is sent unless you choose it.',
+      body: 'Your data is stored with Google Firebase (sign-in, database and receipt images). To show exchange rates and crypto prices the app fetches public prices from frankfurter.dev and coingecko.com; none of your personal or financial data is sent to them. Bill scanning (photos and PDFs) runs on your device. If you tap Improve with AI (the first time, you are also asked to confirm with Continue), that one bill image or PDF is sent through our Firebase Cloud Function (Mumbai, asia-south1) to Anthropic (Claude), which reads it on its own servers. The function does not store the image or the text it reads. It keeps only a daily count of your AI scans, linked to your account, so the limit of 20 a day can work; the count holds no bill details and is deleted automatically after about two days. Its logs record only the file type, size, AI model name, token counts, a shortened pseudonymous id and whether the scan worked. Under Anthropic\'s API terms, it does not use this data to train its models, but it may keep it for a limited time under its own policy (anthropic.com/legal/privacy). The result comes back to your phone for you to check. Improve with AI is optional; nothing is sent unless you choose it. On the website only, Google AdSense shows one small ad (see section 2).',
     },
   ];
 
@@ -112,7 +113,7 @@ const Privacy = () => {
                 Privacy Policy & Data Rights
               </h1>
               <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                Last updated: December 5, 2026 · Hosted on Google Firebase
+                Last updated: December 9, 2026 · Hosted on Google Firebase
               </div>
             </div>
           </div>
@@ -148,6 +149,13 @@ const Privacy = () => {
             );
           })}
         </div>
+        {/* Website only: reopen Google's consent message (EEA/UK visitors). */}
+        {canReopenConsent() && (
+          <button type="button" onClick={reopenConsent} className="privacy-consent-link"
+            style={{ marginTop: '1rem', background: 'none', border: 'none', padding: '0.5rem 0', color: 'var(--text-secondary)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.84rem' }}>
+            Privacy and cookie settings
+          </button>
+        )}
       </div>
     </PageWrapper>
   );

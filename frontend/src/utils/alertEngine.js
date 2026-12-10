@@ -190,8 +190,12 @@ export function setBackupReminderDays(days, storage = globalThis.localStorage) {
   return n;
 }
 
-/** Reminder when the last backup (ms epoch, null = never) is older than `everyDays`. */
-export function computeBackupAlert({ lastBackupTs = null, everyDays = DEFAULT_BACKUP_DAYS, now = new Date() } = {}) {
+/**
+ * Reminder when the last backup (ms epoch, null = never) is older than `everyDays`.
+ * Nothing to back up yet (a brand-new account) means no reminder.
+ */
+export function computeBackupAlert({ lastBackupTs = null, everyDays = DEFAULT_BACKUP_DAYS, now = new Date(), hasData = true } = {}) {
+  if (!hasData) return [];
   const ts = Number(lastBackupTs);
   const never = !Number.isFinite(ts) || ts <= 0;
   const age = never ? Infinity : Math.floor((now.getTime() - ts) / DAY_MS);
@@ -202,7 +206,7 @@ export function computeBackupAlert({ lastBackupTs = null, everyDays = DEFAULT_BA
     href: '/settings',
     type: 'warning',
     title: never ? 'No backup yet' : `Backup is ${age} days old`,
-    body: `Export a full backup (JSON) — reminder interval is ${everyDays} day(s).`
+    body: `Export a full backup (JSON). We'll remind you every ${everyDays === 1 ? 'day' : `${everyDays} days`}.`
   }];
 }
 
@@ -212,7 +216,7 @@ export function computeAlerts({ budgets, transactions, bills, recurring, cards, 
     ...computeRecurringAlerts({ recurring, now }),
     ...computeCardAlerts({ cards, now }),
     ...computeBudgetAlerts({ budgets, transactions, now }),
-    ...computeBackupAlert({ lastBackupTs, everyDays: backupEveryDays, now })
+    ...computeBackupAlert({ lastBackupTs, everyDays: backupEveryDays, now, hasData: (transactions?.length ?? 0) > 0 })
   ];
   const ids = new Set();
   return all.filter(a => (ids.has(a.id) ? false : (ids.add(a.id), true)));

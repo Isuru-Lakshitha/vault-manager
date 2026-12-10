@@ -99,6 +99,12 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
   font-family: Inter, system-ui, sans-serif;
   font-size: clamp(1rem, 1.6vw, 1.2rem);
   font-weight: 700;
+  /* A number never breaks across lines ("LKR 2,579,979.3" / "6"). */
+  white-space: nowrap;
+}
+/* Phones: big rupee amounts get a smaller size so they fit their card. */
+@media (max-width: 480px) {
+  .page-shell .monthly-strip-value { font-size: clamp(0.86rem, 4.2vw, 1rem); }
 }
 
 /* Inputs sit *into* the surface */

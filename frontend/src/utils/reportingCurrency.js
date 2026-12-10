@@ -16,3 +16,20 @@ export function reportingTransactions(transactions, accounts, base, rates) {
       ...(transaction.splits ? { splits: transaction.splits.map(split => ({ ...split, amount: convert(split.amount) })) } : {}) };
   });
 }
+
+/**
+ * Income and expense totals of `rows`, one entry per currency (in cents, so
+ * no float drift). Used where showing each currency is clearer than converting.
+ */
+export function sumByCurrency(rows, accounts, base = undefined) {
+  const map = new Map();
+  for (const t of rows) {
+    const currency = transactionCurrency(t, accounts, base);
+    const e = map.get(currency) || { currency, inc: 0, exp: 0 };
+    const cents = Math.round((Number(t.amount) || 0) * 100);
+    if (t.type === 'Income') e.inc += cents;
+    else if (t.type === 'Expense' || t.type === 'Loan Payment') e.exp += cents;
+    map.set(currency, e);
+  }
+  return [...map.values()].map(({ currency, inc, exp }) => ({ currency, income: inc / 100, expense: exp / 100 }));
+}

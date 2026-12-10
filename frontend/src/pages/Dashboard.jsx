@@ -42,6 +42,7 @@ import SpendingLimitsSection from './dashboard/SpendingLimitsSection';
 // Charts load only when the Detailed view opens.
 const NetWorthSection = lazy(() => import('./dashboard/NetWorthSection'));
 import { optimisticUid } from '../utils/lastSession';
+import AdBanner from '../components/AdBanner';
 
 const COLORS = ['#4ade80','#a78bfa','#818cf8','#fb923c','#fbbf24'];
 
@@ -115,6 +116,8 @@ const Dashboard = () => {
   const [recurringRules, setRecurringRules] = useState(() => initialCache?.rec || []);
   const [creditCards, setCreditCards] = useState(() => initialCache?.cds || []);
   const [loading, setLoading] = useState(() => !initialCache?.anl);
+  // True once real data has loaded, so a failed load never looks like a brand-new account.
+  const [dataLoaded, setDataLoaded] = useState(() => !!initialCache?.anl);
   const [now] = useState(new Date().toLocaleString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }));
   const [budgetAlerts, setBudgetAlerts] = useState([]);
   const [showSummary, setShowSummary] = useState(null);
@@ -204,7 +207,7 @@ const Dashboard = () => {
       const [anl, gls, bgs, bls, rec, cds] = await Promise.all([
         fetchAnalytics(), fetchGoals(), fetchBudgets(), fetchBills(), fetchRecurringTransactions().catch(() => []), fetchCreditCards().catch(() => [])
       ]);
-      setAccounts(anl.accounts || []); setLoans(anl.loans || []);
+      setAccounts(anl.accounts || []); setLoans(anl.loans || []); setDataLoaded(true);
       setTransactions(anl.allTransactions || []);
       setAnalytics(anl); setGoals(gls); setBudgets(bgs); setBills(bls || []);
       setRecurringRules(rec || []); setCreditCards(cds || []);
@@ -713,7 +716,7 @@ const Dashboard = () => {
             )}
 
             <DemoDataBanner accounts={accounts} transactions={transactions} />
-            <GettingStarted accounts={accounts} transactions={transactions} budgets={budgets} />
+            <GettingStarted accounts={accounts} transactions={transactions} budgets={budgets} canOfferDemo={dataLoaded} />
             <MonthClosePrompt accounts={accounts} transactions={transactions} budgets={budgets} />
 
             {summaryCard}
@@ -1414,6 +1417,9 @@ const Dashboard = () => {
         onClose={() => setAchievementsOpen(false)}
         achievementData={achievementData}
       />
+
+      {/* Website only: one small ad (never in the Android app) */}
+      <AdBanner />
     </PageWrapper>
   );
 };

@@ -4,7 +4,7 @@
 Vault Manager
 
 ## Short description (max 80)
-Private money manager: budgets, bills, loans and goals. Works offline.
+Private money manager: scan bills, budgets, loans and goals. Works offline.
 
 ## Full description (max 4000)
 Vault Manager is a private, simple way to see where your money goes and stay on top of what's coming.
@@ -12,10 +12,11 @@ Vault Manager is a private, simple way to see where your money goes and stay on 
 ALL YOUR MONEY IN ONE PLACE
 • Bank, cash, wallet and card accounts in any currency
 • Net worth and "safe to spend" at a glance
-• Fast transaction entry, categories, tags and split payments
+• Fast Quick Add from your home screen, with categories, tags and split payments
+• Scan a bill: take a photo or pick a PDF, and the amount, date and shop fill in
 
 STAY AHEAD OF BILLS AND DEBT
-• Bills and recurring payments with reminders
+• Bills and recurring payments with reminders on your phone, even when the app is closed
 • Credit cards: balances, payments and utilisation
 • Loans and IOUs with interest and payoff tracking
 
@@ -33,7 +34,10 @@ WORKS THE WAY YOU DO
 
 PRIVATE BY DESIGN
 • PIN lock when the app opens, and privacy mode to hide balances
-• Your data is only visible to your account; no ads, no selling data
+• Your data is only visible to your account; no ads in the app, and we never sell your data
 • Encrypted backups, and you can delete your account and data in the app
+• Bill scanning runs on your phone; nothing leaves it unless you choose "Improve with AI"
+
+Found a problem or have an idea? Send it from Settings → Send feedback.
 
 Vault Manager is a personal finance tracker. It does not move money, connect to your bank, or give financial advice.

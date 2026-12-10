@@ -18,6 +18,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import InstallPrompt from './components/InstallPrompt';
 import { isStandalone, triggerInstallPrompt, isNativeApp } from './utils/pwaInstall';
 import PWAUpdateBanner from './components/PWAUpdateBanner';
+import ExitConfirm from './components/ExitConfirm';
 import { useStealthMode } from './utils/format';
 import { auth } from './utils/firebaseApp';
 import { loadApi, apiIfLoaded, loadAdmin, adminIfStarted, loadNotifications } from './utils/lazyData';
@@ -961,7 +962,7 @@ function App() {
 }
 
 function Root() {
-  return <Router><App /></Router>;
+  return <Router><App />{isNativeApp() && <ExitConfirm />}</Router>;
 }
 
 export default Root;
