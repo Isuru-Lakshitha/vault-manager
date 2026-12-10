@@ -22,6 +22,7 @@ import { baseConverter, readCachedRates, missingRateNote } from '../utils/balanc
 import { addMoney } from '../utils/money';
 import { toYMD, todayYMD, addMonthsClamped } from '../utils/dates';
 import { askForRemindersOnce } from '../utils/nativeReminders';
+import './bills.css';
 
 
 const daysUntil = (dateStr) => {
@@ -475,23 +476,24 @@ const Bills = () => {
                 const days = daysUntil(bill.due_date);
                 const color = bill.paid ? '#555' : urgencyColor(days);
                 return (
-                  <div key={bill.id}
-                    style={{ display:'flex', alignItems:'center', padding:'0.9rem 1.15rem', background:'var(--bg-surface)', border:'1px solid var(--mm-border-subtle, rgba(255,255,255,0.08))', borderLeft:`3px solid ${color}`, borderRadius:10, gap:'0.9rem', opacity: bill.paid ? 0.55 : 1 }}
+                  <div key={bill.id} className="bill-row"
+                    style={{ display:'flex', flexWrap:'wrap', alignItems:'center', padding:'0.9rem 1.15rem', background:'var(--bg-surface)', border:'1px solid var(--mm-border-subtle, rgba(255,255,255,0.08))', borderLeft:`3px solid ${color}`, borderRadius:10, gap:'0.9rem', opacity: bill.paid ? 0.55 : 1 }}
                   >
-                    <button onClick={() => togglePaid(bill)} style={{ background:'none', border:'none', cursor:'pointer', flexShrink:0, color: bill.paid ? 'var(--mm-success)' : '#444', transition:'color 0.2s' }}>
+                    <button onClick={() => togglePaid(bill)} aria-label={`Paid: ${bill.name}`} aria-pressed={!!bill.paid}
+                      style={{ background:'none', border:'none', cursor:'pointer', flexShrink:0, color: bill.paid ? 'var(--mm-success)' : '#444', transition:'color 0.2s', minWidth:44, minHeight:44, margin:'-12px', display:'grid', placeItems:'center' }}>
                       <CheckCircle size={20} />
                     </button>
                     <span style={{ fontSize:'1.35rem', flexShrink:0 }}>{getCategoryEmoji(bill.category)}</span>
-                    <div style={{ flex:1, minWidth:0 }}>
+                    <div style={{ flex:'1 1 150px', minWidth:0 }}>
                       <div style={{ fontWeight:600, fontSize:'0.92rem', color: bill.paid ? 'var(--text-muted)' : 'var(--text-primary)', textDecoration: bill.paid ? 'line-through' : 'none', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{bill.name}</div>
-                      <div style={{ fontSize:'0.74rem', color:'var(--text-secondary)', marginTop:2 }}>
-                        {bill.frequency} · {bill.due_date}
+                      <div style={{ fontSize:'0.74rem', color:'var(--text-secondary)', marginTop:2, whiteSpace:'nowrap' }}>
+                        {bill.frequency || 'Once'} · {bill.due_date}
                         {!bill.paid && <span style={{ marginLeft:'0.75rem', color, fontWeight: 600 }}>{days < 0 ? `${Math.abs(days)}d overdue` : days === 0 ? 'Due today' : `${days}d left`}</span>}
                       </div>
                     </div>
                     <div style={{ fontWeight:700, fontSize:'0.98rem', color: bill.paid ? 'var(--text-muted)' : 'var(--text-primary)', flexShrink:0 }}>{formatCurrency(bill.amount)}</div>
                     {!bill.paid && (
-                      <div style={{ display:'flex', gap:'0.4rem', flexShrink:0, flexWrap:'wrap', alignItems:'center' }}>
+                      <div className="bill-row-actions" style={{ display:'flex', gap:'0.4rem', flexShrink:0, flexWrap:'wrap', alignItems:'center' }}>
                         <button
                           onClick={() => openPayBillModal(bill)}
                           disabled={quickPayingId === bill.id}
@@ -509,7 +511,7 @@ const Bills = () => {
                           }}
                         >
                           <Zap size={13} />
-                          {quickPayingId === bill.id ? '…' : `Pay (${formatCurrency(bill.amount)})`}
+                          {quickPayingId === bill.id ? '…' : <><span className="bill-pay-full">{`Pay (${formatCurrency(bill.amount)})`}</span><span className="bill-pay-short">Pay</span></>}
                         </button>
                         <button
                           onClick={() => togglePaid(bill)}
@@ -522,7 +524,7 @@ const Bills = () => {
                             fontWeight:500
                           }}
                         >
-                          Mark Paid Only
+                          Mark paid
                         </button>
                       </div>
                     )}

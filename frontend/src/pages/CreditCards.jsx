@@ -412,6 +412,13 @@ const CreditCards = () => {
               <div className="bento-item col-span-12">
                 <EmptyState icon={CreditCard} title={t('empty.cards.title')} action={<Button variant="primary" icon={Plus} onClick={openAdd}>{t('empty.cards.action')}</Button>}>
                   {t('empty.cards.body')}
+                  {/* Credit-card *accounts* live under Accounts; say so instead of a bare "no cards". */}
+                  {(() => {
+                    const cardAccounts = accounts.filter(a => a.type === 'Credit Card' && !a.archived);
+                    return cardAccounts.length > 0 && (
+                      <span style={{ display: 'block', margin: '0.6rem 0 0' }}>{t('empty.cards.fromAccounts', { names: cardAccounts.map(a => a.name).join(', ') })}</span>
+                    );
+                  })()}
                 </EmptyState>
               </div>
             )}

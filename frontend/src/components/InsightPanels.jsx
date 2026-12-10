@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, getCurrency } from '../utils/format';
+import { baseConverter, readCachedRates } from '../utils/balanceSheet';
+import { addMoney } from '../utils/money';
 import getCategoryEmoji from '../utils/categoryEmoji';
 import '../styles/insights.css';
 
@@ -133,17 +135,23 @@ export function InsightAccounts({ accounts }) {
   const data = useMemo(() => {
     const list = (Array.isArray(accounts) ? accounts : []).filter((a) => !a.archived);
     if (!list.length) return null;
-    const rows = list
+    // Convert every balance to the main currency before comparing or adding.
+    // An account with no exchange rate is left out (and named), never counted at face value.
+    const { toBase, missing } = baseConverter(getCurrency(), readCachedRates());
+    const conv = list.map((a) => ({ ...a, balance: toBase(a.balance, a.currency) }));
+    const rows = conv
+      .filter((a) => !missing.has(a.currency || getCurrency()))
       .map((a) => ({ id: a.id, name: a.name || 'Account', type: a.type || 'Bank', bal: num(a.balance) }))
       .sort((a, b) => Math.abs(b.bal) - Math.abs(a.bal))
       .slice(0, 5);
     const peak = Math.max(1, ...rows.map((r) => Math.abs(r.bal)));
     let liquid = 0, cardDebt = 0;
-    list.forEach((a) => {
-      if (a.type === 'Credit Card' || num(a.balance) < 0) cardDebt += Math.abs(num(a.balance));
-      else liquid += num(a.balance);
+    conv.forEach((a) => {
+      if (missing.has(a.currency || getCurrency())) return;
+      if (a.type === 'Credit Card' || num(a.balance) < 0) cardDebt = addMoney(cardDebt, Math.abs(num(a.balance)));
+      else liquid = addMoney(liquid, num(a.balance));
     });
-    return { rows, peak, liquid, cardDebt, count: list.length };
+    return { rows, peak, liquid, cardDebt, count: list.length, missing: [...missing] };
   }, [accounts]);
 
   if (!data) return null;
@@ -152,7 +160,7 @@ export function InsightAccounts({ accounts }) {
   return (
     <div className="ins-grid" aria-label="Account insights">
       <section className="bento-card ins-card ins-wide">
-        <header><h2>Account concentration</h2><small>top {data.rows.length} of {data.count} active</small></header>
+        <header><h2>Account concentration</h2><small>top {data.rows.length} of {data.count} active{data.missing.length ? ` · ${data.missing.join(', ')} left out (no exchange rate)` : ''}</small></header>
         {data.rows.map((r) => (
           <div key={r.id ?? r.name} className="ins-row">
             <span className="ins-row-top"><span>{r.name} <em>{r.type}</em></span><b>{formatCurrency(r.bal)}</b></span>

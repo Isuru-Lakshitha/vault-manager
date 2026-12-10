@@ -164,6 +164,8 @@ body.light-mode .set-row-icon { color: color-mix(in srgb, var(--row-color, var(-
 .three-canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .8s ease; }
 .three-stage[data-status='ready'] .three-canvas { opacity: 1; }
 .three-stage[data-status='unsupported'] .three-canvas { display: none; }
+/* No 3D support: hide the empty 3D card (the charts below show the same data). */
+.an3d-card:has(.three-stage[data-status='unsupported']) { display: none; }
 .login-vault { width: min(520px, 100%); aspect-ratio: 1 / 1; }
 .dash-nw-3d { position: absolute; top: 4%; right: 0; width: 31%; height: 92%; pointer-events: none; z-index: 0; }
 /* When the coin stacks are showing, text keeps to the left of them so the

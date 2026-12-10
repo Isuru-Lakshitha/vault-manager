@@ -6,6 +6,7 @@ import { isIOS, isSafari, isAndroid, isMobileDevice, isStandalone } from '../uti
 
 // Fresh keys so any older broken-layout snooze doesn't hide the new full install popup
 const NEVER_SHOW_KEY = 'vm_pwa_never_show_v2';
+const FIRST_SEEN_KEY = 'vm_pwa_first_seen';
 const LATER_KEY      = 'vm_pwa_later_ts_v2';
 const LATER_DELAY_MS = 2 * 24 * 60 * 60 * 1000; // 2 days
 
@@ -57,8 +58,13 @@ const InstallPrompt = () => {
     const laterTs = parseInt(localStorage.getItem(LATER_KEY) || '0', 10);
     const isSnoozed = neverShow || (laterTs && Date.now() < laterTs);
 
+    // Not on someone's first day: let them try the app before asking to install.
+    let firstSeen = parseInt(localStorage.getItem(FIRST_SEEN_KEY) || '0', 10);
+    if (!firstSeen) { firstSeen = Date.now(); localStorage.setItem(FIRST_SEEN_KEY, String(firstSeen)); }
+    const firstDay = Date.now() - firstSeen < 24 * 60 * 60 * 1000;
+
     let timer = null;
-    if (!isSnoozed && isMobileDevice()) {
+    if (!isSnoozed && !firstDay && isMobileDevice()) {
       timer = setTimeout(() => {
         if (localStorage.getItem(NEVER_SHOW_KEY) !== 'true' && !isStandalone()) {
           setOpen(true);

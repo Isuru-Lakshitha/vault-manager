@@ -1327,7 +1327,7 @@ button.bottom-nav-item { background: none; border: none; cursor: pointer; }
   .main-content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
 
   /* Charts never exceed the viewport */
-  .recharts-responsive-container, .recharts-wrapper { max-width: 100%; }
+  .recharts-responsive-container { max-width: 100%; } /* not .recharts-wrapper: recharts 3 puts it in a 0-wide div, so 100% = 0 and charts vanish */
 
   /* Long currency values wrap instead of overflowing tiles */
   .monthly-strip-value, .hero-metric { overflow-wrap: anywhere; }

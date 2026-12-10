@@ -5,35 +5,46 @@ import {
 } from './api';
 import { demoRecords } from './demoRecords';
 
+// Sample data for trying the app: in rupees, with everyday Sri Lankan payees.
+// Field names must match what the pages read (goals: target_date, bills:
+// frequency, loans: item_name + start_date, which the Firestore rules require).
 export const DEMO_DATASET = {
   accounts: [
-    { name: 'Apex Premier Checking', type: 'Bank', balance: 8450, currency: 'USD', is_demo: true },
-    { name: 'High-Yield Vault Reserve', type: 'Bank', balance: 32500, currency: 'USD', is_demo: true },
-    { name: 'Sapphire Preferred Card', type: 'Credit Card', balance: 640, currency: 'USD', cashback_rate: 2.0, is_demo: true },
-    { name: 'Revolut Global Travel', type: 'Mobile Wallet', balance: 1450, currency: 'EUR', is_demo: true }
+    { name: 'Commercial Bank Savings', type: 'Bank', balance: 185000, currency: 'LKR', is_demo: true },
+    { name: 'HNB Current Account', type: 'Bank', balance: 420000, currency: 'LKR', is_demo: true },
+    { name: 'Sampath Credit Card', type: 'Credit Card', balance: 38500, currency: 'LKR', is_demo: true },
+    { name: 'Cash Wallet', type: 'Cash', balance: 12500, currency: 'LKR', is_demo: true },
+    { name: 'Payoneer (USD)', type: 'Mobile Wallet', balance: 640, currency: 'USD', is_demo: true },
   ],
   bills: [
-    { name: 'AWS Cloud Hosting', amount: 120, category: 'Utilities', due_date: getFutureDate(4), paid: false, is_demo: true },
-    { name: 'Fiber Internet 1Gbps', amount: 65, category: 'Bills', due_date: getFutureDate(11), paid: false, is_demo: true },
-    { name: 'Equinox Fitness Club', amount: 95, category: 'Health', due_date: getFutureDate(18), paid: false, is_demo: true }
+    { name: 'CEB Electricity', amount: 8400, category: 'Utilities', frequency: 'Monthly', due_date: getFutureDate(4), paid: false, currency: 'LKR', is_demo: true },
+    { name: 'Dialog Fibre Internet', amount: 6990, category: 'Bills', frequency: 'Monthly', due_date: getFutureDate(11), paid: false, currency: 'LKR', is_demo: true },
+    { name: 'Water Board', amount: 2150, category: 'Utilities', frequency: 'Monthly', due_date: getFutureDate(18), paid: false, currency: 'LKR', is_demo: true },
   ],
   goals: [
-    { name: 'Fortress Emergency Fund', target_amount: 50000, current_amount: 32500, deadline: '2027-12-31', is_demo: true },
-    { name: 'Tokyo Tech Summit Trip', target_amount: 6000, current_amount: 4200, deadline: '2027-08-15', is_demo: true }
+    { name: 'Emergency Fund', target_amount: 600000, current_amount: 240000, target_date: getFutureDate(365), currency: 'LKR', is_demo: true },
+    { name: 'Ella Trip', target_amount: 90000, current_amount: 52000, target_date: getFutureDate(120), currency: 'LKR', is_demo: true },
   ],
   loans: [
-    { loan_name: 'Model 3 Auto Financing', principal_amount: 22000, monthly_installment: 420, due_day: 15, status: 'Active', is_demo: true }
+    { item_name: 'Motorbike Loan', type: 'Personal Loan', principal_amount: 480000, annual_interest_rate: 14, monthly_payment: 18500, start_date: getPastDate(3), status: 'Active', currency: 'LKR', is_demo: true },
   ],
   transactions: [
-    { type: 'Income', amount: 6500, category: 'Salary', notes: 'Monthly Tech Lead Salary Direct Deposit', date: getPastDate(2), is_demo: true },
-    { type: 'Expense', amount: 1850, category: 'Rent', notes: 'Downtown Loft Monthly Lease', date: getPastDate(3), is_demo: true },
-    { type: 'Expense', amount: 145.50, category: 'Food', notes: 'Whole Foods Market Organic Groceries', date: getPastDate(4), is_demo: true },
-    { type: 'Expense', amount: 62.00, category: 'Transport', notes: 'Uber Business Client Commute', date: getPastDate(5), is_tax_deductible: true, tax_category: 'Travel & Transport', is_demo: true },
-    { type: 'Expense', amount: 280.00, category: 'Shopping', notes: 'Apple Store Accessories & Cables', date: getPastDate(7), is_tax_deductible: true, tax_category: 'Office & Professional', is_demo: true },
-    { type: 'Expense', amount: 35.00, category: 'Utilities', notes: 'GitHub Enterprise Subscription', date: getPastDate(12), is_tax_deductible: true, tax_category: 'Office & Professional', is_demo: true },
-    { type: 'Expense', amount: 110.00, category: 'Entertainment', notes: 'Omni IMAX Cinema & Dining', date: getPastDate(14), is_demo: true },
-    { type: 'Income', amount: 1250, category: 'Business', notes: 'Client Consultation Retainer Fee', date: getPastDate(18), is_demo: true }
-  ]
+    { type: 'Income', amount: 285000, category: 'Salary', notes: 'Monthly salary', date: getPastDate(2), is_demo: true },
+    { type: 'Expense', amount: 65000, category: 'Rent', notes: 'House rent', date: getPastDate(3), is_demo: true },
+    { type: 'Expense', amount: 12840, category: 'Food', notes: 'Keells Super groceries', date: getPastDate(3), is_demo: true },
+    { type: 'Expense', amount: 1450, category: 'Transport', notes: 'PickMe ride to office', date: getPastDate(4), is_demo: true },
+    { type: 'Expense', amount: 3200, category: 'Food', notes: 'Lunch with team', date: getPastDate(5), is_demo: true },
+    { type: 'Expense', amount: 7500, category: 'Transport', notes: 'Fuel - Lanka IOC', date: getPastDate(6), is_demo: true },
+    { type: 'Expense', amount: 2990, category: 'Bills', notes: 'Dialog mobile reload', date: getPastDate(7), is_demo: true },
+    { type: 'Expense', amount: 9650, category: 'Food', notes: 'Cargills Food City', date: getPastDate(9), is_demo: true },
+    { type: 'Expense', amount: 4800, category: 'Health', notes: 'Pharmacy - Healthguard', date: getPastDate(10), is_demo: true },
+    { type: 'Expense', amount: 15400, category: 'Shopping', notes: 'Clothes - Odel', date: getPastDate(12), is_demo: true },
+    { type: 'Expense', amount: 1890, category: 'Entertainment', notes: 'Movie tickets - Scope Cinemas', date: getPastDate(13), is_demo: true },
+    { type: 'Expense', amount: 980, category: 'Transport', notes: 'PickMe ride home', date: getPastDate(14), is_demo: true },
+    { type: 'Expense', amount: 11200, category: 'Food', notes: 'Keells Super groceries', date: getPastDate(17), is_demo: true },
+    { type: 'Income', amount: 45000, category: 'Business', notes: 'Freelance design work', date: getPastDate(18), is_demo: true },
+    { type: 'Expense', amount: 5600, category: 'Education', notes: 'Online course', date: getPastDate(21), is_demo: true },
+  ],
 };
 
 function getPastDate(daysAgo) {
@@ -48,7 +59,7 @@ function getFutureDate(daysAhead) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-const DEMO_PRIMARY = 'Apex Premier Checking';
+const DEMO_PRIMARY = 'HNB Current Account';
 
 /**
  * Adds the demo dataset alongside the user's data. Every record is tagged
@@ -57,16 +68,22 @@ const DEMO_PRIMARY = 'Apex Premier Checking';
  */
 export async function loadDemoPortfolio() {
   const createdAccMap = {};
-  for (const acc of DEMO_DATASET.accounts) {
-    const created = await createAccount(acc);
-    if (created && created.id) createdAccMap[acc.name] = created.id;
+  // Independent records are created side by side (much faster than one by one).
+  const made = await Promise.allSettled(DEMO_DATASET.accounts.map(acc => createAccount(acc)));
+  made.forEach((r, i) => { if (r.status === 'fulfilled' && r.value?.id) createdAccMap[DEMO_DATASET.accounts[i].name] = r.value.id; });
+  if (made.some(r => r.status !== 'fulfilled' || !r.value?.id)) {
+    // Never leave half a sample set behind (a retry would then add duplicates).
+    await removeDemoPortfolio().catch(() => {});
+    throw new Error('Could not create the demo accounts');
   }
   const demoAccountId = createdAccMap[DEMO_PRIMARY];
-  if (!demoAccountId) throw new Error('Could not create the demo accounts');
 
-  for (const bill of DEMO_DATASET.bills) await createBill(bill).catch(() => {});
-  for (const goal of DEMO_DATASET.goals) await createGoal(goal).catch(() => {});
-  for (const loan of DEMO_DATASET.loans) await createLoan(loan).catch(() => {});
+  await Promise.all([
+    ...DEMO_DATASET.bills.map(bill => createBill(bill).catch(() => {})),
+    ...DEMO_DATASET.goals.map(goal => createGoal(goal).catch(() => {})),
+    ...DEMO_DATASET.loans.map(loan => createLoan(loan).catch(() => {})),
+  ]);
+  // Transactions change the same account's balance, so they stay in order.
   for (const tx of DEMO_DATASET.transactions) {
     await createTransaction({
       ...tx,
@@ -101,7 +118,7 @@ export async function removeDemoPortfolio() {
   const run = async (items, del, label) => {
     for (const item of items) {
       try { await del(item.id); removed += 1; }
-      catch (err) { kept.push(`${label} "${item.name || item.loan_name || item.notes || item.id}": ${err?.message || 'failed'}`); }
+      catch (err) { kept.push(`${label} "${item.name || item.item_name || item.loan_name || item.notes || item.id}": ${err?.message || 'failed'}`); }
     }
   };
   await run(demo.transactions, deleteTransaction, 'Transaction');

@@ -9,6 +9,7 @@ import { loadApi } from './utils/lazyData'
 import { retryPendingOfflineWipe } from './utils/signOut'
 import { closeTopBackLayer } from './utils/backLayers'
 import { nativeBackAction, askToExit } from './utils/nativeBack'
+import { recordFreshInstall } from './utils/appUpdate'
 
 installGlobalErrorHandlers();
 // Finish removing offline data that a previous sign-out couldn't (another tab had it open).
@@ -22,6 +23,9 @@ try {
     import('./pages/Dashboard').catch(() => {});
   }
 } catch {}
+// Before sign-in: a device that never signed in is a fresh install, so it
+// won't be shown "What's new" as if it had updated.
+recordFreshInstall();
 applyPerfMode();
 // Android app: framer-motion animations finish instantly (no per-frame work on
 // page switches, sheets and counters); the WebView was spending ~0.4 s per switch.

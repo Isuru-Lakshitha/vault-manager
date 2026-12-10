@@ -288,7 +288,7 @@ const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
                       fontWeight: 700,
                       fontSize: '0.68rem'
                     }}>
-                      {formatCurrency(tpl.amount)}
+                      {formatCurrency(tpl.amount, { currency: accounts.find(a => String(a.id) === String(tpl.type === 'Income' ? tpl.to_account_id : tpl.from_account_id))?.currency })}
                     </span>
                   </button>
                 );

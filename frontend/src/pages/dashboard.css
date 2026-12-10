@@ -311,7 +311,9 @@ button.dash-3d, .dash-3d[role='button'] { cursor: pointer; text-align: left; fon
 }
 .dash-link:hover { background: color-mix(in srgb, var(--dash-accent) 10%, transparent); }
 
-.dash-tx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.dash-tx-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+/* Long notes must not push the amount off the card on phones. */
+.dash-tx-list > li { min-width: 0; }
 .dash-tx {
   display: flex; align-items: center; gap: 0.8rem;
   width: 100%;
@@ -336,7 +338,7 @@ button.dash-3d, .dash-3d[role='button'] { cursor: pointer; text-align: left; fon
 .dash-tx-main { flex: 1; min-width: 0; }
 .dash-tx-title { font-size: 0.86rem; font-weight: 600; color: var(--mm-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dash-tx-sub { font-size: 0.72rem; color: var(--mm-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dash-tx-amt { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.dash-tx-amt { font-size: clamp(0.76rem, 3.4vw, 0.88rem); font-weight: 700; font-variant-numeric: tabular-nums; flex-shrink: 0; white-space: nowrap; }
 .dash-tx-amt.is-transfer { color: var(--dash-accent); }
 
 .dash-empty { display: grid; place-items: center; gap: 0.6rem; padding: 1.75rem 1rem; text-align: center; color: var(--mm-text-3); font-size: 0.82rem; }
@@ -454,6 +456,14 @@ button.dash-3d, .dash-3d[role='button'] { cursor: pointer; text-align: left; fon
   border: 1px solid var(--mm-border, transparent); background: transparent; color: var(--mm-text-2); cursor: pointer;
 }
 .gs-close:hover { color: var(--mm-text); }
+.gs-head .gs-welcome { color: var(--mm-text); font-size: 0.86rem; margin: 0.25rem 0 0.2rem; }
+.gs-demo {
+  display: inline-flex; align-items: center; gap: 0.45rem; margin: 0.6rem 0 0.2rem; min-height: 44px; padding: 0 1rem;
+  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--mm-accent, #818cf8) 45%, transparent);
+  background: color-mix(in srgb, var(--mm-accent, #818cf8) 14%, transparent); color: var(--mm-text);
+  font: 600 0.86rem/1 Inter, sans-serif; cursor: pointer;
+}
+.gs-demo:disabled { opacity: 0.7; cursor: progress; }
 .gs-bar { height: 5px; margin: 0.85rem 0 0.4rem; border-radius: 99px; background: var(--mm-border-soft, rgba(255, 255, 255, 0.06)); overflow: hidden; }
 .gs-bar span { display: block; height: 100%; border-radius: inherit; background: var(--mm-accent, #818cf8); }
 .gs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.25rem 0.75rem; }

@@ -60,12 +60,13 @@ const Sidebar = ({ isOpen, onSearchOpen }) => {
             {label:'group.everyday', paths:['/dashboard','/accounts','/transactions','/bills']},
             {label:'group.planning', paths:['/budgets','/goals','/loans','/credit-cards','/investments']},
             {label:'group.reports', paths:['/analytics','/settings']},
-          ].map((group,index) => {
+          ].map((group) => {
             const links=group.paths.map(path => NAV_ITEMS.find(item => item.path===path)).filter(Boolean).map(({path,also,icon:Icon,labelKey,page}) => {
               const on = (isActive) => isActive || !!also?.includes(location.pathname);
-              return <NavLink key={path} to={path} className={({isActive}) => `workspace-link${on(isActive) ? ' is-active' : ''}`} onMouseEnter={() => page().catch(() => {})}>{({isActive}) => (<>{on(isActive) && <motion.span layoutId="nav-indicator" className="nav-indicator" transition={spring.liquid} />}<Icon size={18} strokeWidth={1.8}/><span>{t(labelKey)}</span></>)}</NavLink>;
+              return <NavLink key={path} to={path} title={t(labelKey)} aria-label={t(labelKey)} className={({isActive}) => `workspace-link${on(isActive) ? ' is-active' : ''}`} onMouseEnter={() => page().catch(() => {})}>{({isActive}) => (<>{on(isActive) && <motion.span layoutId="nav-indicator" className="nav-indicator" transition={spring.liquid} />}<Icon size={18} strokeWidth={1.8}/><span>{t(labelKey)}</span></>)}</NavLink>;
             });
-            return index===1 ? <details key={group.label} className="quiet-nav-group" open={group.paths.includes(location.pathname)}><summary>{t(group.label)}</summary>{links}</details> : <div key={group.label}><p className="workspace-section">{t(group.label)}</p>{links}</div>;
+            // Every group is always visible: a collapsed "Planning" group hid five pages.
+            return <div key={group.label}><p className="workspace-section">{t(group.label)}</p>{links}</div>;
           })}
           {isSuperAdmin(auth.currentUser) && <NavLink to="/admin" className="workspace-link"><Crown size={18} /><span>Administration</span></NavLink>}
         </nav>

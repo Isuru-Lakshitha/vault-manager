@@ -1,0 +1,10 @@
+/* Bill rows: on phones the Pay / Mark paid buttons move to their own line, so
+   the bill name, date and amount are never squeezed or cut off. */
+.bill-pay-short { display: none; }
+@media (max-width: 600px) {
+  .bill-row { row-gap: 0.6rem; }
+  .bill-row-actions { order: 10; flex-basis: 100%; }
+  .bill-row-actions > .btn { flex: 1; justify-content: center; min-height: 40px; }
+  .bill-pay-full { display: none; }
+  .bill-pay-short { display: inline; }
+}

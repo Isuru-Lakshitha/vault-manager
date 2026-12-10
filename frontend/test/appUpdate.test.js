@@ -37,3 +37,18 @@ test("what's new shows once to people who used an older version, never on a fres
   up.markWhatsNewSeen();
   assert.equal(up.whatsNewToShow(), null);
 });
+
+test("a brand-new user who signs in is not told 'thanks for updating'", () => {
+  store.clear();
+  up.recordFreshInstall();            // app start, before sign-in
+  store.set('vm_last_uid', 'newbie'); // sign-in
+  store.set('vm_signed_in', '1');
+  assert.equal(up.whatsNewToShow(), null);
+});
+
+test('recordFreshInstall leaves people who used an older version alone', () => {
+  store.clear();
+  store.set('vm_last_uid', 'alice');
+  up.recordFreshInstall();
+  assert.equal(up.whatsNewToShow()?.version, RELEASE.version);
+});
