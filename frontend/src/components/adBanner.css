@@ -1,0 +1,27 @@
+/* Small fixed-size banner: 320x100 on phones, 468x60 on tablets, 728x90 on wide screens. */
+.ad-banner {
+  margin: 1.5rem auto 0.5rem;
+  text-align: center;
+  contain: layout;
+}
+.ad-banner-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+.ad-banner-slot {
+  display: inline-block;
+  width: 320px;
+  max-width: 100%;
+  height: 100px;
+}
+@media (min-width: 768px) {
+  .ad-banner-slot { width: 468px; height: 60px; }
+}
+@media (min-width: 1200px) {
+  .ad-banner-slot { width: 728px; height: 90px; }
+}
+/* No ad to show (or blocked): hide the box and its label. */
+.ad-banner:has(.ad-banner-slot[data-ad-status="unfilled"]) { display: none; }

@@ -21,6 +21,13 @@ test('privacy page does not overstate what Anthropic does', () => {
   }
 });
 
-test('privacy page date was bumped for the AI change', () => {
-  assert.ok(src.includes('Last updated: December 5, 2026'));
+test('privacy page date was bumped for the website ads change', () => {
+  assert.ok(src.includes('Last updated: December 9, 2026'));
+});
+
+test('privacy page explains the website-only ads honestly', () => {
+  assert.ok(!/Zero Third-Party Selling or Ad Tracking/.test(src), 'old no-ads promise is gone');
+  for (const phrase of ['Google AdSense', 'not the Android app', 'never send Google your accounts', 'adssettings.google.com', 'asks for your consent'])
+    assert.ok(src.includes(phrase), `mentions: ${phrase}`);
+  assert.ok(section.includes('Google AdSense'), 'outside-services section names AdSense');
 });
