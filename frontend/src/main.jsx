@@ -8,6 +8,7 @@ import { LazyMotion, MotionConfig, MotionGlobalConfig } from 'framer-motion'
 import { loadApi } from './utils/lazyData'
 import { retryPendingOfflineWipe } from './utils/signOut'
 import { closeTopBackLayer } from './utils/backLayers'
+import { nativeBackAction, askToExit } from './utils/nativeBack'
 
 installGlobalErrorHandlers();
 // Finish removing offline data that a previous sign-out couldn't (another tab had it open).
@@ -27,18 +28,17 @@ applyPerfMode();
 if (isLiteEffects()) MotionGlobalConfig.skipAnimations = true;
 initLiquidGlass();
 
-// Android app: the phone's Back button goes back a page, and leaves the app
-// from the first page (instead of closing it from anywhere).
+// Android app: the phone's Back button goes back a page, and on the first page
+// asks before leaving the app (instead of closing it from anywhere).
 if (window.Capacitor?.isNativePlatform?.()) {
   import('@capacitor/app').then(({ App: NativeApp }) => {
     NativeApp.addListener('backButton', ({ canGoBack }) => {
       // An open modal or sheet closes first; typed-in data stays on the page.
       if (closeTopBackLayer()) return;
-      // The WebView often reports canGoBack=false for in-app page changes, so
-      // also use React Router's own position in the history (state.idx).
-      const idx = window.history.state?.idx;
-      if (canGoBack || (typeof idx === 'number' && idx > 0)) window.history.back();
-      else NativeApp.exitApp();
+      const action = nativeBackAction({ hasLayer: false, canGoBack, idx: window.history.state?.idx });
+      if (action === 'back') window.history.back();
+      // First page: ask "Exit Vault Manager?" (components/ExitConfirm.jsx).
+      else if (!askToExit()) NativeApp.exitApp();
     });
   }).catch(() => {});
   // A tapped bill/budget notification opens its page (also when it started the app).
