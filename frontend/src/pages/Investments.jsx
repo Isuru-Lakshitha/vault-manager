@@ -1,6 +1,6 @@
 import { useT } from '../i18n';
 import { removeItemWithUndo, itemLabel } from '../components/undoToast';
-import { PageHeader, Button } from '../components/ui';
+import { PageHeader, Button, EmptyState } from '../components/ui';
 import MoreSection from '../components/MoreSection';
 import { useState, useEffect } from 'react';
 import { InsightInvestments } from '../components/InsightPanels';
@@ -234,7 +234,11 @@ const Investments = () => {
           <Button variant="primary" icon={Plus} onClick={openAdd}>{t('btn.addInvestment')}</Button>
         </PageHeader>
 
-        {loading ? <SkeletonLoader rows={4} height={100} /> : (
+        {loading ? <SkeletonLoader rows={4} height={100} /> : investments.length === 0 ? (
+          <EmptyState icon={TrendingUp} title="No investments yet" action={<Button variant="primary" icon={Plus} onClick={openAdd}>{t('btn.addInvestment')}</Button>}>
+            Add shares, unit trusts, gold or fixed deposits to see their value, profit and loss in one place.
+          </EmptyState>
+        ) : (
           <>
             <InsightInvestments investments={investments} />
             {/* Portfolio summary */}

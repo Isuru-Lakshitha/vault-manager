@@ -243,7 +243,7 @@ function Login({ onLogin }) {
         <div className="login-form-card">
           <div className="login-head">
             <span className="login-mark"><Landmark size={24} /></span>
-            <h1>{mfaResolver ? 'Two-step verification' : isSignUp ? 'Create your vault' : 'Welcome back'}</h1>
+            <h1>{mfaResolver ? 'Two-step verification' : isSignUp ? 'Create your vault' : 'Sign in to Vault Manager'}</h1>
             <p>{mfaResolver ? 'Enter the 6-digit code from your authenticator app' : isSignUp ? 'Set up your personal finance vault' : 'Sign in to continue to your vault'}</p>
           </div>
 
@@ -288,7 +288,7 @@ function Login({ onLogin }) {
                   spellCheck={false}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g., Isuru or you@email.com"
+                  placeholder="Username or email"
                   required
                 />
               </div>
@@ -367,7 +367,7 @@ function Login({ onLogin }) {
               </div>
             ) : (
               <div className="login-guest">
-                <button type="button" className="login-link" onClick={handleGuest} disabled={isLoading}>
+                <button type="button" className="btn btn-secondary login-guest-btn" onClick={handleGuest} disabled={isLoading}>
                   Continue as guest
                 </button>
                 <span>No sign-up. Save your data to an account later.</span>

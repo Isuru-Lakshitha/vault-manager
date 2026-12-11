@@ -176,7 +176,7 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
   }
   .bottom-nav-inner { height: 62px; }
   :root { --bottom-nav-height: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
-  .main-content { padding-bottom: calc(var(--bottom-nav-height) + 1rem) !important; }
+  .main-content { padding-bottom: calc(var(--bottom-nav-height) + 2rem) !important; } /* room for the raised + button too */
 
   /* Sticky glass header with depth */
   .mobile-header {

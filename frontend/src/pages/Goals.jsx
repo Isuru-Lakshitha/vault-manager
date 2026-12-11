@@ -55,9 +55,9 @@ const GOAL_CATEGORIES = [
 ];
 
 const PRIORITY_CONFIG = {
-  high: { label: 'High Priority', badge: 'HIGH', color: '#f87171', bg: 'rgba(248,113,113,0.14)' },
-  medium: { label: 'Medium Priority', badge: 'MED', color: '#fbbf24', bg: 'rgba(251,191,36,0.14)' },
-  low: { label: 'Low Priority', badge: 'LOW', color: '#818cf8', bg: 'rgba(129,140,248,0.14)' },
+  high: { label: 'High Priority', badge: 'High', color: '#f87171', bg: 'rgba(248,113,113,0.14)' },
+  medium: { label: 'Medium Priority', badge: 'Medium', color: '#fbbf24', bg: 'rgba(251,191,36,0.14)' },
+  low: { label: 'Low Priority', badge: 'Low', color: '#818cf8', bg: 'rgba(129,140,248,0.14)' },
 };
 
 const SORT_OPTIONS = [
@@ -817,7 +817,8 @@ const Goals = () => {
             <div style={{ position: 'relative', flex: '1 1 140px', maxWidth: 220 }}>
               <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
-                type="text"
+                type="search"
+                aria-label="Search goals"
                 placeholder="Search goals..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}

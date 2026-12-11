@@ -431,6 +431,8 @@ button.acc-pill { cursor: pointer; }
 .acc-act--icon { width: 34px; padding: 0; }
 .acc-act--primary { color: var(--acc-accent); }
 .acc-act--danger:hover { color: var(--danger); background: var(--danger-glow); }
+/* Keep Delete apart from Edit/Archive so it is not tapped by mistake. */
+.acc-act--danger { margin-left: 0.6rem; }
 .acc-act-sep { flex: 1; }
 
 /* ---------- Empty state ---------- */

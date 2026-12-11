@@ -318,12 +318,12 @@ const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
         {/* Amount + Date */}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.875rem' }}>
           <div>
-            <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('qa.amount', { currency: getCurrencyLabel() })}</label>
+            <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('qa.amount', { currency: (accounts.find(a => String(a.id) === String(form.type === 'Income' ? form.to_account_id : form.from_account_id))?.currency) || getCurrencyLabel() })}</label>
             <CurrencyInput ref={amountRef} aria-label="Transaction amount" required value={form.amount} onChange={v => setForm(f => ({ ...f, amount: v }))} />
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('qa.date')}</label>
-            <input type="date" required value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} style={{ width: '100%' }} />
+            <input type="date" aria-label={t('qa.date')} required value={form.date} onChange={e => setForm(f => ({ ...f, date: e.target.value }))} style={{ width: '100%' }} />
           </div>
         </div>
 
@@ -409,6 +409,7 @@ const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
             <div>
               <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{form.type === 'Income' ? 'To Account' : 'From Account'}</label>
               <select
+                aria-label={form.type === 'Income' ? 'To account' : 'From account'}
                 value={form.type === 'Income' ? form.to_account_id : form.from_account_id}
                 onChange={e => setForm(f => form.type === 'Income' ? { ...f, to_account_id: e.target.value } : { ...f, from_account_id: e.target.value })}
                 style={{ width: '100%' }}
@@ -471,6 +472,7 @@ const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
 
           <div style={{ position: 'relative' }}>
             <input
+              aria-label={t('qa.notePh')}
               value={form.notes}
               onChange={handleNotesChange}
               onFocus={() => setNoteDropOpen(true)}
@@ -580,7 +582,7 @@ const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
             {/* Category */}
             <div>
               <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{t('qa.category')}</label>
-              <input value={form.category} onChange={e => { setForm(f => ({ ...f, category: e.target.value })); setAutoCatSuggestion(null); }}
+              <input aria-label={t('qa.category')} value={form.category} onChange={e => { setForm(f => ({ ...f, category: e.target.value })); setAutoCatSuggestion(null); }}
                 placeholder={t('qa.categoryPh')} style={{ width: '100%', marginBottom: '0.5rem' }} />
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
                 {QUICK_CATS.map(c => {

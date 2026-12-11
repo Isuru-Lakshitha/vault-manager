@@ -33,6 +33,7 @@ import { getSessionTimeoutMinutes, setSessionTimeoutMinutes, SESSION_TIMEOUT_OPT
 import { isInternalMove } from '../utils/ledgerReporting.js';
 import { optimisticUid } from '../utils/lastSession';
 import { biometricAvailable as hasBiometricHardware, biometricEnabled as isBiometricOn, enableBiometric, disableBiometric } from '../utils/biometricUnlock';
+import { RELEASE } from '../releaseNotes.js';
 
 
 const SUGGESTED_CATEGORIES = [
@@ -942,8 +943,8 @@ const Settings = () => {
                   <Zap size={18} style={{ color: '#818cf8' }} />
                 </div>
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-primary)' }}>Institutional FinTech Tools</div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--mm-text-3)' }}>Enterprise-grade automation, AI co-pilot & group settlement</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.92rem', color: 'var(--text-primary)' }}>More tools</div>
+                  <div style={{ fontSize: '0.74rem', color: 'var(--mm-text-3)' }}>Auto-categorise rules, AI assistant and shared expenses</div>
                 </div>
               </div>
             </div>
@@ -1218,7 +1219,7 @@ const Settings = () => {
                     </span>
                   </div>
                   <div style={{ fontSize: '0.76rem', color: 'var(--mm-text-3)', marginTop: 2 }}>
-                    Weekly auto-reminder enabled · Export plain JSON or encrypt on-device with PBKDF2 + AES-256-GCM
+                    Weekly auto-reminder enabled · Export a plain backup, or an encrypted one protected by your passphrase
                   </div>
                 </div>
               </div>
@@ -1438,8 +1439,8 @@ const Settings = () => {
           {/* ABOUT */}
           </div></details>
           <SectionHeader label="ABOUT" />
-          <SettingsRow icon={Info} label="VaultManager" description="Personal Finance Intelligence Platform · v2.1" color="#06b6d4">
-            <span style={{ fontSize: '0.7rem', color: 'var(--mm-text-3)' }}>v2.1</span>
+          <SettingsRow icon={Info} label="Vault Manager" description={`Private personal finance · version ${RELEASE.version}`} color="#06b6d4">
+            <span style={{ fontSize: '0.7rem', color: 'var(--mm-text-3)' }}>v{RELEASE.version}</span>
           </SettingsRow>
 
           {/* LOGOUT */}

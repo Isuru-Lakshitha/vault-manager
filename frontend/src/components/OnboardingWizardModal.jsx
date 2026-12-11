@@ -4,21 +4,21 @@ import { ArrowRight, ArrowLeft, Play, EyeOff } from 'lucide-react';
 import Modal from './Modal';
 import { createAccount } from '../utils/api';
 import { loadDemoPortfolio } from '../utils/demoData';
-import { SUPPORTED_CURRENCIES, haptic } from '../utils/format';
+import { SUPPORTED_CURRENCIES, haptic, getCurrency } from '../utils/format';
 import toast from 'react-hot-toast';
 
 export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
   const [step, setStep] = useState(1);
-  const [selectedCurrency, setSelectedCurrency] = useState(() => localStorage.getItem('vm_currency') || 'USD');
+  const [selectedCurrency, setSelectedCurrency] = useState(() => getCurrency());
   const [loadingDemo, setLoadingDemo] = useState(false);
 
   // Manual account form if user prefers to create their own
   const [accountName, setAccountName] = useState('Main Checking');
-  const [accountBalance, setAccountBalance] = useState('2500');
+  const [accountBalance, setAccountBalance] = useState('');
   const [accountType, setAccountType] = useState('Bank');
 
   // Guardrails
-  const [dailyLimit, setDailyLimit] = useState('150');
+  const [dailyLimit, setDailyLimit] = useState('');
   const [runwayTarget, setRunwayTarget] = useState('6');
 
   const handleNeverShowAgain = () => {
@@ -45,6 +45,12 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
   };
 
   const handleFinishManual = async () => {
+    // Never invent a balance, but don't silently skip the account either.
+    if (accountName.trim() && String(accountBalance).trim() === '') {
+      setStep(2);
+      toast.error('Enter what is in the account today (0 is fine), or clear the account name to skip it.');
+      return;
+    }
     try {
       localStorage.setItem('vm_currency', selectedCurrency);
       if (accountName && accountBalance) {
@@ -97,7 +103,7 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
           {[
             { s: 1, label: 'Currency' },
             { s: 2, label: 'Accounts' },
-            { s: 3, label: 'Guardrails' }
+            { s: 3, label: 'Limits' }
           ].map(it => (
             <div
               key={it.s}
@@ -298,7 +304,9 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
                   <div>
                     <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--mm-text-3)', marginBottom: 2 }}>Starting Balance ({selectedCurrency})</label>
                     <input
-                      type="number"
+                      type="number" inputMode="decimal" step="0.01"
+                      aria-label={`Starting balance (${selectedCurrency})`}
+                      placeholder="What is in it today?"
                       value={accountBalance}
                       onChange={e => setAccountBalance(e.target.value)}
                       style={{ width: '100%', padding: '0.55rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--mm-success)', fontWeight: 700 }}
@@ -360,7 +368,7 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
             >
               <div style={{ textAlign: 'center', marginBottom: '0.5rem' }}>
                 <h3 style={{ margin: 0, fontSize: '1.2rem', color: 'var(--text-primary)' }}>
-                  Safety Guardrails & Discretionary Limits
+                  Safety limits
                 </h3>
                 <p style={{ margin: '4px 0 0', color: 'var(--mm-text-3)', fontSize: '0.8rem' }}>
                   Set your daily spending tolerance and target emergency cash buffer.
@@ -376,7 +384,9 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
                     Alerts you if your day-to-day spending exceeds this pace.
                   </div>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal" step="0.01"
+                    aria-label="Daily spending limit (optional)"
+                    placeholder="Optional"
                     value={dailyLimit}
                     onChange={e => setDailyLimit(e.target.value)}
                     style={{ width: '100%', padding: '0.55rem', borderRadius: 8, background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', color: 'var(--mm-warning)', fontWeight: 700 }}
@@ -388,7 +398,7 @@ export default function OnboardingWizardModal({ isOpen, onClose, onComplete }) {
                     Target Emergency Runway (Months)
                   </label>
                   <div style={{ fontSize: '0.7rem', color: 'var(--mm-text-3)', marginBottom: 6 }}>
-                    The Safe-to-Spend engine will protect this many months of fixed bills.
+                    Safe-to-spend keeps this many months of fixed bills aside.
                   </div>
                   <input
                     type="number"

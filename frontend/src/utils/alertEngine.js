@@ -77,7 +77,7 @@ export function computeBillAlerts({ bills = [], now = new Date(), windowDays = 3
       href: '/bills',
       type: days <= 0 ? 'danger' : 'warning',
       title: days < 0 ? `Overdue bill: ${b.name}` : days === 0 ? `Bill due today: ${b.name}` : `Bill due in ${days}d: ${b.name}`,
-      body: `${b.name} (${money(b.amount)}) ${days < 0 ? `was due ${m[0]} (${Math.abs(days)} day(s) overdue)` : `is due ${m[0]}`}.`
+      body: `${b.name} (${money(b.amount)}) ${days < 0 ? `was due ${m[0]} (${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'} overdue)` : `is due ${m[0]}`}.`
     } });
   }
   return rows.sort((a, c) => a.days - c.days).map(r => r.alert);

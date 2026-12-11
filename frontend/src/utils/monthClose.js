@@ -91,5 +91,6 @@ export function monthCloseReport({ transactions = [], budgets = [], month }) {
 /** Whether the closing prompt should be offered for `month`. */
 export function shouldOfferClose({ month, closedMonths = {}, transactions = [] }) {
   if (!month || closedMonths?.[month]) return false;
-  return (transactions || []).some((t) => String(t?.date || '').startsWith(month));
+  // Sample (demo) data doesn't count: a brand-new user isn't asked to close a month they never used.
+  return (transactions || []).some((t) => !t?.is_demo && String(t?.date || '').startsWith(month));
 }

@@ -276,7 +276,7 @@ const Bills = () => {
                 fontSize: '0.78rem'
               }}>
                 <div style={{ color: 'var(--text-secondary)' }}>
-                  <strong style={{ color: 'var(--text-primary)' }}>Annual commitment:</strong> {formatCurrency(yearlyCommit)}/yr · 10-yr opportunity value (10% APY): <strong style={{ color: 'var(--success)' }}>{formatCurrency(tenYearOpportunityCost)}</strong>
+                  <strong style={{ color: 'var(--text-primary)' }}>Annual commitment:</strong> {formatCurrency(yearlyCommit)}/yr · if invested for 10 years at 10% a year: <strong style={{ color: 'var(--success)' }}>{formatCurrency(tenYearOpportunityCost)}</strong>
                 </div>
                 {topDrain && (
                   <span style={{ padding: '0.18rem 0.55rem', borderRadius: 6, background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.22)', color: 'var(--danger)', fontSize: '0.72rem', fontWeight: 600 }}>

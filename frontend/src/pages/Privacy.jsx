@@ -118,7 +118,7 @@ const Privacy = () => {
             </div>
           </div>
           <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-            VaultManager (Money Manager) is built on a privacy-first architecture. Your financial records belong exclusively to you.
+            Vault Manager is built on a privacy-first architecture. Your financial records belong exclusively to you.
           </p>
         </div>
 

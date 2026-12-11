@@ -211,7 +211,7 @@ body.light-mode .set-row-icon { color: color-mix(in srgb, var(--row-color, var(-
 .guest-banner { flex: none; display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap;
   padding: .45rem .9rem; font-size: .78rem; text-align: center;
   color: var(--text-primary); background: rgba(96, 165, 250, .12); border-bottom: 1px solid rgba(96, 165, 250, .25); }
-.guest-banner a { color: var(--mm-accent, #60a5fa); font-weight: 700; white-space: nowrap; }
+.guest-banner a { color: var(--mm-accent, #60a5fa); font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; min-height: 32px; padding: 0 .25rem; } /* bigger tap area */
 /* Phones: one short line instead of three. */
 @media (max-width: 640px) { .guest-banner { flex-wrap: nowrap; gap: .5rem; padding: .35rem .75rem; font-size: .72rem; } .guest-banner span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
 
@@ -234,3 +234,32 @@ body.light-mode .set-row-icon { color: color-mix(in srgb, var(--row-color, var(-
 .bill-scan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; }
 .bill-scan-grid--choices { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; }
 @media (max-width: 639px) { .bill-scan-grid, .bill-scan-grid--choices { grid-template-columns: 1fr; } }
+
+/* Phones: tab strips that scroll sideways fade at the edge that has more
+   tabs, so it is clear there is more to swipe to. Uses a scroll-driven
+   animation; when a strip fits (no scrolling) the timeline is inactive and
+   nothing fades. Browsers without support simply show no fade. */
+@property --strip-fade-l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --strip-fade-r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes strip-fade {
+  0% { --strip-fade-l: 0px; --strip-fade-r: 28px; }
+  8%, 92% { --strip-fade-l: 28px; --strip-fade-r: 28px; }
+  100% { --strip-fade-l: 28px; --strip-fade-r: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 640px) {
+    .ui-seg, .tx-seg, .filter-scroll-row:not(.quiet-filter-row) {
+      -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--strip-fade-l), #000 calc(100% - var(--strip-fade-r)), transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0, #000 var(--strip-fade-l), #000 calc(100% - var(--strip-fade-r)), transparent 100%);
+      animation: strip-fade linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+
+/* Readable small text: bottom-bar labels and stat labels were 10–11px. */
+@media (max-width: 900px) {
+  html body .bottom-nav .bottom-nav-label { font-size: 0.72rem; line-height: 1.2; } /* fits the 14px label slot */
+  html:is([data-lang='si'], [data-lang='ta']) body .bottom-nav .bottom-nav-label { font-size: 0.66rem; }
+}
+html body .page-shell .monthly-strip-label { font-size: 0.74rem; letter-spacing: 0.04em; }

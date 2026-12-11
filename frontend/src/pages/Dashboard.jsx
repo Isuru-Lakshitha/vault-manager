@@ -291,7 +291,7 @@ const Dashboard = () => {
             type,
             icon,
             title,
-            body: `${b.name} (${formatCurrency(b.amount)}) is ${days < 0 ? `overdue by ${Math.abs(days)} day(s)` : `due on ${b.due_date}`}.`,
+            body: `${b.name} (${formatCurrency(b.amount)}) is ${days < 0 ? `overdue by ${Math.abs(days)} ${Math.abs(days) === 1 ? 'day' : 'days'}` : `due on ${b.due_date}`}.`,
           };
         });
 
