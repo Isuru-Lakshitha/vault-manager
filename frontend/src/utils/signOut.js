@@ -102,7 +102,7 @@ function reloadPage(redirectTo) {
  * @throws when Firebase sign-out fails, so callers can tell the user
  */
 export async function signOutAndClear({ redirectTo } = {}) {
-  try { localStorage.removeItem('vm_pin_fails'); } catch { /* private mode */ }
+  try { localStorage.removeItem('vm_pin_fails'); localStorage.removeItem('vm_unlock'); sessionStorage.removeItem('vm_unlock'); } catch { /* private mode */ }
   signingOut = true;
   try {
     removeCachedFinancialKeys(auth.currentUser?.uid || optimisticUid());

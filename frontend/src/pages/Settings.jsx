@@ -33,6 +33,7 @@ import { getSessionTimeoutMinutes, setSessionTimeoutMinutes, SESSION_TIMEOUT_OPT
 import { isInternalMove } from '../utils/ledgerReporting.js';
 import { optimisticUid } from '../utils/lastSession';
 import { biometricAvailable as hasBiometricHardware, biometricEnabled as isBiometricOn, enableBiometric, disableBiometric } from '../utils/biometricUnlock';
+import { clearUnlock } from '../utils/appLock';
 
 
 const SUGGESTED_CATEGORIES = [
@@ -376,6 +377,7 @@ const Settings = () => {
             localStorage.setItem('vm_pin_hash', hash);
             if (auth.currentUser?.uid) localStorage.setItem('vm_pin_owner', auth.currentUser.uid);
             localStorage.removeItem('vm_pin_fails');
+            clearUnlock(); // a reload right after setting a PIN asks for it
             setPinEnabled(true);
             setShowPinSetup(false);
             toast.success('PIN set successfully 🔒');
@@ -395,6 +397,7 @@ const Settings = () => {
   const handleRemovePin = () => {
     localStorage.removeItem('vm_pin_hash');
     localStorage.removeItem('vm_pin_owner');
+    clearUnlock();
     // No PIN means no lock, so biometrics have nothing to unlock.
     disableBiometric();
     setBiometricEnabled(false);
@@ -405,9 +408,11 @@ const Settings = () => {
   const handleLogout = async () => {
     if (isGuest()) {
       if (!window.confirm(GUEST_SIGN_OUT_WARNING)) return;
+      clearUnlock();
       try { await deleteGuestAndSignOut(); } catch (err) { toast.error(err?.message || 'Could not delete the guest data. Check your connection.'); }
       return;
     }
+    clearUnlock(); // signing out always forgets the unlock, even if it fails part-way
     try {
       if (!(await signOutAndClear())) toast.success('Signed out successfully');
     } catch { toast.error('Failed to sign out'); }
@@ -806,7 +811,7 @@ const Settings = () => {
                 </div>
                 <div>
                   <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-primary)' }}>Auto-Lock Timer</div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--mm-text-3)' }}>PIN screen shown after this period of inactivity</div>
+                  <div style={{ fontSize: '0.78rem', color: 'var(--mm-text-3)' }}>PIN screen shown after this long without use, also when you reopen or reload the app</div>
                 </div>
               </div>
               <select aria-label="Auto-lock after" value={localStorage.getItem('vm_lock_timeout') || '5'}
