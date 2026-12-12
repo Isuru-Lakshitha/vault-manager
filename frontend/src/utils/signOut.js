@@ -1,5 +1,5 @@
 import { auth } from './firebaseApp.js';
-import { apiIfLoaded } from './lazyData.js';
+import { apiIfLoaded, loadApi } from './lazyData.js';
 import { toast } from 'react-hot-toast';
 import { optimisticUid } from './lastSession.js';
 
@@ -52,7 +52,11 @@ export async function deleteOfflineDatabases() {
  */
 async function clearOfflineCopy() {
   unsyncedKept = false;
-  if (!apiIfLoaded()) return false;
+  // Signing out straight after start-up can get here before the data layer has
+  // loaded; load it, so the copy is cleared and unsynced changes are checked.
+  if (!apiIfLoaded()) {
+    try { await loadApi(); } catch { return false; }
+  }
   let terminated = false;
   try {
     const [{ db }, fs] = await Promise.all([import('./firebase.js'), import('firebase/firestore')]);
