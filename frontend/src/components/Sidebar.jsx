@@ -262,10 +262,29 @@ const MoreSheet = ({ open, onClose, badges }) => {
                 </div>
               )}
 
-              {/* FinTech Power Suite */}
-              <div style={{ marginBottom: '1.25rem' }}>
-                <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#818cf8', letterSpacing: '1px', textTransform: 'uppercase', marginBottom: '0.5rem', paddingLeft: '0.25rem' }}>
-                  FinTech Power Suite
+              {/* Main pages first, then the extra tools */}
+              {/* Page grid */}
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0, 1fr))', gap:'0.6rem', marginBottom:'1.25rem' }}>
+                {NAV_ITEMS.map(({ path, also, icon: Icon, labelKey }) => {
+                  const active = location.pathname === path || !!also?.includes(location.pathname);
+                  const c = TILE_COLORS[path] || '#4ade80';
+                  return (
+                    <NavLink key={path} to={path} onClick={onClose}
+                      style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:'0.45rem', padding:'0.95rem 0.25rem', borderRadius:16, textDecoration:'none', background: active ? `${c}1f` : 'rgba(255,255,255,0.03)', border:`1px solid ${active ? c + '66' : 'rgba(255,255,255,0.06)'}`, WebkitTapHighlightColor:'transparent', minHeight:84 }}>
+                      <div style={{ position:'relative', width:40, height:40, borderRadius:12, background:`${c}1a`, display:'flex', alignItems:'center', justifyContent:'center' }}>
+                        <Icon size={20} color={c} />
+                        {path === '/bills' && <Badge n={badges.bills} />}
+                      </div>
+                      <span style={{ fontSize:'0.74rem', fontWeight:600, color: active ? c : '#c8c8d8', textAlign:'center', lineHeight:1.15 }}>{t(labelKey)}</span>
+                    </NavLink>
+                  );
+                })}
+              </div>
+
+              {/* More tools */}
+              <div style={{ marginBottom: '0.25rem' }}>
+                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--mm-text-2, #c8c8d8)', marginBottom: '0.5rem', paddingLeft: '0.25rem' }}>
+                  More tools
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
                   {[
@@ -273,7 +292,7 @@ const MoreSheet = ({ open, onClose, badges }) => {
                     { label: 'Cash Calendar', icon: '📅', event: 'vm:open-cash-calendar', color: '#38bdf8', bg: 'rgba(56,189,248,0.12)' },
                     { label: 'FIRE Planner', icon: '🔥', event: 'vm:open-fire-planner', color: '#fb923c', bg: 'rgba(251,146,60,0.12)' },
                     { label: 'Receipts', icon: '🧾', event: 'vm:open-receipt-scanner', color: '#a78bfa', bg: 'rgba(167,139,250,0.12)' },
-                    { label: 'Rules (IFTTT)', icon: '⚡', event: 'vm:open-rules-manager', color: '#4ade80', bg: 'rgba(74,222,128,0.12)' },
+                    { label: 'Auto rules', icon: '⚡', event: 'vm:open-rules-manager', color: '#4ade80', bg: 'rgba(74,222,128,0.12)' },
                     { label: 'Tax & Gains', icon: '📑', event: 'vm:open-tax-suite', color: '#38bdf8', bg: 'rgba(56,189,248,0.12)' },
                     { label: 'Split & Settle', icon: '👥', event: 'vm:open-split-settle', color: '#fbbf24', bg: 'rgba(251,191,36,0.12)' },
                     { label: 'Invoices', icon: '💼', event: 'vm:open-invoices', color: '#f472b6', bg: 'rgba(244,114,182,0.12)' },
@@ -293,24 +312,6 @@ const MoreSheet = ({ open, onClose, badges }) => {
                     </button>
                   ))}
                 </div>
-              </div>
-
-              {/* Page grid */}
-              <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0, 1fr))', gap:'0.6rem' }}>
-                {NAV_ITEMS.map(({ path, also, icon: Icon, labelKey }) => {
-                  const active = location.pathname === path || !!also?.includes(location.pathname);
-                  const c = TILE_COLORS[path] || '#4ade80';
-                  return (
-                    <NavLink key={path} to={path} onClick={onClose}
-                      style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:'0.45rem', padding:'0.95rem 0.25rem', borderRadius:16, textDecoration:'none', background: active ? `${c}1f` : 'rgba(255,255,255,0.03)', border:`1px solid ${active ? c + '66' : 'rgba(255,255,255,0.06)'}`, WebkitTapHighlightColor:'transparent', minHeight:84 }}>
-                      <div style={{ position:'relative', width:40, height:40, borderRadius:12, background:`${c}1a`, display:'flex', alignItems:'center', justifyContent:'center' }}>
-                        <Icon size={20} color={c} />
-                        {path === '/bills' && <Badge n={badges.bills} />}
-                      </div>
-                      <span style={{ fontSize:'0.74rem', fontWeight:600, color: active ? c : '#c8c8d8', textAlign:'center', lineHeight:1.15 }}>{t(labelKey)}</span>
-                    </NavLink>
-                  );
-                })}
               </div>
 
               <button onClick={logout}

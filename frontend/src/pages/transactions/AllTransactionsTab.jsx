@@ -6,7 +6,7 @@ import { auditStatus, isActivePayment, isEditableTransaction } from '../../utils
 import { Edit2, Trash2, Search, Filter, ArrowUpDown, X, Copy, Brain } from 'lucide-react';
 import ReceiptImage from '../../components/ReceiptImage';
 import TransactionInsights from '../../components/TransactionInsights';
-import getCategoryEmoji from '../../utils/categoryEmoji';
+import getCategoryEmoji, { categoryText } from '../../utils/categoryEmoji';
 import { m as motion } from 'framer-motion';
 import { haptic } from '../../utils/format';
 import { formatCurrency, getCurrency } from '../../utils/format';
@@ -292,8 +292,13 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
           </div>
         ) : filtered.length === 0 ? (
           <div style={{ textAlign:'center', padding:'4rem 2rem', color:'var(--text-muted)' }}>
-            <div style={{ fontSize:'3rem', marginBottom:'1rem', opacity:0.3 }}>📭</div>
-            <div style={{ fontSize:'0.82rem', letterSpacing:'1px' }}>NO TRANSACTIONS FOUND</div>
+            <div style={{ fontSize:'3rem', marginBottom:'1rem', opacity:0.3 }} aria-hidden="true">📭</div>
+            <div style={{ fontSize:'0.95rem', fontWeight:600, color:'var(--text-primary)' }}>
+              {transactions.length === 0 ? 'No transactions yet' : 'Nothing matches these filters'}
+            </div>
+            <div style={{ fontSize:'0.82rem', marginTop:'0.35rem' }}>
+              {transactions.length === 0 ? 'Use the + button to add what you spent or earned today.' : 'Try a different search or clear the filters.'}
+            </div>
             {(searchQuery||filterType!=='All'||filterAccount!=='All'||dateFrom||dateTo||minAmt||maxAmt||filterTag||filterAnomalies) && (
               <button onClick={()=>{setSearchQuery('');setFilterType('All');setFilterAccount('All');setDateFrom('');setDateTo('');setMinAmt('');setMaxAmt('');setFilterTag('');setFilterAnomalies(false);}} className="btn btn-secondary" style={{ marginTop:'1.5rem', fontSize:'0.8rem' }}>Clear Filters</button>
             )}
@@ -409,7 +414,7 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
                                   return next;
                                 });
                               }}
-                              style={{ width:15, height:15, flexShrink:0, accentColor:'var(--mm-danger)', cursor:'pointer' }}
+                              style={{ width:20, height:20, flexShrink:0, accentColor:'var(--mm-danger)', cursor:'pointer' }}
                               onClick={e => e.stopPropagation()}
                             />
 
@@ -422,7 +427,7 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
                             <div style={{ flex:1, minWidth:0 }}>
                               <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', flexWrap:'wrap' }}>
                                 <span style={{ fontWeight:600, fontSize:'0.92rem', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                                  <Highlight text={tx.category || tx.type} query={searchQuery} />
+                                  <Highlight text={categoryText(tx.category) || tx.type} query={searchQuery} />
                                 </span>
                                 <span style={{ fontSize:'0.65rem', padding:'0.1rem 0.4rem', borderRadius:4, background:'var(--bg-elevated)', color, flexShrink:0 }}>
                                   {tx.type}
@@ -476,7 +481,7 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
                                   {tx.tags.map(tag => (
                                     <button key={tag} onClick={e => { e.stopPropagation(); setFilterTag(filterTag===tag ? '' : tag); }}
                                       style={{ background: filterTag===tag ? 'rgba(168,85,247,0.25)' : 'rgba(168,85,247,0.1)', border:`1px solid ${filterTag===tag ? 'rgba(168,85,247,0.6)' : 'rgba(168,85,247,0.25)'}`, borderRadius:100, padding:'0.1rem 0.45rem', fontSize:'0.65rem', color:'#c084fc', cursor:'pointer', letterSpacing:'0.3px' }}>
-                                      #{tag}
+                                      #{String(tag).replace(/^#+/, '')}
                                     </button>
                                   ))}
                                 </div>

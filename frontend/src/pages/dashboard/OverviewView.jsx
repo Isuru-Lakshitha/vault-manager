@@ -5,7 +5,7 @@ import { TrendingUp, TrendingDown, Landmark, Activity, Zap, ChevronDown, ArrowRi
 import AnimatedCounter from '../../components/AnimatedCounter';
 import { m as motion } from 'framer-motion';
 import { formatCurrency, haptic } from '../../utils/format';
-import getCategoryEmoji from '../../utils/categoryEmoji';
+import getCategoryEmoji, { categoryText } from '../../utils/categoryEmoji';
 import toast from 'react-hot-toast';
 
 // Three.js coin stacks (own chunk, loaded with the Dashboard).
@@ -304,7 +304,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                     <button type="button" className="dash-tx" style={{ '--i': i }} onClick={() => { haptic(); setPopupTx(tx); }}>
                       <span className="dash-tx-icon" aria-hidden="true">{getCategoryEmoji(tx.category) || (isIncome ? '💰' : isTransfer ? '🔄' : '💸')}</span>
                       <span className="dash-tx-main">
-                        <span className="dash-tx-title" style={{ display: 'block' }}>{tx.category || tx.type}</span>
+                        <span className="dash-tx-title" style={{ display: 'block' }}>{categoryText(tx.category) || tx.type}</span>
                         <span className="dash-tx-sub" style={{ display: 'block' }}>{tx.date}{tx.notes ? ` · ${tx.notes}` : ''}</span>
                       </span>
                       <span className={`dash-tx-amt ${isIncome ? 'dash-pos' : isTransfer ? 'is-transfer' : 'dash-neg'}`}>

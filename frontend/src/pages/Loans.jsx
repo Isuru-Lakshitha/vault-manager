@@ -1,6 +1,6 @@
 import { useT } from '../i18n';
 import { removeItemWithUndo, itemLabel } from '../components/undoToast';
-import { PageHeader, StatCard, StatGrid, Segmented, Button } from '../components/ui';
+import { PageHeader, StatCard, StatGrid, Segmented, Button, EmptyState } from '../components/ui';
 import { InsightLoans } from '../components/InsightPanels';
 import { useState, useEffect } from 'react';
 import useLiveData from '../utils/useLiveData';
@@ -731,8 +731,8 @@ const Loans = () => {
   return (
     <PageWrapper>
       <div>
-        <PageHeader title={t('nav.loans')} subtitle="Principal tracking, accrued interest, and payoff schedules">
-          <Button variant="primary" icon={Plus} onClick={openAddModal}>New liability</Button>
+        <PageHeader title={t('nav.loans')} subtitle="What you owe, interest so far and when it will be paid off">
+          <Button variant="primary" icon={Plus} onClick={openAddModal}>Add a loan</Button>
         </PageHeader>
 
         {/* Summary strip */}
@@ -1103,8 +1103,10 @@ const Loans = () => {
                   );
                 })}
                 {loans.length === 0 && (
-                  <div className="bento-item col-span-12" style={{ alignItems:'center', justifyContent:'center', padding:'3rem', gridColumn:'1/-1' }}>
-                    <p className="text-muted" >NO ACTIVE LIABILITIES</p>
+                  <div className="bento-item col-span-12" style={{ gridColumn:'1/-1' }}>
+                    <EmptyState icon={Landmark} title="No loans yet" action={<Button variant="primary" icon={Plus} onClick={openAddModal}>Add a loan</Button>}>
+                      Track a gold loan, personal loan or lease: what you owe, the interest so far and your monthly payment.
+                    </EmptyState>
                   </div>
                 )}
               </div>
@@ -1124,7 +1126,7 @@ const Loans = () => {
         )}
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editMode ? 'Edit Liability' : 'New Liability'}>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editMode ? 'Edit loan' : 'Add a loan'}>
         <datalist id="loan-item-names">{uniqueLoanNames.map(n => <option key={n} value={n}/>)}</datalist>
         <form onSubmit={handleCreateSubmit} style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
           <div><label style={{ display:'block', marginBottom:'0.5rem', fontSize:'0.85rem' }}>Loan Name/Item</label><input list="loan-item-names" required value={formData.item_name} onChange={e => setFormData({...formData, item_name:e.target.value})} placeholder="e.g. Camera Gold Loan"/></div>

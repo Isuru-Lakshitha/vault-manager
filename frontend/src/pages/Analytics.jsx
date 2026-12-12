@@ -430,15 +430,14 @@ const Analytics = () => {
     <PageWrapper>
       <div>
         {loadError && <div role="alert" className="glass-panel" style={{ padding: 16, marginBottom: 16 }}>{loadError} <button className="btn btn-secondary" onClick={() => loadData()}>Retry</button></div>}
-        {data?.currencyEstimate && <p role="status">Amounts converted to {data.reportingCurrency} using Frankfurter reference rates dated {data.exchangeRateDate}. Historical totals are estimates at these rates.</p>}
         <PageHeader title={t('nav.analytics')} subtitle="Financial overview & insights">
           <div className="filter-scroll-row" style={{ gap:'0.75rem' }}>
             {/* Month Picker */}
             {availableMonths.length > 0 && (
               <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:10, padding:'0.5rem 0.875rem' }}>
                 <CalendarDays size={14} style={{ color:'var(--text-muted)' }} />
-                <select value={selectedMonth} onChange={e => { setSelectedMonth(e.target.value); setDrillCat(null); }}
-                  style={{ background:'transparent', border:'none', boxShadow:'none', padding:0, fontSize:'0.82rem', color:'var(--text-primary)', cursor:'pointer', minWidth:110 }}>
+                <select aria-label="Month" value={selectedMonth} onChange={e => { setSelectedMonth(e.target.value); setDrillCat(null); }}
+                  style={{ background:'transparent', border:'none', boxShadow:'none', padding:0, fontSize:'0.82rem', color:'var(--text-primary)', cursor:'pointer', minWidth:150 }}>
                   {availableMonths.map(m => (
                     <option key={m} value={m} style={{ background:'var(--bg-deep)' }}>
                       {new Date(m + '-01').toLocaleDateString('en-US', { month:'long', year:'numeric' })}
@@ -476,6 +475,7 @@ const Analytics = () => {
             </ToolMenu>
           </div>
         </PageHeader>
+        {data?.currencyEstimate && <p role="status" style={{ margin: '-0.5rem 0 1rem', fontSize: '0.75rem', color: 'var(--mm-text-3)' }}>Amounts converted to {data.reportingCurrency} using Frankfurter reference rates dated {data.exchangeRateDate}. Historical totals are estimates at these rates.</p>}
 
         {loading ? (
           <SkeletonLoader rows={6} height={120} />

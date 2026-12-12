@@ -38,4 +38,11 @@ export const getCategoryEmoji = (name = '') => {
   return '📋';
 };
 
+/**
+ * A category name without its leading emoji ("💰 Salary" -> "Salary"), for
+ * places that already show the category icon next to the name.
+ */
+export const categoryText = (name = '') =>
+  String(name || '').replace(/^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u{FE0F}|\u{200D}|\s)+/u, '').trim() || String(name || '');
+
 export default getCategoryEmoji;

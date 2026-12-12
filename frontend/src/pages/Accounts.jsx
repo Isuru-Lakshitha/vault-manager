@@ -969,7 +969,7 @@ const Accounts = () => {
                 >
                   <Scale size={14}/> Reconcile
                 </button>
-                <button onClick={() => setViewAcc(null)} className="icon-btn" style={{ fontSize:'1.2rem' }}><X size={20}/></button>
+                <button onClick={() => setViewAcc(null)} className="icon-btn" aria-label="Close" style={{ fontSize:'1.2rem' }}><X size={20}/></button>
               </div>
             </div>
         {/* Content */}

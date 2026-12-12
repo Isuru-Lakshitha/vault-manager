@@ -33,7 +33,7 @@ test('transactions type tabs, keyboard shortcuts, compact toggle, bulk edit, and
 
   // Verify Type tabs filter between Expense and Income
   await page.getByRole('tab', { name: /^Income/ }).click();
-  await expect(page.getByText('NO TRANSACTIONS FOUND')).toBeVisible();
+  await expect(page.getByText('Nothing matches these filters')).toBeVisible();
   await page.getByRole('tab', { name: /^Expense/ }).click();
   await expect(page.locator('[data-tx-row]')).toHaveCount(1);
 

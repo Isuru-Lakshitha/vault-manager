@@ -44,5 +44,6 @@ test('previous month and when to offer closing', () => {
   assert.equal(previousMonth(new Date(2026, 10, 19)), '2026-10');
   assert.equal(shouldOfferClose({ month: '2026-10', transactions: txs }), true);
   assert.equal(shouldOfferClose({ month: '2026-10', transactions: txs, closedMonths: { '2026-10': {} } }), false);
+  assert.equal(shouldOfferClose({ month: '2026-10', transactions: [{ date: '2026-10-05', amount: 5, is_demo: true }] }), false);
   assert.equal(shouldOfferClose({ month: '2026-09', transactions: txs }), false);
 });
