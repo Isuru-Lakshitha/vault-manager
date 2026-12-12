@@ -3,11 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // Self-healing: if an older session requests a deleted JS chunk or gets a text/html MIME error
+      // Self-healing: if an older session requests a deleted JS chunk or gets a text/html MIME error.
+      // Only for the app's own files: a blocked ad script or a failed request must not reload.
       window.addEventListener('error', function(e) {
         var msg = (e && (e.message || (e.error && e.error.message))) || '';
         var target = e.target || {};
-        var isScriptError = target.tagName === 'SCRIPT' ||
+        var isOwnScript = target.tagName === 'SCRIPT' &&
+          String(target.src).indexOf(window.location.origin + '/') === 0;
+        var isScriptError = isOwnScript ||
           msg.indexOf('MIME type') !== -1 ||
           msg.indexOf('Loading chunk') !== -1 ||
           msg.indexOf('dynamically imported module') !== -1;
@@ -36,8 +39,7 @@
         if (
           msg.indexOf('MIME type') !== -1 ||
           msg.indexOf('dynamically imported module') !== -1 ||
-          msg.indexOf('Loading chunk') !== -1 ||
-          msg.indexOf('Failed to fetch') !== -1
+          msg.indexOf('Loading chunk') !== -1
         ) {
           var lastReload = parseInt(sessionStorage.getItem('vm_chunk_crash_reload') || '0', 10);
           if (Date.now() - lastReload > 8000) {

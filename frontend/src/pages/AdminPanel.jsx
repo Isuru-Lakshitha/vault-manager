@@ -604,7 +604,7 @@ export default function AdminPanel() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.78rem', color: '#bbb' }}>
                   <div><strong>Rules Isolation:</strong> request.auth.uid verified</div>
                   <div><strong>Biometric Engine:</strong> {health?.webAuthnStatus}</div>
-                  <div><strong>Session Expiry:</strong> Active Inactivity Daemon</div>
+                  <div><strong>Session Expiry:</strong> Chosen by each user (off by default)</div>
                   <div><strong>Root Administrator:</strong> {SUPER_ADMIN_EMAIL}</div>
                 </div>
               </div>

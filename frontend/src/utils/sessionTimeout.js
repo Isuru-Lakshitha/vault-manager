@@ -3,12 +3,14 @@
 export const SESSION_TIMEOUT_OPTIONS = [
   { value: 5, label: '5 minutes' },
   { value: 15, label: '15 minutes' },
-  { value: 30, label: '30 minutes (Default)' },
+  { value: 30, label: '30 minutes' },
   { value: 60, label: '60 minutes' },
-  { value: 0, label: 'Never' },
+  { value: 0, label: 'Never (Default)' },
 ];
 
-const DEFAULT_TIMEOUT_MINUTES = 30;
+// Off unless chosen: the PIN lock protects the screen without signing anyone out.
+const DEFAULT_TIMEOUT_MINUTES = 0;
+const ACTIVITY_KEY = 'vm_last_activity';
 const KEY_PREFIX = 'vm_session_timeout_mins:';
 
 /**
@@ -79,4 +81,35 @@ export function evaluateIdleState(idleMs, timeoutMinutes) {
   const warnAtMs = Math.max(0, limitMs - 60_000);
   if (idleMs >= warnAtMs) return 'warning';
   return 'active';
+}
+
+/**
+ * Record that the app was just used. Shared by all tabs, so an idle tab does
+ * not sign out someone who is working in another one.
+ * @param {number} [now]
+ * @param {{ setItem: (k: string, v: string) => void }} [store]
+ */
+export function markActivity(now = Date.now(), store = globalThis.localStorage) {
+  try { store.setItem(ACTIVITY_KEY, String(now)); } catch { /* private mode */ }
+}
+
+/**
+ * When the app was last used in any tab; 0 when nothing is recorded.
+ * @param {{ getItem: (k: string) => string | null }} [store]
+ */
+export function lastActivity(store = globalThis.localStorage) {
+  try { return Number(store.getItem(ACTIVITY_KEY)) || 0; } catch { return 0; }
+}
+
+/**
+ * Milliseconds left before the idle sign-out, going by the last use in any
+ * tab. 0 means the time is up.
+ * @param {number} timeoutMinutes
+ * @param {number} [now]
+ * @param {{ getItem: (k: string) => string | null }} [store]
+ */
+export function idleTimeLeft(timeoutMinutes, now = Date.now(), store = globalThis.localStorage) {
+  const last = lastActivity(store);
+  if (!(last > 0) || last > now) return 0;
+  return Math.max(0, timeoutMinutes * 60_000 - (now - last));
 }

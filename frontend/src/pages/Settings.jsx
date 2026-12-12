@@ -1087,7 +1087,7 @@ const Settings = () => {
           {/* SECURITY */}
           </div></details>
           <details className="quiet-section settings-disclosure"><summary>Security</summary><div className="quiet-section-content">
-          <SettingsRow icon={Shield} label="Inactivity Session Timeout" description="Automatically lock or sign out after a period of inactivity" color="#4ade80">
+          <SettingsRow icon={Shield} label="Inactivity Session Timeout" description="Sign out after this long without use in any tab" color="#4ade80">
             <select
               aria-label="Inactivity Session Timeout"
               value={sessionTimeoutMins}
