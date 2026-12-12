@@ -27,6 +27,7 @@ import { getSessionTimeoutMinutes } from './utils/sessionTimeout';
 import { signOutAndClear, clearAfterSessionEnded, cancelPendingOfflineWipe } from './utils/signOut';
 import { mergeClosedMonths } from './utils/closedMonths';
 import { optimisticUid, optimisticVerified, rememberSession, forgetSession } from './utils/lastSession';
+import { shouldLock, lockGraceMs, readUnlock, markUnlocked, clearUnlock } from './utils/appLock';
 import { isGuest, GUEST_SIGN_OUT_WARNING, deleteGuestAndSignOut } from './utils/guestAccount';
 import { isLiteEffects } from './utils/perfMode';
 import { useQuickAddLauncher } from './utils/useQuickAddLauncher';
@@ -218,14 +219,28 @@ function App() {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [securityAuditOpen, setSecurityAuditOpen] = useState(false);
   // With a PIN set, opening the app asks for it before showing any money.
+  // A reload or app restart soon after the last activity stays unlocked
+  // (utils/appLock.js); otherwise it locks, as before.
   const [pinLocked, setPinLocked] = useState(() => {
     try {
       const uid = auth.currentUser?.uid || optimisticUid();
-      const owner = localStorage.getItem('vm_pin_owner');
-      // A PIN set by another account on this phone must not lock this one out.
-      return !!uid && !!localStorage.getItem('vm_pin_hash') && (!owner || owner === uid);
-    } catch { return false; }
+      const stamp = readUnlock();
+      const lock = shouldLock({
+        pinSet: !!localStorage.getItem('vm_pin_hash'),
+        pinOwner: localStorage.getItem('vm_pin_owner'),
+        uid, unlockedUid: stamp.uid, lastActiveAt: stamp.at, now: Date.now(),
+        graceMs: lockGraceMs(localStorage.getItem('vm_lock_timeout')),
+      });
+      // A used-up stamp is removed, so moving the clock back can't retry it.
+      if (lock) clearUnlock();
+      return lock;
+    } catch {
+      // Fail closed: if anything goes wrong and a PIN exists, lock.
+      try { return !!localStorage.getItem('vm_pin_hash'); } catch { return false; }
+    }
   });
+  const pinLockedRef = useRef(pinLocked);
+  pinLockedRef.current = pinLocked;
   const [isAppInstalled, setIsAppInstalled] = useState(() => isStandalone());
   const [syncStatus, setSyncStatus] = useState(() => ({ online: navigator.onLine, pendingCount: 0, syncing: false }));
   const [maintenanceState, setMaintenanceState] = useState(() => getMaintenanceMode());
@@ -423,7 +438,9 @@ function App() {
       try { await deleteGuestAndSignOut(); } catch (err) { toast.error(err?.message || 'Could not delete the guest data. Check your connection.'); }
       return;
     }
-    setPinLocked(false);
+    // Keep the lock screen up until sign-out has really finished (the
+    // signed-out auth branch clears it); never show data in between.
+    clearUnlock();
     try { await signOutAndClear(); } catch { toast.error('Could not sign out. Check your connection and try again.'); }
   }, []);
 
@@ -433,6 +450,7 @@ function App() {
     const timeoutMins = getSessionTimeoutMinutes(auth.currentUser?.uid);
     if (hasPinSet) {
       setPinLocked(true);
+      clearUnlock();
       if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
       if (timeoutMins > 0 && !isGuest()) {
         logoutTimerRef.current = setTimeout(handleLogout, timeoutMins * 60 * 1000);
@@ -443,13 +461,16 @@ function App() {
     }
   }, [handleLogout]);
 
-  const resetTimer = useCallback(() => {
+  // firstLockDelayMs: after a reload inside the grace window, lock when the
+  // time left runs out, not a full Auto-Lock period from the reload.
+  const resetTimer = useCallback((firstLockDelayMs) => {
     if (pinTimerRef.current) clearTimeout(pinTimerRef.current);
     if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
     const hasPinSet = !!localStorage.getItem('vm_pin_hash');
     const timeoutMins = getSessionTimeoutMinutes(auth.currentUser?.uid);
     if (hasPinSet) {
-      pinTimerRef.current = setTimeout(triggerPinLock, getPinLockTimeout());
+      const delay = Number.isFinite(firstLockDelayMs) ? firstLockDelayMs : getPinLockTimeout();
+      pinTimerRef.current = setTimeout(triggerPinLock, delay);
     } else if (timeoutMins > 0 && !isGuest()) {
       logoutTimerRef.current = setTimeout(handleLogout, timeoutMins * 60 * 1000);
     }
@@ -462,8 +483,11 @@ function App() {
     }, 1500);
 
     let signedInUid = auth.currentUser?.uid || optimisticUid();
+    let firstAuthEvent = true;
     const unsubscribe = auth.onAuthStateChanged((user) => {
       clearTimeout(fallbackTimer);
+      const restored = firstAuthEvent; // session restored at start-up, not a fresh sign-in
+      firstAuthEvent = false;
       if (user) {
         signedInUid = user.uid;
         setOptimisticUser(null);
@@ -475,7 +499,27 @@ function App() {
         cancelPendingOfflineWipe();
         setIsAuthenticated(true);
         setIsInitializing(false);
-        resetTimer();
+        if (restored) {
+          // Decide the lock again with the real account: the start-up guess
+          // may not have known who was signed in (e.g. after a cache flush).
+          const stamp = readUnlock();
+          const lock = shouldLock({
+            pinSet: !!localStorage.getItem('vm_pin_hash'),
+            pinOwner: localStorage.getItem('vm_pin_owner'),
+            uid: user.uid, unlockedUid: stamp.uid, lastActiveAt: stamp.at, now: Date.now(),
+            graceMs: lockGraceMs(localStorage.getItem('vm_lock_timeout')),
+          });
+          if (lock || pinLockedRef.current) {
+            triggerPinLock(); // shows the lock and arms the session sign-out timer
+          } else {
+            const left = getPinLockTimeout() - (Date.now() - Number(stamp.at || Date.now()));
+            resetTimer(Math.max(1000, left));
+          }
+        } else {
+          // Just signed in with a password or Google: that counts as unlocking.
+          markUnlocked(user.uid);
+          resetTimer();
+        }
         try {
           importDashboard().catch(() => {});
           preloadAllRouteChunks();
@@ -507,6 +551,7 @@ function App() {
       } else {
         setIsAuthenticated(false);
         setPinLocked(false);
+        clearUnlock();
         setIsInitializing(false);
         if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
         if (pinTimerRef.current) clearTimeout(pinTimerRef.current);
@@ -530,7 +575,7 @@ function App() {
       if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
       if (pinTimerRef.current) clearTimeout(pinTimerRef.current);
     };
-  }, [resetTimer]);
+  }, [resetTimer, triggerPinLock]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -538,17 +583,36 @@ function App() {
     let throttled = false;
     const handleActivity = () => {
       if (throttled) return;
+      // While the lock screen shows, taps must not cancel the session
+      // sign-out timer or refresh the unlock.
+      if (pinLockedRef.current) return;
       throttled = true;
       resetTimer();
+      // Keep the unlock fresh while the user is active. Only refresh an
+      // existing stamp (written on unlock), and never while the lock screen is
+      // showing, so tapping the PIN pad and reloading can't skip the lock.
+      if (readUnlock().uid) markUnlocked(auth.currentUser?.uid || optimisticUid());
       setTimeout(() => { throttled = false; }, 1000);
+    };
+    // Back from the background (timers may have been paused): lock now if
+    // the Auto-Lock time has already passed since the last activity.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || pinLockedRef.current) return;
+      if (!localStorage.getItem('vm_pin_hash')) return;
+      const stamp = readUnlock();
+      if (!stamp.uid) return;
+      const idle = Date.now() - Number(stamp.at);
+      if (!(idle >= 0) || idle > getPinLockTimeout()) triggerPinLock();
     };
     events.forEach(event => document.addEventListener(event, handleActivity, { passive: true }));
     document.addEventListener('mousemove', handleActivity, { passive: true });
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       events.forEach(event => document.removeEventListener(event, handleActivity));
       document.removeEventListener('mousemove', handleActivity);
+      document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [isAuthenticated, resetTimer]);
+  }, [isAuthenticated, resetTimer, triggerPinLock]);
 
   // Shake-to-hide gesture on mobile
   useEffect(() => {
@@ -690,7 +754,7 @@ function App() {
     return (
       <Suspense fallback={null}>
         <PinLock
-          onUnlock={() => { setPinLocked(false); resetTimer(); }}
+          onUnlock={() => { setPinLocked(false); markUnlocked(auth.currentUser?.uid || optimisticUid()); resetTimer(); }}
           onSignOut={handleLogout}
         />
       </Suspense>
