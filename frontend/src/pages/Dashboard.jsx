@@ -1024,7 +1024,7 @@ const Dashboard = () => {
             {analytics?.categoryData?.length > 0 && (
               <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.39 }}
                 className="bento-card bento-item bento-6" style={{ flexDirection:'column', marginTop:'0.5rem' }}>
-                <h3 style={{ fontSize:'0.72rem', letterSpacing:'2px', color:'var(--text-secondary)', margin:'0 0 0.875rem' }}>📊 TOP CATEGORIES THIS MONTH</h3>
+                <h3 style={{ fontSize:'0.72rem', letterSpacing:'2px', color:'var(--text-secondary)', margin:'0 0 0.875rem' }}>TOP CATEGORIES THIS MONTH</h3>
                 <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
                   {[...analytics.categoryData].sort((a,b) => b.total - a.total).slice(0,5).map((cat, i) => {
 

@@ -311,7 +311,7 @@ const CreditCards = () => {
       <div>
         {/* Header */}
         <PageHeader title={t('nav.creditCards')} subtitle={t('sub.cards')}>
-          <button className="btn btn-primary" onClick={openAdd}><Plus size={16}/> Add Card</button>
+          <button className="btn btn-primary" onClick={openAdd}><Plus size={16}/> Add card</button>
         </PageHeader>
 
         {loading ? <SkeletonLoader rows={3} height={140}/> : (
@@ -672,7 +672,7 @@ const CreditCards = () => {
           </div>
           <div style={{ display:'flex', justifyContent:'flex-end', gap:'0.75rem', marginTop:'0.5rem' }}>
             <button type="button" className="btn btn-secondary" onClick={() => setIsModalOpen(false)}>Cancel</button>
-            <button type="submit" className="btn btn-primary">{editMode ? 'Update' : 'Add Card'}</button>
+            <button type="submit" className="btn btn-primary">{editMode ? 'Update' : 'Add card'}</button>
           </div>
         </form>
       </Modal>

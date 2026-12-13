@@ -52,7 +52,7 @@ export default defineConfig({
             options: {
               cacheName: 'ocr-files',
               cacheableResponse: { statuses: [200] },
-              // A missing file comes back as index.html (Hosting rewrite): don't keep that.
+              // Never keep an HTML page in place of a scanner file (e.g. a captive portal).
               plugins: [{ cacheWillUpdate: async ({ response }) => (response && !(response.headers.get('content-type') || '').includes('text/html') ? response : null) }],
               expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 180 }
             }

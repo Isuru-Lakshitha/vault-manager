@@ -838,7 +838,7 @@ const Analytics = () => {
                       {/* YoY bar chart */}
                       <div className="bento-item col-span-12" style={{ flexDirection:'column', padding:'1.5rem' }}>
                         <div style={{ fontSize:'0.72rem', letterSpacing:'2px', color:'var(--text-secondary)', marginBottom:'1rem' }}>
-                          📅 {lastYear} vs {thisYear} — MONTHLY INCOME & EXPENSE
+                          {lastYear} vs {thisYear} — MONTHLY INCOME & EXPENSE
                         </div>
                         {hasData ? (
                           <div style={{ height:300 }}>

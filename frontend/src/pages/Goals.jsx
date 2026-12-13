@@ -61,7 +61,7 @@ const PRIORITY_CONFIG = {
 };
 
 const SORT_OPTIONS = [
-  { value: 'deadline', label: '📅 End Goal Date (Soonest)' },
+  { value: 'deadline', label: 'Target date (soonest)' },
   { value: 'daily_desc', label: '⚡ Daily Needed (Highest)' },
   { value: 'current_desc', label: '💵 Have Right Now (Highest)' },
   { value: 'progress_desc', label: '📈 Progress (% High to Low)' },
@@ -813,8 +813,8 @@ const Goals = () => {
           </div>
 
           {/* Search & Sort */}
-          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flex: '1 1 260px', justifyContent: 'flex-end' }}>
-            <div style={{ position: 'relative', flex: '1 1 140px', maxWidth: 220 }}>
+          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flex: '1 1 260px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+            <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 200, maxWidth: 260 }}>
               <Search size={14} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input
                 type="search"

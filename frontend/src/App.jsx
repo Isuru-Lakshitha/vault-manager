@@ -11,6 +11,8 @@ import { NAV_ITEMS } from './components/navItems';
 import BillsHubTabs from './components/BillsHubTabs';
 import { useT, setLang } from './i18n';
 import Login from './pages/Login';
+import Landing from './pages/Landing';
+import NotFound from './components/NotFound';
 import EmailVerification from './components/EmailVerification';
 import { Menu, Landmark, Plus, Eye, EyeOff, Cloud, Sparkles, Download } from 'lucide-react';
 import PrivacyShield from './components/PrivacyShield';
@@ -31,30 +33,19 @@ import { shouldLock, lockGraceMs, readUnlock, markUnlocked, clearUnlock } from '
 import { isGuest, GUEST_SIGN_OUT_WARNING, deleteGuestAndSignOut } from './utils/guestAccount';
 import { isLiteEffects } from './utils/perfMode';
 import { useQuickAddLauncher } from './utils/useQuickAddLauncher';
+import { refreshAfterChunkError } from './utils/chunkRecovery';
 
 // Auto-retry lazy component imports on chunk mismatch after new deploy
 const lazyWithRetry = (importFn) =>
   lazy(async () => {
-    const isRetried = JSON.parse(
-      window.sessionStorage.getItem('vm_chunk_retry_' + window.location.pathname) || 'false'
-    );
     try {
       const comp = await importFn();
-      window.sessionStorage.setItem('vm_chunk_retry_' + window.location.pathname, 'false');
+      // Vite hands back nothing when main.jsx has taken over a failed load.
+      if (!comp?.default) throw new Error('Failed to fetch dynamically imported module');
       return comp;
     } catch (err) {
-      if (!isRetried) {
-        window.sessionStorage.setItem('vm_chunk_retry_' + window.location.pathname, 'true');
-        if ('caches' in window) {
-          try {
-            const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
-          } catch {}
-        }
-        window.location.reload();
-        return { default: () => null };
-      }
-      throw err;
+      if (!refreshAfterChunkError()) throw err;
+      return { default: () => null };
     }
   });
 
@@ -188,6 +179,7 @@ const AnimatedRoutes = () => (
         <Route path="/recurring"    element={<BillsHubTabs><Recurring /></BillsHubTabs>} />
         <Route path="/admin"        element={<AdminPanel />} />
         <Route path="/privacy"      element={<Privacy />} />
+        <Route path="*"             element={<NotFound />} />
       </Routes>
     </Suspense>
   </MotionConfig>
@@ -677,6 +669,22 @@ function App() {
   }, [isAuthenticated, toggleStealth, isStealth]);
 
   useEffect(() => { setIsSidebarOpen(false); }, [location.pathname]);
+
+  // Name the tab after the page, so tabs and history can be told apart.
+  const pageLabel = NAV_ITEMS.find(item => item.path === location.pathname || item.also?.includes(location.pathname))?.label;
+  const isHome = location.pathname === '/';
+  useEffect(() => {
+    document.title = isHome && !isAuthenticated && !isStandalone() ? 'Vault Manager · Personal finance, budgets and bills'
+      : !isAuthenticated ? 'Sign in · Vault Manager'
+      : pageLabel ? `${pageLabel} · Vault Manager` : 'Vault Manager';
+  }, [pageLabel, isHome, isAuthenticated]);
+
+  // New visitors to the website's home page get the landing page straight
+  // away, without waiting for the sign-in check. The installed app and the
+  // Android app skip it (sign-out reloads at "/"); anyone signed in goes to the app.
+  if (isHome && !isStandalone() && !optimisticUser && !auth.currentUser && (isInitializing || !isAuthenticated)) {
+    return <Landing />;
+  }
 
   if (isInitializing) {
     return (

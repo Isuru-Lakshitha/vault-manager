@@ -6,7 +6,7 @@ import { reconcileAccount, isActivePayment, accountMovement, summarizeAccountHis
 import { useState, useEffect, useMemo } from 'react';
 import useLiveData from '../utils/useLiveData';
 import { setOpeningBalance, reconcileBalance, setAccountArchived, fetchAccounts, createAccount, updateAccount, deleteAccount, deleteTransaction, getCache, fetchTransactions, createTransaction, fetchExchangeRates } from '../utils/api';
-import { Plus, Edit2, Trash2, Wallet, Landmark, CreditCard, Smartphone, History, X, ArrowUpRight, ArrowDownRight, ArrowLeftRight, Scale, Archive, ArchiveRestore, Search } from 'lucide-react';
+import { Plus, Edit2, Trash2, Wallet, Landmark, CreditCard, Smartphone, History, X, ArrowUpRight, ArrowDownRight, ArrowLeftRight, Scale, Archive, ArchiveRestore, Search, Upload, Calendar } from 'lucide-react';
 import getCategoryEmoji from '../utils/categoryEmoji';
 import PageWrapper from '../components/PageWrapper';
 import Modal from '../components/Modal';
@@ -356,7 +356,7 @@ const Accounts = () => {
               title="Import a bank statement (OFX / QFX / QIF)"
               style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', padding: '0.55rem 0.85rem' }}
             >
-              <span>🏦</span> Import statement
+              <Upload size={14} aria-hidden="true" /> Import statement
             </button>
             <button
               className="btn btn-secondary"
@@ -364,7 +364,7 @@ const Accounts = () => {
               title="Interactive Cash Flow Calendar"
               style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', padding: '0.55rem 0.85rem' }}
             >
-              <span>📅</span> Calendar
+              <Calendar size={14} aria-hidden="true" /> Calendar
             </button>
             <button
               className="btn btn-secondary"
@@ -384,7 +384,7 @@ const Accounts = () => {
             </button>
             </ToolMenu>
             <button className="btn btn-primary" onClick={openAddModal}>
-              <Plus size={16} /> New Account
+              <Plus size={16} /> New account
             </button>
           </div>
         </div>
@@ -747,7 +747,7 @@ const Accounts = () => {
         </form>}
       </Modal>
       {/* Add/Edit Modal */}
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editMode ? 'Edit Account' : 'New Account'}>
+      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={editMode ? 'Edit account' : 'New account'}>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div>
             <label style={{ display: 'block', marginBottom: '0.5rem' }}>Account Name</label>

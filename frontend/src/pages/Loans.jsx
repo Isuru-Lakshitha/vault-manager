@@ -938,7 +938,7 @@ const Loans = () => {
                               <button className="btn"
                                 style={{ width:'100%', display:'flex', justifyContent:'space-between', background:'rgba(168,85,247,0.08)', padding:'0.75rem 1rem', border:'1px solid rgba(168,85,247,0.2)', borderRadius:8, cursor:'pointer' }}
                                 onClick={() => setExpandedLoanId(expandedLoanId === schedKey ? null : schedKey)}>
-                                <span style={{ display:'flex', alignItems:'center', gap:'0.5rem', fontSize:'0.9rem', fontWeight:600, color:'#c084fc' }}>📊 Amortization Schedule ({schedule.length}mo)</span>
+                                <span style={{ display:'flex', alignItems:'center', gap:'0.5rem', fontSize:'0.9rem', fontWeight:600, color:'#c084fc' }}>Amortization Schedule ({schedule.length}mo)</span>
                                 {expandedLoanId === schedKey ? <ChevronUp size={18} style={{ color:'#c084fc' }}/> : <ChevronDown size={18} style={{ color:'#c084fc' }}/>}
                               </button>
                               <AnimatePresence>

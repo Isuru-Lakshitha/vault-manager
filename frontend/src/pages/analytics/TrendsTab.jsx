@@ -52,7 +52,7 @@ export default function TrendsTab({ CustomTooltip, budgets, data, filteredTxns, 
                   ))}
                 </tbody>
               </table>
-              {(data.momComparison||[]).length===0 && <p className="text-muted" style={{ textAlign:'center', padding:'2rem' }}>NO DATA</p>}
+              {(data.momComparison||[]).length===0 && <p className="text-muted" style={{ textAlign:'center', padding:'2rem' }}>Nothing to show yet</p>}
             </div>
           </div>
 
