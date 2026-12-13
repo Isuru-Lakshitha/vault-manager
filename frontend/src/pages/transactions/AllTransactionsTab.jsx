@@ -100,7 +100,7 @@ export default function AllTransactionsTab({ accounts, anomalyCount, anomalyMap,
                 </option>
               ))}
             </select>
-            <button type="button" className={`tx-chip${showInsights ? ' is-on' : ''}`} onClick={toggleInsights} aria-pressed={showInsights}>📊 Insights</button>
+            <button type="button" className={`tx-chip${showInsights ? ' is-on' : ''}`} onClick={toggleInsights} aria-pressed={showInsights}>Insights</button>
             <button type="button" className={`tx-chip${compact ? ' is-on' : ''}`} onClick={toggleCompact} aria-pressed={compact}>☰ Compact</button>
             <button type="button" className="tx-chip" onClick={() => setSelectedIds(prev => prev.size === visibleFiltered.length ? new Set() : new Set(visibleFiltered.map(t => t.id)))}>
               {selectedIds.size && selectedIds.size === visibleFiltered.length ? 'Deselect all' : `Select all (${visibleFiltered.length})`}

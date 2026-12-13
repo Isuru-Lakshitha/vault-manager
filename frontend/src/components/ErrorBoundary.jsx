@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { logError } from '../utils/errorLogger';
+import { refreshAfterChunkError } from '../utils/chunkRecovery';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -26,30 +27,11 @@ class ErrorBoundary extends React.Component {
       msg.includes('Importing a module script failed') ||
       msg.includes('Failed to fetch')
     ) {
-      const lastReload = parseInt(sessionStorage.getItem('vm_chunk_err_reload') || '0', 10);
-      if (Date.now() - lastReload > 8000) {
-        sessionStorage.setItem('vm_chunk_err_reload', String(Date.now()));
-        if ('caches' in window) {
-          caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
-        }
-        window.location.reload();
-      }
+      refreshAfterChunkError();
     }
   }
 
-  handleReload = async () => {
-    try {
-      if ('caches' in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map(k => caches.delete(k)));
-      }
-      if ('serviceWorker' in navigator) {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map(r => r.unregister()));
-      }
-    } catch {}
-    window.location.reload();
-  };
+  handleReload = () => refreshAfterChunkError({ manual: true });
 
   render() {
     if (this.state.hasError) {

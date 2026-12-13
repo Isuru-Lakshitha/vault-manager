@@ -11,6 +11,8 @@ import { NAV_ITEMS } from './components/navItems';
 import BillsHubTabs from './components/BillsHubTabs';
 import { useT, setLang } from './i18n';
 import Login from './pages/Login';
+import Landing from './pages/Landing';
+import NotFound from './components/NotFound';
 import EmailVerification from './components/EmailVerification';
 import { Menu, Landmark, Plus, Eye, EyeOff, Cloud, Sparkles, Download } from 'lucide-react';
 import PrivacyShield from './components/PrivacyShield';
@@ -23,7 +25,7 @@ import { useStealthMode } from './utils/format';
 import { auth } from './utils/firebaseApp';
 import { loadApi, apiIfLoaded, loadAdmin, adminIfStarted, loadNotifications } from './utils/lazyData';
 import { getMaintenanceMode, isSuperAdminUser as isSuperAdmin, loadAdminClaim, adminClaimKnown } from './utils/adminLite';
-import { getSessionTimeoutMinutes } from './utils/sessionTimeout';
+import { getSessionTimeoutMinutes, idleTimeLeft, lastActivity, markActivity } from './utils/sessionTimeout';
 import { signOutAndClear, clearAfterSessionEnded, cancelPendingOfflineWipe } from './utils/signOut';
 import { mergeClosedMonths } from './utils/closedMonths';
 import { optimisticUid, optimisticVerified, rememberSession, forgetSession } from './utils/lastSession';
@@ -31,30 +33,19 @@ import { shouldLock, lockGraceMs, readUnlock, markUnlocked, clearUnlock } from '
 import { isGuest, GUEST_SIGN_OUT_WARNING, deleteGuestAndSignOut } from './utils/guestAccount';
 import { isLiteEffects } from './utils/perfMode';
 import { useQuickAddLauncher } from './utils/useQuickAddLauncher';
+import { refreshAfterChunkError } from './utils/chunkRecovery';
 
 // Auto-retry lazy component imports on chunk mismatch after new deploy
 const lazyWithRetry = (importFn) =>
   lazy(async () => {
-    const isRetried = JSON.parse(
-      window.sessionStorage.getItem('vm_chunk_retry_' + window.location.pathname) || 'false'
-    );
     try {
       const comp = await importFn();
-      window.sessionStorage.setItem('vm_chunk_retry_' + window.location.pathname, 'false');
+      // Vite hands back nothing when main.jsx has taken over a failed load.
+      if (!comp?.default) throw new Error('Failed to fetch dynamically imported module');
       return comp;
     } catch (err) {
-      if (!isRetried) {
-        window.sessionStorage.setItem('vm_chunk_retry_' + window.location.pathname, 'true');
-        if ('caches' in window) {
-          try {
-            const keys = await caches.keys();
-            await Promise.all(keys.map(k => caches.delete(k)));
-          } catch {}
-        }
-        window.location.reload();
-        return { default: () => null };
-      }
-      throw err;
+      if (!refreshAfterChunkError()) throw err;
+      return { default: () => null };
     }
   });
 
@@ -156,14 +147,13 @@ const BillScannerModal = lazyWithRetry(() => import('./components/BillScannerMod
 const OnboardingWizardModal = lazyWithRetry(() => import('./components/OnboardingWizardModal'));
 const SecurityAuditModal = lazyWithRetry(() => import('./components/SecurityAuditModal'));
 
-// Read timeouts from user settings (in minutes → ms). Defaults: 5 min pin lock, 30 min logout.
+// Read timeouts from user settings (in minutes → ms). Default: 5 min pin lock (idle sign-out: see utils/sessionTimeout.js).
 const getPinLockTimeout = () => {
   const val = parseInt(localStorage.getItem('vm_lock_timeout') || '5', 10);
   if (val === -1) return 2147483647; // Never (max 32-bit int timer)
   if (val === 0) return 1000; // Immediate (1 second after last input)
   return val * 60 * 1000;
 };
- // hard logout after 30 min always
 
 const LoadingSpinner = PageLoading;
 // Android app: framer-motion springs/slides off (fades stay); browsers follow the OS setting.
@@ -189,6 +179,7 @@ const AnimatedRoutes = () => (
         <Route path="/recurring"    element={<BillsHubTabs><Recurring /></BillsHubTabs>} />
         <Route path="/admin"        element={<AdminPanel />} />
         <Route path="/privacy"      element={<Privacy />} />
+        <Route path="*"             element={<NotFound />} />
       </Routes>
     </Suspense>
   </MotionConfig>
@@ -444,6 +435,19 @@ function App() {
     try { await signOutAndClear(); } catch { toast.error('Could not sign out. Check your connection and try again.'); }
   }, []);
 
+  // Idle sign-out. Another tab may have been used since this timer started:
+  // then wait out the time that is left instead.
+  const armLogout = useCallback((delayMs) => {
+    const expire = () => {
+      const mins = getSessionTimeoutMinutes(auth.currentUser?.uid);
+      if (!(mins > 0)) return;
+      const left = idleTimeLeft(mins);
+      if (left > 0) logoutTimerRef.current = setTimeout(expire, left);
+      else handleLogout();
+    };
+    logoutTimerRef.current = setTimeout(expire, delayMs);
+  }, [handleLogout]);
+
   // Show PIN lock screen on inactivity (instead of immediate logout)
   const triggerPinLock = useCallback(() => {
     const hasPinSet = !!localStorage.getItem('vm_pin_hash');
@@ -453,13 +457,17 @@ function App() {
       clearUnlock();
       if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
       if (timeoutMins > 0 && !isGuest()) {
-        logoutTimerRef.current = setTimeout(handleLogout, timeoutMins * 60 * 1000);
+        // Locking is not activity: the sign-out still counts from the last use.
+        if (!lastActivity()) markActivity();
+        armLogout(idleTimeLeft(timeoutMins));
       }
     } else if (timeoutMins > 0 && !isGuest()) {
       // A guest can't sign back in, so idling never signs them out (PIN lock still works).
-      handleLogout();
+      // armLogout checks the other tabs first.
+      if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
+      armLogout(0);
     }
-  }, [handleLogout]);
+  }, [armLogout]);
 
   // firstLockDelayMs: after a reload inside the grace window, lock when the
   // time left runs out, not a full Auto-Lock period from the reload.
@@ -468,13 +476,16 @@ function App() {
     if (logoutTimerRef.current) clearTimeout(logoutTimerRef.current);
     const hasPinSet = !!localStorage.getItem('vm_pin_hash');
     const timeoutMins = getSessionTimeoutMinutes(auth.currentUser?.uid);
+    markActivity();
     if (hasPinSet) {
       const delay = Number.isFinite(firstLockDelayMs) ? firstLockDelayMs : getPinLockTimeout();
       pinTimerRef.current = setTimeout(triggerPinLock, delay);
-    } else if (timeoutMins > 0 && !isGuest()) {
-      logoutTimerRef.current = setTimeout(handleLogout, timeoutMins * 60 * 1000);
     }
-  }, [triggerPinLock, handleLogout]);
+    // Runs with or without a PIN, so a long Auto-Lock can't delay the sign-out.
+    if (timeoutMins > 0 && !isGuest()) {
+      armLogout(timeoutMins * 60 * 1000);
+    }
+  }, [triggerPinLock, armLogout]);
 
   useEffect(() => {
     // Safety fallback so the loading screen can never hang on slow mobile IndexedDB locks
@@ -658,6 +669,22 @@ function App() {
   }, [isAuthenticated, toggleStealth, isStealth]);
 
   useEffect(() => { setIsSidebarOpen(false); }, [location.pathname]);
+
+  // Name the tab after the page, so tabs and history can be told apart.
+  const pageLabel = NAV_ITEMS.find(item => item.path === location.pathname || item.also?.includes(location.pathname))?.label;
+  const isHome = location.pathname === '/';
+  useEffect(() => {
+    document.title = isHome && !isAuthenticated && !isStandalone() ? 'Vault Manager · Personal finance, budgets and bills'
+      : !isAuthenticated ? 'Sign in · Vault Manager'
+      : pageLabel ? `${pageLabel} · Vault Manager` : 'Vault Manager';
+  }, [pageLabel, isHome, isAuthenticated]);
+
+  // New visitors to the website's home page get the landing page straight
+  // away, without waiting for the sign-in check. The installed app and the
+  // Android app skip it (sign-out reloads at "/"); anyone signed in goes to the app.
+  if (isHome && !isStandalone() && !optimisticUser && !auth.currentUser && (isInitializing || !isAuthenticated)) {
+    return <Landing />;
+  }
 
   if (isInitializing) {
     return (

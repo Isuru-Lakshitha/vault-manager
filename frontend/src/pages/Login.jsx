@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import useTilt3D from '../motion/useTilt3D';
+import { useDeferred3d } from '../three/useDeferred3d';
 import './login.css';
 
 // Three.js vault (own chunk). Loaded once the page is idle so sign-in paints first.
@@ -20,23 +21,21 @@ import { loadAdmin } from '../utils/lazyData';
 import { startGuest, readStash, clearStash } from '../utils/guestAccount';
 
 function Login({ onLogin }) {
-  // Load the WebGL vault only where the brand panel shows (> 960px) and once
-  // the browser is idle, so the sign-in form always paints first.
-  const [show3d, setShow3d] = useState(false);
-  useEffect(() => {
-    if (!window.matchMedia('(min-width: 961px)').matches) return undefined;
-    const go = () => setShow3d(true);
-    if ('requestIdleCallback' in window) {
-      const id = window.requestIdleCallback(go, { timeout: 2500 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = setTimeout(go, 1200);
-    return () => clearTimeout(id);
-  }, []);
+  // The WebGL vault: wide screens only (where the brand panel shows), once idle.
+  const show3d = useDeferred3d();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
+  // The landing page's "Create free account" opens the sign-up form (/dashboard?signup=1).
+  const [isSignUp, setIsSignUp] = useState(() => new URLSearchParams(window.location.search).get('signup') === '1');
+  // Drop it from the address once read, so a later sign-out doesn't reopen sign-up.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('signup')) {
+      url.searchParams.delete('signup');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
+  }, []);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   // Guest data copied on this phone, waiting to be brought into an account.

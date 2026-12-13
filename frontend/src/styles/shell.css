@@ -164,7 +164,7 @@ summary:focus-visible,
   background: var(--mm-surface, var(--bg-surface)); border: 1px solid var(--mm-border, var(--border-glass));
   box-shadow: 0 2px 6px -2px rgba(0,0,0,.35);
 }
-@media (max-width: 520px) { .theme-seg button span { display: none; } .theme-seg button { padding: .5rem .65rem; } }
+@media (max-width: 520px) { .theme-seg button span:not(.theme-seg-pill) { display: none; } .theme-seg button { padding: .5rem .65rem; } }
 
 .theme-toggle-icon { display: inline-grid; animation: theme-spin-in .45s var(--ease-out-expo, ease) backwards; }
 @keyframes theme-spin-in { from { opacity: 0; rotate: -90deg; scale: .6; } to { opacity: 1; rotate: 0deg; scale: 1; } }

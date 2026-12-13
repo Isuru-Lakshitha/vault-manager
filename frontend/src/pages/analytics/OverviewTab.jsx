@@ -43,7 +43,7 @@ export default function OverviewTab({ COLORS, CustomTooltip, data, monthCatData,
               <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600 }}>CASH FLOW TIMELINE</h2>
             </div>
             {(data.monthlyTrends||[]).length===0 ? (
-              <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}><p className="text-muted" >NO DATA</p></div>
+              <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}><p className="text-muted" >Nothing to show yet</p></div>
             ) : (
               <ResponsiveContainer width="100%" height={260}>
                 <AreaChart data={data.monthlyTrends} margin={{ top:10, right:10, left:0, bottom:0 }}>
@@ -240,7 +240,7 @@ export default function OverviewTab({ COLORS, CustomTooltip, data, monthCatData,
               <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600 }}>EXPENSE DISTRIBUTION</h2>
             </div>
             {monthCatData.length===0 ? (
-              <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}><p className="text-muted" >NO DATA</p></div>
+              <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}><p className="text-muted" >Nothing to show yet</p></div>
             ) : (
               <ResponsiveContainer width="100%" height={240}>
                 <PieChart>
@@ -259,7 +259,7 @@ export default function OverviewTab({ COLORS, CustomTooltip, data, monthCatData,
               <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600 }}>INCOME SOURCES</h2>
             </div>
             {(data.incomeSourceData||[]).length===0 ? (
-              <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}><p className="text-muted" >NO DATA</p></div>
+              <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}><p className="text-muted" >Nothing to show yet</p></div>
             ) : (
               <ResponsiveContainer width="100%" height={240}>
                 <PieChart>

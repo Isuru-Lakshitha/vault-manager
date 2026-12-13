@@ -111,7 +111,7 @@ export default function NetWorthSection({ COLORS, CustomTooltip, accounts, asset
                 <Bar dataKey="Expense" fill="#f87171" radius={[3,3,0,0]}/>
               </BarChart>
             </ResponsiveContainer>
-          ) : <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--text-muted)', fontSize:'0.75rem' }}>NO DATA</div>}
+          ) : <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--text-muted)', fontSize:'0.75rem' }}>Nothing to show yet</div>}
         </motion.div>
 
         {/* Recent Transactions */}

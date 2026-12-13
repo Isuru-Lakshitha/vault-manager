@@ -53,6 +53,10 @@ export default function SecurityAuditModal({ isOpen, onClose }) {
     return l.category === filter;
   });
 
+  const lockSetting = localStorage.getItem('vm_lock_timeout') || '5';
+  const lockLabel = !localStorage.getItem('vm_pin_hash') ? 'Off: no PIN set'
+    : lockSetting === '-1' ? 'Never' : lockSetting === '0' ? 'Immediate' : `${lockSetting} Minutes`;
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="🛡️ Security Audit Trail & Access Logs" maxWidth="820px">
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -78,7 +82,7 @@ export default function SecurityAuditModal({ isOpen, onClose }) {
           <div>
             <div style={{ fontSize: '0.7rem', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: 1 }}>AUTO LOCK SESSION</div>
             <div style={{ fontSize: '1rem', fontWeight: 700, color: '#818cf8', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <Lock size={18} color="#818cf8" /> {localStorage.getItem('vm_lock_timeout') || '5'} Minutes
+              <Lock size={18} color="#818cf8" /> {lockLabel}
             </div>
             <div style={{ fontSize: '0.68rem', color: 'var(--mm-text-3)', marginTop: 2 }}>Inactivity screen protection</div>
           </div>

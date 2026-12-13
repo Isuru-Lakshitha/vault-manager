@@ -12,6 +12,9 @@ import {
   getSessionTimeoutMinutes,
   setSessionTimeoutMinutes,
   SESSION_TIMEOUT_OPTIONS,
+  idleTimeLeft,
+  markActivity,
+  lastActivity,
 } from '../src/utils/sessionTimeout.js';
 import {
   USER_TOP_LEVEL_COLLECTIONS,
@@ -78,14 +81,38 @@ test('getSessionTimeoutMinutes and setSessionTimeoutMinutes validate allowed opt
     getItem: (k) => (store.has(k) ? store.get(k) : null),
     setItem: (k, v) => store.set(k, v),
   };
-  assert.equal(getSessionTimeoutMinutes('u1', storage), 30);
+  // Nobody is signed out for being idle unless they ask for it.
+  assert.equal(getSessionTimeoutMinutes('u1', storage), 0);
   assert.equal(setSessionTimeoutMinutes('u1', 15, storage), 15);
   assert.equal(getSessionTimeoutMinutes('u1', storage), 15);
   assert.equal(setSessionTimeoutMinutes('u1', 0, storage), 0);
   assert.equal(getSessionTimeoutMinutes('u1', storage), 0);
-  // Invalid value falls back to 30
-  assert.equal(setSessionTimeoutMinutes('u1', 999, storage), 30);
+  assert.equal(setSessionTimeoutMinutes('u1', 30, storage), 30);
+  assert.equal(getSessionTimeoutMinutes('u1', storage), 30);
+  // Invalid value falls back to Never
+  assert.equal(setSessionTimeoutMinutes('u1', 999, storage), 0);
   assert.equal(SESSION_TIMEOUT_OPTIONS.length, 5);
+});
+
+test('the idle sign-out counts activity from every open tab', () => {
+  const store = new Map();
+  const storage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, v),
+  };
+  const now = 10_000_000;
+  // Nothing recorded: nothing keeps the session alive.
+  assert.equal(lastActivity(storage), 0);
+  assert.equal(idleTimeLeft(30, now, storage), 0);
+  // Another tab was used 10 minutes ago: 20 minutes are left.
+  markActivity(now - 10 * 60_000, storage);
+  assert.equal(lastActivity(storage), now - 10 * 60_000);
+  assert.equal(idleTimeLeft(30, now, storage), 20 * 60_000);
+  // No tab has been used for 30 minutes: sign out.
+  assert.equal(idleTimeLeft(30, now + 20 * 60_000, storage), 0);
+  // A time in the future (clock moved back) does not extend the session.
+  markActivity(now + 60_000, storage);
+  assert.equal(idleTimeLeft(30, now, storage), 0);
 });
 
 test('accountService lists all user collections and subcollections for GDPR export & deletion', () => {

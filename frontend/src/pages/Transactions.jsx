@@ -1012,7 +1012,7 @@ const Transactions = () => {
                 style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem' }}
                 title="Advanced Tools & Export Menu"
               >
-                <span>⚡ Tools & Export</span>
+                <span>Tools & Export</span>
                 <ChevronDown size={14} style={{ transform: toolsMenuOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
               </button>
 

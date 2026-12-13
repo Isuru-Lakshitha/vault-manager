@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 // on desktop and phone: WCAG 2.1 AA, WCAG 2.2 AA (touch target size) and
 // axe best practices such as heading order. Fails on moderate, serious or
 // critical problems: missing labels, low contrast, invalid ARIA, etc.
-const PAGES = ['dashboard', 'accounts', 'transactions', 'cards', 'budgets', 'goals', 'bills', 'recurring', 'loans', 'investments', 'analytics', 'settings', 'login', 'shell'];
+const PAGES = ['dashboard', 'accounts', 'transactions', 'cards', 'budgets', 'goals', 'bills', 'recurring', 'loans', 'investments', 'analytics', 'settings', 'login', 'landing', 'shell'];
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://api.frankfurter.dev/**', (route) => route.fulfill({ json: [{ base: 'LKR', quote: 'USD', rate: 0.003, date: '2026-10-21' }] }));

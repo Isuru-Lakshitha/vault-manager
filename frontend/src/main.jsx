@@ -10,6 +10,7 @@ import { retryPendingOfflineWipe } from './utils/signOut'
 import { closeTopBackLayer } from './utils/backLayers'
 import { nativeBackAction, askToExit } from './utils/nativeBack'
 import { recordFreshInstall } from './utils/appUpdate'
+import { refreshAfterChunkError } from './utils/chunkRecovery'
 
 installGlobalErrorHandlers();
 // Finish removing offline data that a previous sign-out couldn't (another tab had it open).
@@ -50,14 +51,13 @@ if (window.Capacitor?.isNativePlatform?.()) {
 }
 
 // Build stamp: generated at build time (vite.config.js). A new value on each
-// deploy flushes stale service-worker caches on client devices.
+// deploy asks the service worker to check for an update. Don't delete caches
+// here: by now the new worker has filled them, and the app would stop opening
+// offline (Workbox removes outdated files itself).
 const BUILD_STAMP = import.meta.env.VITE_BUILD_STAMP || 'dev';
 try {
   if (localStorage.getItem('vm_build_stamp') !== BUILD_STAMP) {
     localStorage.setItem('vm_build_stamp', BUILD_STAMP);
-    if ('caches' in window) {
-      caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).catch(() => {});
-    }
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(regs => {
         for (const reg of regs) {
@@ -70,15 +70,8 @@ try {
 
 // Global handler for Vite dynamic chunk load errors when new assets are deployed
 window.addEventListener('vite:preloadError', (event) => {
-  event.preventDefault();
-  const lastReload = parseInt(sessionStorage.getItem('vm_last_chunk_reload') || '0', 10);
-  if (Date.now() - lastReload > 6000) {
-    sessionStorage.setItem('vm_last_chunk_reload', String(Date.now()));
-    if ('caches' in window) {
-      caches.keys().then(keys => keys.forEach(k => caches.delete(k)));
-    }
-    window.location.reload();
-  }
+  // Offline or already retried: let the error reach the screen instead.
+  if (refreshAfterChunkError()) event.preventDefault();
 });
 
 // Auto-reload active tabs when a new service worker takes control (after skipWaiting/clientsClaim)

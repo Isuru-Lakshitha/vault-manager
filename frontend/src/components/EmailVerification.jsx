@@ -141,12 +141,12 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
           width: 56,
           height: 56,
           borderRadius: 16,
-          background: 'linear-gradient(135deg, #818cf8, #a78bfa)',
+          background: 'linear-gradient(135deg, #5b8def, #8b7cf6)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           margin: '0 auto 1.25rem',
-          boxShadow: '0 0 24px rgba(129, 140, 248, 0.3)'
+          boxShadow: '0 0 24px rgba(91, 141, 239, 0.3)'
         }}>
           <Landmark size={28} color="#fff" />
         </div>
@@ -167,14 +167,14 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
           <Mail size={36} />
         </div>
 
-        <h2 style={{
+        <h1 style={{
           margin: '0 0 0.5rem',
           fontSize: '1.4rem',
           fontWeight: 800,
           color: 'var(--text-primary)'
         }}>
           Verify Your Email
-        </h2>
+        </h1>
 
         <p style={{
           margin: '0 0 1.25rem',
@@ -210,23 +210,8 @@ export default function EmailVerification({ user, onVerified, onSignOut }) {
             type="button"
             onClick={handleCheckVerification}
             disabled={checking}
-            style={{
-              width: '100%',
-              padding: '0.85rem',
-              borderRadius: 12,
-              background: 'linear-gradient(135deg, #4ade80, #22c55e)',
-              border: 'none',
-              color: 'var(--bg-void)',
-              fontWeight: 800,
-              fontSize: '0.92rem',
-              cursor: checking ? 'not-allowed' : 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '0.5rem',
-              boxShadow: '0 4px 20px rgba(74, 222, 128, 0.3)',
-              transition: 'transform 0.15s ease'
-            }}
+            className="btn btn-primary"
+            style={{ width: '100%', padding: '0.85rem', justifyContent: 'center', gap: '0.5rem' }}
           >
             <CheckCircle2 size={18} />
             {checking ? 'Checking Status...' : "I've Verified My Email"}

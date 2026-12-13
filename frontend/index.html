@@ -3,11 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // Self-healing: if an older session requests a deleted JS chunk or gets a text/html MIME error
+      // Self-healing: if an older session requests a deleted JS chunk or gets a text/html MIME error.
+      // Only for the app's own files: a blocked ad script or a failed request must not reload.
+      // Offline, a failed load is just the missing connection: keep the cached app.
       window.addEventListener('error', function(e) {
+        if (navigator.onLine === false) return;
         var msg = (e && (e.message || (e.error && e.error.message))) || '';
         var target = e.target || {};
-        var isScriptError = target.tagName === 'SCRIPT' ||
+        var isOwnScript = target.tagName === 'SCRIPT' &&
+          String(target.src).indexOf(window.location.origin + '/') === 0;
+        var isScriptError = isOwnScript ||
           msg.indexOf('MIME type') !== -1 ||
           msg.indexOf('Loading chunk') !== -1 ||
           msg.indexOf('dynamically imported module') !== -1;
@@ -15,14 +20,10 @@
           var lastReload = parseInt(sessionStorage.getItem('vm_chunk_crash_reload') || '0', 10);
           if (Date.now() - lastReload > 8000) {
             sessionStorage.setItem('vm_chunk_crash_reload', String(Date.now()));
-            if ('caches' in window) {
-              caches.keys().then(function(keys) {
-                keys.forEach(function(k) { caches.delete(k); });
-              });
-            }
-            if ('serviceWorker' in navigator) {
+            // Delete nothing (it may be all there is offline); just ask the worker to update.
+            if (navigator.serviceWorker) {
               navigator.serviceWorker.getRegistrations().then(function(regs) {
-                regs.forEach(function(r) { r.unregister(); });
+                regs.forEach(function(r) { r.update(); });
               });
             }
             window.location.href = window.location.pathname + '?v=' + Date.now();
@@ -31,25 +32,21 @@
       }, true);
 
       window.addEventListener('unhandledrejection', function(e) {
+        if (navigator.onLine === false) return;
         var reason = e.reason || {};
         var msg = (reason && reason.message) || String(reason || '');
         if (
           msg.indexOf('MIME type') !== -1 ||
           msg.indexOf('dynamically imported module') !== -1 ||
-          msg.indexOf('Loading chunk') !== -1 ||
-          msg.indexOf('Failed to fetch') !== -1
+          msg.indexOf('Loading chunk') !== -1
         ) {
           var lastReload = parseInt(sessionStorage.getItem('vm_chunk_crash_reload') || '0', 10);
           if (Date.now() - lastReload > 8000) {
             sessionStorage.setItem('vm_chunk_crash_reload', String(Date.now()));
-            if ('caches' in window) {
-              caches.keys().then(function(keys) {
-                keys.forEach(function(k) { caches.delete(k); });
-              });
-            }
-            if ('serviceWorker' in navigator) {
+            // Delete nothing (it may be all there is offline); just ask the worker to update.
+            if (navigator.serviceWorker) {
               navigator.serviceWorker.getRegistrations().then(function(regs) {
-                regs.forEach(function(r) { r.unregister(); });
+                regs.forEach(function(r) { r.update(); });
               });
             }
             window.location.href = window.location.pathname + '?v=' + Date.now();
@@ -66,7 +63,7 @@
     <meta name="background-color" content="#1a1a2e" />
 
     <!-- App description for install dialog -->
-    <meta name="description" content="Advanced Personal Finance & Money Manager — track spending, investments, bills and goals" />
+    <meta name="description" content="Track accounts, spending, budgets, bills, loans and goals in any currency, on your phone or computer, even offline. Private by design." />
     <meta name="application-name" content="Vault Manager" />
     <meta name="mobile-web-app-capable" content="yes" />
 
@@ -81,9 +78,15 @@
 
     <!-- Open Graph (for sharing links) -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Vault Manager — Personal Finance" />
-    <meta property="og:description" content="Track spending, investments, bills and goals. Advanced money management PWA." />
-    <meta property="og:image" content="/icon-512.png" />
+    <meta property="og:site_name" content="Vault Manager" />
+    <meta property="og:url" content="https://money-manager-isuru.web.app/" />
+    <meta property="og:title" content="Vault Manager · All your money, in one private vault" />
+    <meta property="og:description" content="Accounts, budgets, bills, loans and goals in any currency, on your phone or computer, even offline." />
+    <meta property="og:image" content="https://money-manager-isuru.web.app/landing/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Vault Manager Dashboard showing net worth and safe-to-spend" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Icons -->
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -96,8 +99,6 @@
     <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
     <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
     <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
-    <link rel="dns-prefetch" href="https://money-manager-isuru.firebaseio.com" />
-    <link rel="dns-prefetch" href="https://api.exchangerate-api.com" />
 
     <!-- Inline critical CSS: prevent FOUC on Android -->
     <style>

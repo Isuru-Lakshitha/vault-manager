@@ -185,7 +185,7 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
             }}
           >
             <Sparkles size={14} color="#4ade80" />
-            <span>📲 1-Tap Paste Bank SMS</span>
+            <span>1-Tap Paste Bank SMS</span>
           </button>
 
           <button
@@ -236,7 +236,7 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
             }}
           >
             {listening ? <MicOff size={14} /> : <Mic size={14} />}
-            <span>{listening ? 'Listening…' : '🎙️ Voice'}</span>
+            <span>{listening ? 'Listening…' : 'Voice'}</span>
           </button>
         </div>
       ) : (
