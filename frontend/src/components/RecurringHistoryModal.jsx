@@ -12,6 +12,7 @@ import Modal from './Modal';
 import { formatCurrency, haptic } from '../utils/format';
 import getCategoryEmoji from '../utils/categoryEmoji';
 import { todayYMD } from '../utils/dates';
+import { isRulePausedInMonth, activeResumeMonth, formatResumeMonth } from '../utils/recurringDue';
 
 export default function RecurringHistoryModal({
   isOpen,
@@ -103,6 +104,7 @@ export default function RecurringHistoryModal({
   if (!rule) return null;
 
   const isPaidThisMonth = rule.last_applied_month === currentMonth;
+  const isPaused = isRulePausedInMonth(rule, currentMonth);
   const isFlexible = (rule.schedule_mode || (rule.day_of_month ? 'fixed' : 'flexible')) === 'flexible';
   const effectiveAmt = (() => {
     const direct = parseFloat(rule.amount) || parseFloat(rule.avg_amount) || 0;
@@ -195,9 +197,9 @@ export default function RecurringHistoryModal({
                     ? (rule.last_paid_marked_only ? '🔕 MARKED PAID (NO DEDUCTION)' : `✅ PAID & DEDUCTED (${formatCurrency(rule.last_paid_amount || effectiveAmt)})`)
                     : '🔔 REMINDER • DUE THIS MONTH'}
                 </span>
-                {rule.paused && (
+                {isPaused && (
                   <span style={{ fontSize: '0.62rem', padding: '1px 5px', borderRadius: 4, background: 'rgba(255,255,255,0.08)', color: 'var(--mm-text-3)', border: '1px solid #444' }}>
-                    PAUSED
+                    {activeResumeMonth(rule) ? `PAUSED · RESUMES ${formatResumeMonth(activeResumeMonth(rule)).toUpperCase()}` : 'PAUSED'}
                   </span>
                 )}
               </div>
@@ -214,11 +216,11 @@ export default function RecurringHistoryModal({
             <button
               type="button"
               className="icon-btn"
-              title={rule.paused ? 'Resume' : 'Pause'}
+              title={isPaused ? 'Resume now' : 'Pause…'}
               onClick={() => { haptic(); if (onTogglePause) onTogglePause(rule); }}
-              style={{ color: rule.paused ? 'var(--mm-success)' : 'var(--mm-warning)' }}
+              style={{ color: isPaused ? 'var(--mm-success)' : 'var(--mm-warning)' }}
             >
-              {rule.paused ? <Play size={15} /> : <Pause size={15} />}
+              {isPaused ? <Play size={15} /> : <Pause size={15} />}
             </button>
             <button
               type="button"

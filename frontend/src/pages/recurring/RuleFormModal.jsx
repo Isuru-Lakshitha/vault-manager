@@ -2,6 +2,7 @@ import Modal from '../../components/Modal';
 import CurrencyInput from '../../components/CurrencyInput';
 import { formatCurrency, getCurrencyLabel } from '../../utils/format';
 import { EXPENSE_CATS, FREQUENCIES, INCOME_CATS, QUICK_PRESETS, TYPES } from './model';
+import { monthsAhead } from '../../utils/recurringDue';
 
 /*
  * Add / edit a recurring reminder. Presentation only: all state lives in the
@@ -375,6 +376,18 @@ export default function RuleFormModal({
           <label style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', cursor: 'pointer', userSelect: 'none' }}>
             <input type="checkbox" checked={formData.paused} onChange={e => setFormData({ ...formData, paused: e.target.checked })} style={{ width: 16, height: 16 }} />
             <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>Pause this reminder</span>
+          </label>
+        )}
+        {editMode && formData.paused && (
+          <label style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+            Resume automatically in (leave empty to pause until you resume it)
+            <input
+              type="month"
+              min={monthsAhead(1)}
+              value={formData.resume_month || ''}
+              onChange={e => setFormData({ ...formData, resume_month: e.target.value })}
+              aria-label="Resume month"
+            />
           </label>
         )}
 

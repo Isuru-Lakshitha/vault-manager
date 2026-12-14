@@ -5,6 +5,7 @@ import Modal from './Modal';
 import { formatCurrency, haptic } from '../utils/format';
 import getCategoryEmoji from '../utils/categoryEmoji';
 import { toYMD, todayYMD } from '../utils/dates';
+import { isRulePausedInMonth } from '../utils/recurringDue';
 
 export default function FinancialCalendar({
   isOpen,
@@ -89,7 +90,7 @@ export default function FinancialCalendar({
     // 3. Recurring rules (projected for this month)
     const viewMonthKey = `${year}-${String(month + 1).padStart(2, '0')}`;
     (recurringRules || []).forEach(r => {
-      if (!r || r.paused || r.last_applied_month === viewMonthKey) return;
+      if (!r || isRulePausedInMonth(r, viewMonthKey) || r.last_applied_month === viewMonthKey) return;
       const dayNum = Math.min(daysInMonth, Math.max(1, parseInt(r.day_of_month || 1, 10)));
       const dStr = `${viewMonthKey}-${String(dayNum).padStart(2, '0')}`;
       if (!dayMap[dStr]) dayMap[dStr] = { income: 0, expense: 0, items: [] };

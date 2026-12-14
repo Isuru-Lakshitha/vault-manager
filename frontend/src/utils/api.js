@@ -10,7 +10,7 @@ import { addMoney, subMoney } from './money.js';
 import { db, auth } from './firebase';
 import { collection, doc, getDocs, getDocsFromServer, getDoc, setDoc, addDoc, updateDoc, deleteDoc, query, where, runTransaction, writeBatch, serverTimestamp, onSnapshot, deleteField } from "firebase/firestore";
 import { executeRulesOnTransaction, DEFAULT_RULES } from './rulesEngine';
-import { pendingRecurringRules } from './recurringDue.js';
+import { pendingRecurringRules, isRulePausedInMonth } from './recurringDue.js';
 export { pendingRecurringRules };
 import { todayYMD } from './dates';
 import { formatCurrency, getCurrency } from './format';
@@ -818,7 +818,7 @@ export const payRecurringRule = async (rule, paymentData = {}) => {
     const snap = await txn.get(ruleRef);
     if (!snap.exists() || snap.data().uid !== uid) throw new Error('Recurring payment not found');
     const current = snap.data();
-    if (current.paused) throw new Error('Resume this recurring payment first');
+    if (isRulePausedInMonth(current, todayYMD().slice(0, 7))) throw new Error('Resume this recurring payment first');
 
     const amount = Number(paymentData.amount ?? current.amount);
     const type = current.loan_id ? 'Loan Payment' : current.type || 'Expense';

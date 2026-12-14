@@ -101,6 +101,7 @@ rules_version = '2';
 //    - frequency: string - "Monthly", "Weekly", "Yearly"
 //    - day_of_month: number - Target execution day
 //    - paused: bool (optional) - Pause toggle
+//    - resume_month: string (optional) - YYYY-MM; a paused rule is active again from this month
 //    - last_applied_month: string (optional) - Last generated month (YYYY-MM)
 //
 // 10. net_worth_history/{historyId} & net_worth_snapshots/{snapshotId}

@@ -1,5 +1,6 @@
 // Pure alert computation + per-user dismiss/snooze persistence for AlertCenter.
 // No Firebase/React imports so it can be unit-tested directly.
+import { isRulePausedInMonth } from './recurringDue.js';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 export const BACKUP_DAYS_KEY = 'vm_backup_reminder_days';
@@ -90,7 +91,7 @@ export function computeRecurringAlerts({ recurring = [], now = new Date(), windo
   const seen = new Set();
   const rows = [];
   for (const r of recurring || []) {
-    if (!r || r.paused || r.last_applied_month === month) continue;
+    if (!r || isRulePausedInMonth(r, month) || r.last_applied_month === month) continue;
     const isFlexible = (r.schedule_mode || (r.day_of_month ? 'fixed' : 'flexible')) === 'flexible';
     const dom = parseInt(r.day_of_month, 10);
     if (isFlexible || !Number.isFinite(dom) || dom < 1 || dom > 31) continue;

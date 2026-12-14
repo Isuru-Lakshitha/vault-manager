@@ -7,6 +7,7 @@ import { advanceBill } from '../utils/billSchedule';
 import { convertCurrency, formatCurrency, getCurrency, haptic } from '../utils/format';
 import toast from 'react-hot-toast';
 import { toYMD, todayYMD } from '../utils/dates';
+import { isRulePausedInMonth } from '../utils/recurringDue';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -172,7 +173,7 @@ export default function CashFlowCalendarModal({ isOpen, onClose }) {
 
     const viewMonthStr = `${year}-${String(month + 1).padStart(2, '0')}`;
     const lastDayOfViewMonth = new Date(year, month + 1, 0).getDate();
-    const activeRecurring = (recurring || []).filter(r => r && !r.paused);
+    const activeRecurring = (recurring || []).filter(r => r && !isRulePausedInMonth(r, viewMonthStr));
     const linkedLoanIds = new Set(activeRecurring.map(r => r.loan_id ? String(r.loan_id) : null).filter(Boolean));
 
     // 3. Loans (estimate monthly interest / installment on 25th or due_day, skipping months already paid or linked to recurring)
