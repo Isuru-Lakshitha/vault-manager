@@ -205,6 +205,17 @@ test('links to other records must be null, a string or a whole number', async ()
  await setDoc(doc(alice, 'recurring_transactions', account('okrec')), { uid: 'alice', name: 'Rent', type: 'Expense', amount: 10, from_account_id: account('bank'), to_account_id: null });
 });
 
+test('recurring pause fields: paused is true/false, resume_month is YYYY-MM or null', async () => {
+ const rec = { uid: 'alice', name: 'Gym', type: 'Expense', amount: 10, from_account_id: null, to_account_id: null };
+ await setDoc(doc(alice, 'recurring_transactions', account('pause-ok')), { ...rec, paused: true, resume_month: '2027-02' });
+ await setDoc(doc(alice, 'recurring_transactions', account('pause-null')), { ...rec, paused: false, resume_month: null });
+ await setDoc(doc(alice, 'recurring_transactions', account('pause-none')), rec);
+ for (const bad of ['2027-13', '2027-2', 'soon', 202702, true]) {
+  await denied(setDoc(doc(alice, 'recurring_transactions', account('pause-bad')), { ...rec, paused: true, resume_month: bad }));
+ }
+ await denied(setDoc(doc(alice, 'recurring_transactions', account('pause-bad2')), { ...rec, paused: 'yes' }));
+});
+
 test('net_worth_history docs must look like snapshots', async () => {
  await setDoc(doc(alice, 'net_worth_history', account('nwh')), { uid: 'alice', date: '2026-12-01', netWorth: 1, assets: 2, liabilities: 1 });
  await denied(setDoc(doc(alice, 'net_worth_history', account('nwh-bad')), { uid: 'alice', date: '2026-12-01', netWorth: 'lots', assets: 2, liabilities: 1 }));

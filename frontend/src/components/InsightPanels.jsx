@@ -3,6 +3,7 @@ import { formatCurrency, getCurrency } from '../utils/format';
 import { baseConverter, readCachedRates } from '../utils/balanceSheet';
 import { addMoney } from '../utils/money';
 import getCategoryEmoji from '../utils/categoryEmoji';
+import { isRulePausedNow } from '../utils/recurringDue';
 import '../styles/insights.css';
 
 const ymd = (d) => String(d || '').slice(0, 10);
@@ -333,7 +334,7 @@ const monthlyRuleAmt = (r) => {
 /** Recurring: cycle completion progress + fixed vs. variable commitment split. */
 export function InsightRecurring({ rules, currentMonth }) {
   const data = useMemo(() => {
-    const list = (Array.isArray(rules) ? rules : []).filter((r) => !r.paused && ['Expense', 'Loan Payment'].includes(r.type));
+    const list = (Array.isArray(rules) ? rules : []).filter((r) => !isRulePausedNow(r) && ['Expense', 'Loan Payment'].includes(r.type));
     if (!list.length) return null;
     const paid = list.filter((r) => r.last_applied_month === currentMonth);
     const unpaid = list.filter((r) => r.last_applied_month !== currentMonth);

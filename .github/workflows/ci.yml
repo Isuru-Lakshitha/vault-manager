@@ -123,13 +123,13 @@ jobs:
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Install dependencies
         run: npm ci --prefix frontend
 
       - name: Run rule tests against the local emulator (demo project, never production)
-        run: npx --yes firebase-tools emulators:exec --only firestore --project demo-money-manager "npm --prefix frontend run test:rules"
+        run: npm --prefix frontend run test:rules:emulator
 
   lighthouse:
     name: Lighthouse (desktop + slow phone)

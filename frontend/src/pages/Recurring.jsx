@@ -3,6 +3,10 @@ import { removeItemWithUndo, itemLabel } from '../components/undoToast';
 import { PageHeader, Button, EmptyState } from '../components/ui';
 import LoanReminderModal from './recurring/LoanReminderModal';
 import PayReminderModal from './recurring/PayReminderModal';
+import PauseReminderModal from './recurring/PauseReminderModal';
+import { isRulePausedInMonth, activeResumeMonth, formatResumeMonth, validResumeMonth, rulesBackInMonth } from '../utils/recurringDue';
+
+const RESUMED_SEEN_KEY = 'mm_resumed_reminders_seen';
 import MoreSection from '../components/MoreSection';
 import { useState, useEffect, useMemo } from 'react';
 import { InsightRecurring } from '../components/InsightPanels';
@@ -71,6 +75,7 @@ const Recurring = () => {
   const [rules, setRules] = useState(() => getCache('recurring') || []);
   const [accounts, setAccounts] = useState(() => getCache('accounts') || []);
   const [loans, setLoans] = useState(() => getCache('loans') || []);
+  const [pauseRule, setPauseRule] = useState(null); // rule the Pause chooser is open for
   const [goals, setGoals] = useState(() => getCache('goals') || []);
   const [bills, setBills] = useState(() => getCache('bills') || []);
   const [creditCards, setCreditCards] = useState(() => getCache('credit_cards') || []);
@@ -152,8 +157,22 @@ const Recurring = () => {
   useEffect(() => { load(!!getCache('recurring')); }, []);
   useLiveData(() => load(true));
   // Android: ask once about reminders when there are active rules (no-op on the web).
-  const hasActiveRule = rules.some(r => !r.paused);
+  const hasActiveRule = rules.some(r => !isRulePausedInMonth(r, currentMonth) || activeResumeMonth(r));
   useEffect(() => { if (hasActiveRule) askForRemindersOnce(); }, [hasActiveRule]);
+  // A timed pause that ends this month: say so once ("Gym is back this month").
+  useEffect(() => {
+    const back = rulesBackInMonth(rules, currentMonth);
+    if (back.length === 0) return;
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(RESUMED_SEEN_KEY) || '[]'); } catch { seen = []; }
+    if (!Array.isArray(seen)) seen = [];
+    const fresh = back.filter(r => !seen.includes(`${r.id}:${currentMonth}`));
+    if (fresh.length === 0) return;
+    const names = fresh.map(r => r.name || r.category || 'A reminder');
+    toast(names.length === 1 ? `${names[0]} is back this month` : `${names.length} paused reminders are back this month`, { icon: '▶️' });
+    const keep = seen.filter(k => typeof k === 'string' && k.endsWith(`:${currentMonth}`));
+    try { localStorage.setItem(RESUMED_SEEN_KEY, JSON.stringify([...keep, ...fresh.map(r => `${r.id}:${currentMonth}`)])); } catch { /* storage full or blocked */ }
+  }, [rules, currentMonth]);
 
   const load = async (silent) => {
     try {
@@ -377,7 +396,8 @@ const Recurring = () => {
       notes: rule.notes || '',
       from_account_id: rType === 'Income' ? '' : (rule.from_account_id ?? ''),
       to_account_id: ['Income', 'Transfer'].includes(rType) ? (rule.to_account_id ?? '') : '',
-      paused: Boolean(rule.paused),
+      paused: isRulePausedInMonth(rule, currentMonth),
+      resume_month: activeResumeMonth(rule) || '',
     });
     setIsModalOpen(true);
   };
@@ -398,6 +418,10 @@ const Recurring = () => {
         return;
       }
     }
+    if (formData.paused && formData.resume_month && !(validResumeMonth(formData.resume_month) && formData.resume_month > currentMonth)) {
+      toast.error('Pick a resume month after this month, or leave it empty');
+      return;
+    }
     try {
       const isFlexible = formData.schedule_mode === 'flexible';
       const targetLastAppliedMonth = formData.start_next_month ? currentMonth : null;
@@ -416,6 +440,8 @@ const Recurring = () => {
         from_account_id: formData.type === 'Income' ? null : (formData.from_account_id || null),
         to_account_id: ['Income', 'Transfer'].includes(formData.type) ? (formData.to_account_id || null) : null,
         last_applied_month: targetLastAppliedMonth,
+        paused: Boolean(formData.paused),
+        resume_month: formData.paused && formData.resume_month ? formData.resume_month : null,
       };
       if (editMode) {
         await updateRecurringTransaction(currentId, data);
@@ -466,7 +492,7 @@ const Recurring = () => {
   // 1-Tap Bulk: Mark ALL current month recurring rules & Gold Loans as Already Paid (Start All Next Month)
   const handleMarkAllStartNextMonth = async () => {
     try {
-      const unpaidRules = rules.filter(r => !r.paused && r.last_applied_month !== currentMonth);
+      const unpaidRules = rules.filter(r => !isRulePausedInMonth(r, currentMonth) && r.last_applied_month !== currentMonth);
       const unpaidLoans = (safeToSpendData.loanItems || []).filter(l => !l.isPaidThisMonth);
       await Promise.all([
         ...unpaidRules.map(r => updateRecurringTransaction(r.id, {
@@ -489,7 +515,7 @@ const Recurring = () => {
   // 1-Tap Bulk Reset: Mark ALL active recurring rules as Unpaid / Due This Month
   const handleResetMonthCycle = async () => {
     try {
-      const paidRules = rules.filter(r => !r.paused && r.last_applied_month === currentMonth);
+      const paidRules = rules.filter(r => !isRulePausedInMonth(r, currentMonth) && r.last_applied_month === currentMonth);
       if (paidRules.length === 0) {
         toast('All active reminders are already marked as Due This Month');
         return;
@@ -544,11 +570,13 @@ const Recurring = () => {
   const handleBatchTogglePause = async () => {
     const targets = rules.filter(r => selectedIds.includes(String(r.id)));
     if (targets.length === 0) return;
-    const shouldPause = targets.some(r => !r.paused);
+    const shouldPause = targets.some(r => !isRulePausedInMonth(r, currentMonth));
     try {
-      await Promise.all(targets.map(r => updateRecurringTransaction(r.id, { paused: shouldPause })));
+      // Pausing leaves already-paused rules (and their resume month) as they are.
+      const changing = shouldPause ? targets.filter(r => !isRulePausedInMonth(r, currentMonth)) : targets;
+      await Promise.all(changing.map(r => updateRecurringTransaction(r.id, { paused: shouldPause, resume_month: null })));
       haptic();
-      toast.success(`${shouldPause ? 'Paused' : 'Resumed'} ${targets.length} reminder${targets.length === 1 ? '' : 's'}`);
+      toast.success(`${shouldPause ? 'Paused' : 'Resumed'} ${changing.length} reminder${changing.length === 1 ? '' : 's'}`);
       setSelectedIds([]);
       load(true);
     } catch (err) {
@@ -713,13 +741,31 @@ const Recurring = () => {
     }
   };
 
+  // Pause opens a chooser (until a month, or until resumed); Resume is one tap.
   const togglePause = async (rule) => {
+    if (!isRulePausedInMonth(rule, currentMonth)) {
+      setPauseRule(rule);
+      return;
+    }
     try {
-      await updateRecurringTransaction(rule.id, { paused: !rule.paused });
-      toast.success(rule.paused ? `${rule.name || rule.category} resumed` : `${rule.name || rule.category} paused`);
+      await updateRecurringTransaction(rule.id, { paused: false, resume_month: null });
+      toast.success(`${rule.name || rule.category} resumed`);
       load(true);
     } catch (err) {
       toast.error(err?.message || 'Failed to update');
+    }
+  };
+  const confirmPause = async (rule, resumeMonth) => {
+    try {
+      await updateRecurringTransaction(rule.id, { paused: true, resume_month: resumeMonth || null });
+      haptic();
+      toast.success(resumeMonth
+        ? `${rule.name || rule.category} paused until ${formatResumeMonth(resumeMonth)}`
+        : `${rule.name || rule.category} paused`);
+      setPauseRule(null);
+      load(true);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to pause');
     }
   };
 
@@ -737,8 +783,10 @@ const Recurring = () => {
     });
   };
 
-  const activeRules = rules.filter(r => !r.paused);
-  const pausedRules = rules.filter(r => r.paused);
+  const activeRules = rules.filter(r => !isRulePausedInMonth(r, currentMonth));
+  // Soonest resume first; "until resumed" ones last.
+  const pausedRules = rules.filter(r => isRulePausedInMonth(r, currentMonth))
+    .sort((a, b) => (activeResumeMonth(a) || '9999-99').localeCompare(activeResumeMonth(b) || '9999-99'));
 
   // Cycle Settlement Telemetry (Paid vs Unpaid Breakdown)
   const cycleStats = useMemo(() => {
@@ -880,7 +928,7 @@ const Recurring = () => {
 
   const unpaidBills = useMemo(() => (bills || []).filter(b => !b.paid), [bills]);
 
-  const ruleCardProps = { accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, toggleRulePaidThisMonth, toggleSelectRule, transactions };
+  const ruleCardProps = { accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, changePause: setPauseRule, toggleRulePaidThisMonth, toggleSelectRule, transactions };
 
   return (
     <PageWrapper>
@@ -1705,6 +1753,8 @@ const Recurring = () => {
         }}
         onTogglePause={togglePause}
       />
+
+      <PauseReminderModal rule={pauseRule} onClose={() => setPauseRule(null)} onConfirm={confirmPause} />
     </PageWrapper>
   );
 };

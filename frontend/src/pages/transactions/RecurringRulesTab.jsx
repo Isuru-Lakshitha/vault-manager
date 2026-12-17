@@ -2,7 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { Repeat, Trash2 } from 'lucide-react';
 import getCategoryEmoji from '../../utils/categoryEmoji';
 import { formatCurrency } from '../../utils/format';
-import { todayYMD } from '../../utils/dates';
+import { todayYMD, toYMD } from '../../utils/dates';
+import { isRulePausedNow, isRulePausedInMonth, activeResumeMonth, formatResumeMonth, validResumeMonth } from '../../utils/recurringDue';
 import { TYPE_COLOR } from './constants';
 
 // Transactions → "Recurring Rules" tab: rule list and the next-30-days timeline.
@@ -50,8 +51,8 @@ export default function RecurringRulesTab({ rules, onDelete }) {
                   <div style={{ flex:1, minWidth:180 }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', flexWrap:'wrap' }}>
                       <span style={{ fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{rule.name || rule.category || rule.type}</span>
-                      {rule.paused ? (
-                        <span style={{ fontSize:'0.66rem', padding:'0.12rem 0.45rem', borderRadius:999, background:'rgba(148,163,184,0.12)', color:'#94a3b8', fontWeight:600 }}>Paused</span>
+                      {isRulePausedNow(rule) ? (
+                        <span style={{ fontSize:'0.66rem', padding:'0.12rem 0.45rem', borderRadius:999, background:'rgba(148,163,184,0.12)', color:'#94a3b8', fontWeight:600 }}>{activeResumeMonth(rule) ? `Paused · resumes ${formatResumeMonth(activeResumeMonth(rule))}` : 'Paused'}</span>
                       ) : isPaidThisMonth ? (
                         <span style={{ fontSize:'0.66rem', padding:'0.12rem 0.45rem', borderRadius:999, background:'rgba(74,222,128,0.12)', color:'var(--mm-success)', fontWeight:600 }}>✓ Paid this month</span>
                       ) : (
@@ -79,10 +80,10 @@ export default function RecurringRulesTab({ rules, onDelete }) {
               const currentMonth = todayYMD().slice(0, 7);
               const upcoming = [];
               rules.forEach(rule => {
-                if (rule.paused) return;
+                if (rule.paused && !validResumeMonth(rule.resume_month)) return; // paused with no end date
                 const isFlexible = rule.schedule_mode === 'flexible' || !rule.day_of_month;
                 if (isFlexible) {
-                  if (rule.last_applied_month !== currentMonth) {
+                  if (!isRulePausedInMonth(rule, currentMonth) && rule.last_applied_month !== currentMonth) {
                     upcoming.push({ ...rule, fireDate: today, diffDays: 0, isFlexible: true });
                   }
                   return;
@@ -91,6 +92,7 @@ export default function RecurringRulesTab({ rules, onDelete }) {
                 for (let mOffset = 0; mOffset <= 1; mOffset++) {
                   if (mOffset === 0 && rule.last_applied_month === currentMonth) continue;
                   const d = new Date(today.getFullYear(), today.getMonth() + mOffset, day);
+                  if (isRulePausedInMonth(rule, toYMD(d).slice(0, 7))) continue;
                   const diffDays = Math.ceil((d - today) / (1000*60*60*24));
                   if (diffDays >= 0 && diffDays <= 30) {
                     upcoming.push({ ...rule, fireDate: d, diffDays, isFlexible: false });

@@ -101,6 +101,7 @@ rules_version = '2';
 //    - frequency: string - "Monthly", "Weekly", "Yearly"
 //    - day_of_month: number - Target execution day
 //    - paused: bool (optional) - Pause toggle
+//    - resume_month: string (optional) - YYYY-MM; a paused rule is active again from this month
 //    - last_applied_month: string (optional) - Last generated month (YYYY-MM)
 //
 // 10. net_worth_history/{historyId} & net_worth_snapshots/{snapshotId}
@@ -457,7 +458,9 @@ service cloud.firestore {
         (named(d, 'name') || named(d, 'category') || named(d, 'notes')) && nonNegative(d.amount) && d.type in ['Income', 'Expense', 'Transfer', 'Loan Payment'] &&
         (sid == '' || ownsAccount(d.from_account_id)) &&
         (did == '' || ownsAccount(d.to_account_id)) &&
-        (lid == '' || ownsLoan(d.loan_id));
+        (lid == '' || ownsLoan(d.loan_id)) &&
+        d.get('paused', false) is bool &&
+        (d.get('resume_month', null) == null || (d.resume_month is string && d.resume_month.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')));
     }
     function validSystemConfig(d) {
       let a = d.get('announcement', null);

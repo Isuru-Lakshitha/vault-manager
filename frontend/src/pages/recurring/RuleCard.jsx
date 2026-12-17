@@ -3,10 +3,14 @@ import { Trash2, Edit2, Pause, Play, Zap, CheckSquare, Square, Check, X } from '
 import { formatCurrency, haptic } from '../../utils/format';
 import getCategoryEmoji from '../../utils/categoryEmoji';
 import { freqLabel, getRuleEffectiveAmount, freqMonthly, getRuleUrgency } from '../recurring/model';
+import { isRulePausedInMonth, activeResumeMonth, formatResumeMonth } from '../../utils/recurringDue';
 
 // One recurring rule: amount, schedule, urgency, 6-month bars and actions.
-export default function RuleCard({ rule, idx, accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, toggleRulePaidThisMonth, toggleSelectRule, transactions }) {
+export default function RuleCard({ rule, idx, accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, changePause, toggleRulePaidThisMonth, toggleSelectRule, transactions }) {
   const isPaidThisMonth = rule.last_applied_month === currentMonth;
+  // Paused this month (a timed pause that has ended counts as active again).
+  const isPaused = isRulePausedInMonth(rule, currentMonth);
+  const resumeMonth = activeResumeMonth(rule);
   const isFlexible = (r => (r.schedule_mode || (r.day_of_month ? 'fixed' : 'flexible')) === 'flexible')(rule);
   const effectiveAmt = getRuleEffectiveAmount(rule);
   const monthly = freqMonthly(rule);
@@ -66,7 +70,7 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
       key={rule.id}
       layout
       initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: rule.paused ? 0.58 : 1, y: 0 }}
+      animate={{ opacity: isPaused ? 0.58 : 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.22, delay: Math.min(idx * 0.025, 0.2) }}
       whileHover={{ y: -2 }}
@@ -83,11 +87,11 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
         padding: '0.95rem 1.15rem',
         background: isSelected
           ? 'rgba(91, 141, 239, 0.09)'
-          : rule.paused
+          : isPaused
             ? 'var(--mm-bg-surface, rgba(255,255,255,0.02))'
             : urgency.cardBg,
-        border: `1px solid ${isSelected ? 'rgba(91, 141, 239, 0.45)' : rule.paused ? 'var(--mm-border, rgba(255,255,255,0.08))' : urgency.cardBorder}`,
-        borderLeft: `4px solid ${rule.paused ? '#64748b' : urgency.accentColor}`,
+        border: `1px solid ${isSelected ? 'rgba(91, 141, 239, 0.45)' : isPaused ? 'var(--mm-border, rgba(255,255,255,0.08))' : urgency.cardBorder}`,
+        borderLeft: `4px solid ${isPaused ? '#64748b' : urgency.accentColor}`,
         borderRadius: 14,
         gap: '0.85rem',
         boxShadow: isPaidThisMonth
@@ -136,7 +140,7 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
           flexShrink: 0,
         }}>
           {isLoan ? '🪙' : getCategoryEmoji(rule.category)}
-          {!rule.paused && (
+          {!isPaused && (
             <span
               style={{
                 position: 'absolute',
@@ -168,13 +172,13 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
               fontWeight: 700,
               fontSize: '0.95rem',
               color: 'var(--text-primary)',
-              textDecoration: rule.paused ? 'line-through' : 'none',
+              textDecoration: isPaused ? 'line-through' : 'none',
             }}>
               {rule.name || rule.category}
             </span>
 
             {/* High-Contrast Paid vs. Unpaid Status Stamp */}
-            {!rule.paused ? (
+            {!isPaused ? (
               <span style={{
                 fontSize: '0.68rem',
                 fontWeight: 700,
@@ -191,9 +195,15 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
                 {urgency.label}
               </span>
             ) : (
-              <span style={{ fontSize: '0.64rem', fontWeight: 600, color: 'var(--text-muted)', border: '1px solid var(--mm-border)', borderRadius: 999, padding: '2px 8px' }}>
-                ⏸ PAUSED
-              </span>
+              <button
+                type="button"
+                title="Change when it resumes"
+                aria-label={`${resumeMonth ? `Paused, resumes ${formatResumeMonth(resumeMonth)}` : 'Paused'}: change when ${rule.name || rule.category || 'this reminder'} resumes`}
+                onClick={(e) => { e.stopPropagation(); changePause?.(rule); }}
+                style={{ fontSize: '0.64rem', fontWeight: 600, color: 'var(--text-muted)', background: 'transparent', border: '1px solid var(--mm-border)', borderRadius: 999, padding: '2px 8px', cursor: 'pointer', fontFamily: 'inherit' }}
+              >
+                {resumeMonth ? `⏸ PAUSED · RESUMES ${formatResumeMonth(resumeMonth).toUpperCase()}` : '⏸ PAUSED'}
+              </button>
             )}
 
             {rule.is_variable && (
@@ -397,7 +407,7 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
           )}
         </div>
 
-        {!rule.paused && (
+        {!isPaused && (
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
               type="button"
@@ -453,13 +463,14 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
         <div style={{ display: 'flex', gap: '0.2rem', flexShrink: 0 }}>
           <button
             className="icon-btn"
-            title={rule.paused ? 'Resume' : 'Pause'}
+            title={isPaused ? 'Resume now' : 'Pause…'}
+            aria-label={isPaused ? 'Resume reminder now' : 'Pause reminder'}
             onClick={(e) => {
               e.stopPropagation();
               togglePause(rule);
             }}
           >
-            {rule.paused ? <Play size={14} /> : <Pause size={14} />}
+            {isPaused ? <Play size={14} /> : <Pause size={14} />}
           </button>
           <button
             className="icon-btn"

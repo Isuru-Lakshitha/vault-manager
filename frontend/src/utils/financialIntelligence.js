@@ -8,6 +8,7 @@
 
 import { convertCurrency } from './format.js';
 import { isInternalMove } from './ledgerReporting.js';
+import { isRulePausedNow } from './recurringDue.js';
 
 const parseLocalYMD = (str) => {
   if (!str) return null;
@@ -66,7 +67,7 @@ export function calculateSafeToSpend({
   const daysRemainingAfterToday = Math.max(1, lastDayOfMonth - today.getDate());
 
   // 2. Recurring Payments (Fixed Date + Flexible "No Fixed Date" + Variable Amount with Rolling Average)
-  const activeRecurringRules = (recurringRules || []).filter(r => r && !r.paused);
+  const activeRecurringRules = (recurringRules || []).filter(r => r && !isRulePausedNow(r, today));
   const expenseRecurringRules = activeRecurringRules.filter(r => r.type !== 'Income' && r.type !== 'Transfer');
   const incomeRecurringRules = activeRecurringRules.filter(r => r.type === 'Income');
 

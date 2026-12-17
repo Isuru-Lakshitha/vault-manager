@@ -25,6 +25,7 @@ import CategoriesTab from './analytics/CategoriesTab';
 import TrendsTab from './analytics/TrendsTab';
 import CashflowTab from './analytics/CashflowTab';
 import { isInternalMove } from '../utils/ledgerReporting.js';
+import { isRulePausedInMonth, validResumeMonth } from '../utils/recurringDue.js';
 import { saveFile, saveWorkbook } from '../utils/saveFile';
 
 const COLORS = ['#4ade80','#818cf8','#a78bfa','#f472b6','#fb923c','#fbbf24','#38bdf8','#14b8a6','#e879f9','#f87171'];
@@ -113,9 +114,11 @@ const buildDailyForecast = (startBalance, bills, recurringTxs, loans = [], baseC
   const points = [];
   let balance = startBalance;
 
-  const activeRecurring = (recurringTxs || []).filter(r => r && !r.paused);
-  const linkedLoanIds = new Set(activeRecurring.map(r => r.loan_id ? String(r.loan_id) : null).filter(Boolean));
-  const unlinkedActiveLoans = (loans || []).filter(l => (l.status || 'Active') === 'Active' && !linkedLoanIds.has(String(l.id)));
+  // Temporarily paused rules stay in; each month below checks its own pause.
+  const activeRecurring = (recurringTxs || []).filter(r => r && !(r.paused && !validResumeMonth(r.resume_month)));
+  // A loan is covered by its recurring rule in any month that rule is not paused.
+  const isLoanLinked = (l, mk) => activeRecurring.some(r => r.loan_id && String(r.loan_id) === String(l.id) && !isRulePausedInMonth(r, mk));
+  const unlinkedActiveLoans = (loans || []).filter(l => (l.status || 'Active') === 'Active');
 
   const getRuleDom = (r, isCurMonth, lastDayOfMo) => {
     let targetDom = parseInt(r.day_of_month, 10) || 0;
@@ -143,7 +146,7 @@ const buildDailyForecast = (startBalance, bills, recurringTxs, loans = [], baseC
 
     // Apply recurring transactions due on this day-of-month (skipping months already marked paid)
     activeRecurring.forEach(r => {
-      if (r.last_applied_month === monthKey || r.type === 'Transfer') return;
+      if (isRulePausedInMonth(r, monthKey) || r.last_applied_month === monthKey || r.type === 'Transfer') return;
       const ruleDom = getRuleDom(r, isCurMonth, lastDayOfMo);
       if (ruleDom === dom) {
         const amt = toBaseAmt(parseFloat(r.avg_amount || r.amount) || 0, r.currency, baseCurrency, rates);
@@ -154,7 +157,7 @@ const buildDailyForecast = (startBalance, bills, recurringTxs, loans = [], baseC
 
     // Apply unlinked active Gold Loans (monthly interest or target payment)
     unlinkedActiveLoans.forEach(l => {
-      if (l.last_paid_month === monthKey) return;
+      if (isLoanLinked(l, monthKey) || l.last_paid_month === monthKey) return;
       const loanDom = isCurMonth && 25 < todayDom ? lastDayOfMo : Math.min(25, lastDayOfMo);
       if (loanDom === dom) {
         const p = toBaseAmt(parseFloat(l.principal_amount) || 0, l.currency, baseCurrency, rates);

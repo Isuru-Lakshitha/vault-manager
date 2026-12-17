@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 
 // Three.js coin stacks (own chunk, loaded with the Dashboard).
 import { isLiteEffects } from '../../utils/perfMode';
+import { isRulePausedNow } from '../../utils/recurringDue';
 const CoinStacksScene = lazy(() => import('../../three/CoinStacksScene'));
 
 // Tiny net-worth trend line as plain SVG: the charting library (~466 KB) is no
@@ -152,7 +153,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
         {/* 2.5 Monthly Reminders Settlement Checklist (Paid vs. Due At-a-Glance) */}
         {(() => {
           const curMonth = todayYMD().slice(0, 7);
-          const activeRec = (recurringRules || []).filter(r => !r.paused);
+          const activeRec = (recurringRules || []).filter(r => !isRulePausedNow(r));
           if (activeRec.length === 0) return null;
           const paidRec = activeRec.filter(r => r.last_applied_month === curMonth);
           const unpaidRec = activeRec

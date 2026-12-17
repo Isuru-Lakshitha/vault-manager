@@ -12,6 +12,8 @@
 //    the app re-plans every time it opens or the data changes.
 //  - Amounts are left out on purpose: notifications show on the lock screen.
 
+import { validResumeMonth } from './recurringDue.js';
+
 export const REMINDER_HOUR = 9;
 export const WINDOW_DAYS = 45;
 export const MAX_REMINDERS = 50;
@@ -63,8 +65,11 @@ const remindersFor = ({ key, name, dueYMD, route, verb }) => {
 };
 
 // Next date a monthly fixed-day rule is due, as [y, m, d], or null.
+// A rule paused until a later month (resume_month) is due in that month.
 export const nextRuleDate = (rule, now) => {
-  if (!rule || rule.paused) return null;
+  if (!rule) return null;
+  const resume = rule.paused ? validResumeMonth(rule.resume_month) : null;
+  if (rule.paused && !resume) return null;
   if (rule.frequency && rule.frequency !== 'Monthly') return null;
   if (rule.schedule_mode === 'flexible') return null;
   const dom = parseInt(rule.day_of_month, 10);
@@ -81,6 +86,8 @@ export const nextRuleDate = (rule, now) => {
   // Paid ahead (marked for a later month): skip past that month too.
   const applied = typeof rule.last_applied_month === 'string' ? rule.last_applied_month : '';
   for (let i = 0; i < 24 && applied >= `${y}-${pad(m)}`; i++) next();
+  // Temporarily paused: skip the months before it resumes.
+  for (let i = 0; i < 1200 && resume && `${y}-${pad(m)}` < resume; i++) next();
   return [y, m, clamp(y, m)];
 };
 
