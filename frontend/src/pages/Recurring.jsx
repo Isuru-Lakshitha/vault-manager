@@ -560,7 +560,7 @@ const Recurring = () => {
       const changing = shouldPause ? targets.filter(r => !isRulePausedInMonth(r, currentMonth)) : targets;
       await Promise.all(changing.map(r => updateRecurringTransaction(r.id, { paused: shouldPause, resume_month: null })));
       haptic();
-      toast.success(`${shouldPause ? 'Paused' : 'Resumed'} ${targets.length} reminder${targets.length === 1 ? '' : 's'}`);
+      toast.success(`${shouldPause ? 'Paused' : 'Resumed'} ${changing.length} reminder${changing.length === 1 ? '' : 's'}`);
       setSelectedIds([]);
       load(true);
     } catch (err) {
