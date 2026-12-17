@@ -70,3 +70,15 @@ test('computeRecurringAlerts stays quiet for a month that is paused', () => {
   assert.equal(alerts.length, 1);
   assert.match(alerts[0].title, /Rent/);
 });
+
+test('rulesBackInMonth finds timed pauses that end in that month only', async () => {
+  const { rulesBackInMonth } = await import('../src/utils/recurringDue.js');
+  const rules = [
+    { id: 'a', paused: true, resume_month: '2027-01' },
+    { id: 'b', paused: true, resume_month: '2027-02' },
+    { id: 'c', paused: true },
+    { id: 'd', paused: false, resume_month: '2027-01' },
+  ];
+  assert.deepEqual(rulesBackInMonth(rules, '2027-01').map(r => r.id), ['a']);
+  assert.deepEqual(rulesBackInMonth(null, '2027-01'), []);
+});

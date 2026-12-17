@@ -25,6 +25,10 @@ export const activeResumeMonth = (rule, now = new Date()) => {
   return resume && resume > localMonth(now) ? resume : null;
 };
 
+/** Rules whose timed pause ends in `monthKey` (they are back that month). */
+export const rulesBackInMonth = (rules, monthKey) =>
+  (rules || []).filter(r => r && r.paused && validResumeMonth(r.resume_month) === monthKey);
+
 /** 'YYYY-MM' that is `n` months after `now`'s month. */
 export const monthsAhead = (n, now = new Date()) => localMonth(new Date(now.getFullYear(), now.getMonth() + n, 1));
 

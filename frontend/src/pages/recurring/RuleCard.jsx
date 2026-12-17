@@ -6,7 +6,7 @@ import { freqLabel, getRuleEffectiveAmount, freqMonthly, getRuleUrgency } from '
 import { isRulePausedInMonth, activeResumeMonth, formatResumeMonth } from '../../utils/recurringDue';
 
 // One recurring rule: amount, schedule, urgency, 6-month bars and actions.
-export default function RuleCard({ rule, idx, accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, toggleRulePaidThisMonth, toggleSelectRule, transactions }) {
+export default function RuleCard({ rule, idx, accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, changePause, toggleRulePaidThisMonth, toggleSelectRule, transactions }) {
   const isPaidThisMonth = rule.last_applied_month === currentMonth;
   // Paused this month (a timed pause that has ended counts as active again).
   const isPaused = isRulePausedInMonth(rule, currentMonth);
@@ -195,9 +195,15 @@ export default function RuleCard({ rule, idx, accounts, currentMonth, editingEst
                 {urgency.label}
               </span>
             ) : (
-              <span style={{ fontSize: '0.64rem', fontWeight: 600, color: 'var(--text-muted)', border: '1px solid var(--mm-border)', borderRadius: 999, padding: '2px 8px' }}>
+              <button
+                type="button"
+                title="Change when it resumes"
+                aria-label={`${resumeMonth ? `Paused, resumes ${formatResumeMonth(resumeMonth)}` : 'Paused'}: change when ${rule.name || rule.category || 'this reminder'} resumes`}
+                onClick={(e) => { e.stopPropagation(); changePause?.(rule); }}
+                style={{ fontSize: '0.64rem', fontWeight: 600, color: 'var(--text-muted)', background: 'transparent', border: '1px solid var(--mm-border)', borderRadius: 999, padding: '2px 8px', cursor: 'pointer', fontFamily: 'inherit' }}
+              >
                 {resumeMonth ? `⏸ PAUSED · RESUMES ${formatResumeMonth(resumeMonth).toUpperCase()}` : '⏸ PAUSED'}
-              </span>
+              </button>
             )}
 
             {rule.is_variable && (

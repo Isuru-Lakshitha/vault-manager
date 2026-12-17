@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pause } from 'lucide-react';
 import Modal from '../../components/Modal';
-import { monthsAhead, formatResumeMonth, validResumeMonth } from '../../utils/recurringDue';
+import { monthsAhead, formatResumeMonth, validResumeMonth, isRulePausedNow } from '../../utils/recurringDue';
 
 // Recurring → Pause: pause a reminder until a chosen month (it resumes on its
 // own) or until the user resumes it. Months before the resume month are
@@ -29,7 +29,7 @@ export default function PauseReminderModal({ rule, onClose, onConfirm }) {
   const name = rule?.name || rule?.category || 'reminder';
 
   return (
-    <Modal isOpen={!!rule} onClose={onClose} title={`Pause: ${name}`}>
+    <Modal isOpen={!!rule} onClose={onClose} title={`${isRulePausedNow(rule) ? 'Change pause' : 'Pause'}: ${name}`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
         <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', lineHeight: 1.45 }}>
           Skip this reminder for a while. Skipped months are not shown as due and send no alerts.

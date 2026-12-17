@@ -4,7 +4,9 @@ import { PageHeader, Button, EmptyState } from '../components/ui';
 import LoanReminderModal from './recurring/LoanReminderModal';
 import PayReminderModal from './recurring/PayReminderModal';
 import PauseReminderModal from './recurring/PauseReminderModal';
-import { isRulePausedInMonth, activeResumeMonth, formatResumeMonth, validResumeMonth } from '../utils/recurringDue';
+import { isRulePausedInMonth, activeResumeMonth, formatResumeMonth, validResumeMonth, rulesBackInMonth } from '../utils/recurringDue';
+
+const RESUMED_SEEN_KEY = 'mm_resumed_reminders_seen';
 import MoreSection from '../components/MoreSection';
 import { useState, useEffect, useMemo } from 'react';
 import { InsightRecurring } from '../components/InsightPanels';
@@ -157,6 +159,20 @@ const Recurring = () => {
   // Android: ask once about reminders when there are active rules (no-op on the web).
   const hasActiveRule = rules.some(r => !isRulePausedInMonth(r, currentMonth) || activeResumeMonth(r));
   useEffect(() => { if (hasActiveRule) askForRemindersOnce(); }, [hasActiveRule]);
+  // A timed pause that ends this month: say so once ("Gym is back this month").
+  useEffect(() => {
+    const back = rulesBackInMonth(rules, currentMonth);
+    if (back.length === 0) return;
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(RESUMED_SEEN_KEY) || '[]'); } catch { seen = []; }
+    if (!Array.isArray(seen)) seen = [];
+    const fresh = back.filter(r => !seen.includes(`${r.id}:${currentMonth}`));
+    if (fresh.length === 0) return;
+    const names = fresh.map(r => r.name || r.category || 'A reminder');
+    toast(names.length === 1 ? `${names[0]} is back this month` : `${names.length} paused reminders are back this month`, { icon: '▶️' });
+    const keep = seen.filter(k => typeof k === 'string' && k.endsWith(`:${currentMonth}`));
+    try { localStorage.setItem(RESUMED_SEEN_KEY, JSON.stringify([...keep, ...fresh.map(r => `${r.id}:${currentMonth}`)])); } catch { /* storage full or blocked */ }
+  }, [rules, currentMonth]);
 
   const load = async (silent) => {
     try {
@@ -768,7 +784,9 @@ const Recurring = () => {
   };
 
   const activeRules = rules.filter(r => !isRulePausedInMonth(r, currentMonth));
-  const pausedRules = rules.filter(r => isRulePausedInMonth(r, currentMonth));
+  // Soonest resume first; "until resumed" ones last.
+  const pausedRules = rules.filter(r => isRulePausedInMonth(r, currentMonth))
+    .sort((a, b) => (activeResumeMonth(a) || '9999-99').localeCompare(activeResumeMonth(b) || '9999-99'));
 
   // Cycle Settlement Telemetry (Paid vs Unpaid Breakdown)
   const cycleStats = useMemo(() => {
@@ -910,7 +928,7 @@ const Recurring = () => {
 
   const unpaidBills = useMemo(() => (bills || []).filter(b => !b.paid), [bills]);
 
-  const ruleCardProps = { accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, toggleRulePaidThisMonth, toggleSelectRule, transactions };
+  const ruleCardProps = { accounts, currentMonth, editingEstId, editingEstVal, loans, openEdit, openPayRuleModal, saveInlineEstimate, selectedIds, setConfirm, setEditingEstId, setEditingEstVal, setSelectedRuleForHistoryId, togglePause, changePause: setPauseRule, toggleRulePaidThisMonth, toggleSelectRule, transactions };
 
   return (
     <PageWrapper>
