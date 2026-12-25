@@ -76,11 +76,14 @@ export default function CashflowBarsScene({ months = [], className = '' }) {
     const ease = (x) => 1 - (1 - x) ** 3;
     return {
       update(t) {
-        stage.rotation.y = -0.18 + Math.sin(t * 0.25) * 0.08 + pointer.x * 0.12;
+        stage.rotation.y = -0.18 + pointer.x * 0.12;
+        let growing = false;
         bars.forEach((b) => {
           const p = Math.min(1, Math.max(0, (t - b.userData.delay) / 0.9));
           b.scale.y = Math.max(0.001, ease(p) * b.userData.h);
+          if (p < 1) growing = true;
         });
+        return growing;
       },
     };
   }, [key, lang]);
