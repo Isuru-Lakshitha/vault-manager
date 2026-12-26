@@ -84,6 +84,7 @@ test('a small phone shows eight-figure amounts in full', async ({ page }) => {
   }
   // Totals are two by two.
   await go(page, 'analytics');
+  await expect(page.locator('.an-kpi')).toHaveCount(4);
   const tops = await page.locator('.an-kpi').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
   expect(new Set(tops).size).toBe(2);
 });
