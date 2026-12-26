@@ -33,7 +33,7 @@ const COLORS = ['#4ade80','#818cf8','#a78bfa','#f472b6','#fb923c','#fbbf24','#38
 const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background:'var(--hud-bg, rgba(6,8,20,0.95))', border:'1px solid rgba(74,222,128,0.3)', boxShadow:'0 0 20px rgba(74,222,128,0.15)', padding:'0.875rem 1.1rem', borderRadius:'10px', fontSize:'0.8rem' }}>
+    <div style={{ background:'var(--hud-bg, rgba(6,8,20,0.95))', border:'1px solid rgba(74,222,128,0.3)', boxShadow:'0 0 20px rgba(74,222,128,0.15)', padding:'0.875rem 1.1rem', borderRadius:'var(--r-sm)', fontSize:'var(--fs-sm)' }}>
       {label && <p style={{ margin:'0 0 0.5rem', color:'var(--mm-success)', fontWeight:700 }}>{label}</p>}
       {payload.map((e,i) => (
         <div key={i} style={{ display:'flex', justifyContent:'space-between', gap:'1.5rem', margin:'0.2rem 0' }}>
@@ -46,17 +46,17 @@ const CustomTooltip = ({ active, payload, label }) => {
 };
 
 const KpiCard = ({ label, value, sub, color, icon: Icon }) => (
-  <div className="bento-item col-span-3"
+  <div className="bento-item an-kpi"
     style={{ flexDirection:'column', gap:'0.5rem', border:'1px solid var(--mm-border-subtle, rgba(255,255,255,0.08))', background:'var(--bg-surface)' }}
   >
     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-      <span style={{ fontSize:'0.68rem', letterSpacing:'0.04em', fontWeight:600, color:'var(--text-secondary)' }}>{label}</span>
+      <span style={{ fontSize:'var(--fs-xs)', letterSpacing:'0.04em', fontWeight:600, color:'var(--text-secondary)' }}>{label}</span>
       <Icon size={17} style={{ color }} />
     </div>
-    <div style={{ fontWeight:700, fontSize:'1.5rem', color }}>
+    <div className="an-kpi-value" style={{ color, '--chars': formatCurrency(value).length }}>
       <AnimatedCounter value={value} formatter={formatCurrency} />
     </div>
-    {sub && <div style={{ fontSize:'0.75rem', color:'var(--text-secondary)' }}>{sub}</div>}
+    {sub && <div style={{ fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>{sub}</div>}
   </div>
 );
 
@@ -65,12 +65,12 @@ const RecommendCard = ({ rec }) => {
   const c = colors[rec.type]||'#06b6d4';
   return (
     <div
-      style={{ display:'flex', gap:'1rem', alignItems:'flex-start', padding:'1.1rem 1.25rem', background:'var(--bg-surface)', border:'1px solid var(--mm-border-subtle, rgba(255,255,255,0.08))', borderLeft:`3px solid ${c}`, borderRadius:'10px' }}
+      style={{ display:'flex', gap:'1rem', alignItems:'flex-start', padding:'1.1rem 1.25rem', background:'var(--bg-surface)', border:'1px solid var(--mm-border-subtle, rgba(255,255,255,0.08))', borderLeft:`3px solid ${c}`, borderRadius:'var(--r-sm)' }}
     >
-      <span style={{ fontSize:'1.4rem', lineHeight:1, flexShrink:0, marginTop:2 }}>{rec.icon}</span>
+      <span style={{ fontSize:'var(--fs-2xl)', lineHeight:1, flexShrink:0, marginTop:2 }}>{rec.icon}</span>
       <div>
-        <div style={{ fontWeight:700, fontSize:'0.82rem', color:c, marginBottom:'0.3rem', letterSpacing:'0.5px' }}>{rec.title.toUpperCase()}</div>
-        <div style={{ fontSize:'0.875rem', color:'#c0c8dc', lineHeight:1.6 }}>{rec.body}</div>
+        <div style={{ fontWeight:700, fontSize:'var(--fs-sm)', color:c, marginBottom:'0.3rem', letterSpacing:'0.5px' }}>{rec.title.toUpperCase()}</div>
+        <div style={{ fontSize:'var(--fs-md)', color:'#c0c8dc', lineHeight:1.6 }}>{rec.body}</div>
       </div>
     </div>
   );
@@ -437,10 +437,10 @@ const Analytics = () => {
           <div className="filter-scroll-row" style={{ gap:'0.75rem' }}>
             {/* Month Picker */}
             {availableMonths.length > 0 && (
-              <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:10, padding:'0.5rem 0.875rem' }}>
+              <div className="an-month">
                 <CalendarDays size={14} style={{ color:'var(--text-muted)' }} />
                 <select aria-label="Month" value={selectedMonth} onChange={e => { setSelectedMonth(e.target.value); setDrillCat(null); }}
-                  style={{ background:'transparent', border:'none', boxShadow:'none', padding:0, fontSize:'0.82rem', color:'var(--text-primary)', cursor:'pointer', minWidth:150 }}>
+                  style={{ background:'transparent', border:'none', boxShadow:'none', padding:0, fontSize:'var(--fs-sm)', color:'var(--text-primary)', cursor:'pointer' }}>
                   {availableMonths.map(m => (
                     <option key={m} value={m} style={{ background:'var(--bg-deep)' }}>
                       {new Date(m + '-01').toLocaleDateString('en-US', { month:'long', year:'numeric' })}
@@ -478,13 +478,13 @@ const Analytics = () => {
             </ToolMenu>
           </div>
         </PageHeader>
-        {data?.currencyEstimate && <p role="status" style={{ margin: '-0.5rem 0 1rem', fontSize: '0.75rem', color: 'var(--mm-text-3)' }}>Amounts converted to {data.reportingCurrency} using Frankfurter reference rates dated {data.exchangeRateDate}. Historical totals are estimates at these rates.</p>}
+        {data?.currencyEstimate && <p role="status" style={{ margin: '-0.5rem 0 1rem', fontSize: 'var(--fs-sm)', color: 'var(--mm-text-3)' }}>Amounts converted to {data.reportingCurrency} using Frankfurter reference rates dated {data.exchangeRateDate}. Historical totals are estimates at these rates.</p>}
 
         {loading ? (
           <SkeletonLoader rows={6} height={120} />
         ) : data ? (
           <>
-            <div className="bento-grid" style={{ marginBottom:'2rem' }}>
+            <div className="an-kpis">
               <KpiCard index={0} label="INCOME" value={monthIncome} color="#4ade80" icon={TrendingUp}
                 sub={selectedMonth ? new Date(selectedMonth+'-01').toLocaleDateString('en-US',{month:'short',year:'numeric'}) : 'All time'} />
               <KpiCard index={1} label="EXPENSES" value={monthExpense} color="#f87171" icon={TrendingDown}
@@ -514,13 +514,7 @@ const Analytics = () => {
 
               <div className="filter-scroll-row" style={{ gap: '0.4rem' }}>
                 {visibleTabs.map(tab => (
-                  <button key={tab.id} onClick={() => setActiveTab(tab.id)} style={{
-                    padding:'0.45rem 0.95rem', fontSize:'0.72rem', letterSpacing:'0.04em', fontWeight: activeTab===tab.id ? 600 : 500,
-                    border:'1px solid var(--mm-border-subtle, rgba(255,255,255,0.08))', borderRadius:'8px', cursor:'pointer',
-                    background: activeTab===tab.id ? 'var(--bg-surface-hover)' : 'transparent',
-                    color: activeTab===tab.id ? 'var(--accent-primary, #4ade80)' : 'var(--text-secondary)',
-                    borderBottom: activeTab===tab.id ? '2px solid var(--accent-primary, #4ade80)' : '1px solid var(--mm-border-subtle, rgba(255,255,255,0.08))',
-                  }}>{tab.label}</button>
+                  <button key={tab.id} type="button" className="an-tab" aria-pressed={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>{tab.label}</button>
                 ))}
               </div>
             </div>
@@ -533,32 +527,32 @@ const Analytics = () => {
               {activeTab==='trends' && <TrendsTab CustomTooltip={CustomTooltip} budgets={budgets} data={data} filteredTxns={filteredTxns} selectedMonth={selectedMonth} />}
 
               {activeTab==='top10' && (
-                <motion.div key="top10" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.25}}>
+                <motion.div key="top10" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{ duration: 0.2 }}>
                   <div className="bento-item col-span-12" style={{ flexDirection:'column', padding:'1.5rem' }}>
                     <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', marginBottom:'1.25rem' }}>
                       <Flame size={20} style={{ color:'var(--mm-danger)' }}/>
-                      <h3 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600 }}>
+                      <h3 style={{ margin:0, letterSpacing:'0.3px', fontSize:'var(--fs-md)', fontWeight:600 }}>
                         TOP 10 LARGEST TRANSACTIONS {selectedMonth ? `— ${new Date(selectedMonth+'-01').toLocaleDateString('en-US',{month:'short',year:'numeric'})}` : '(All Time)'}
                       </h3>
                     </div>
                     <div style={{ overflowX:'auto' }}>
-                      <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'0.82rem' }}>
+                      <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'var(--fs-sm)' }}>
                         <thead><tr style={{ borderBottom:'1px solid rgba(74,222,128,0.15)' }}>
                           {['#','Date','Type','Category','Amount','Notes'].map(h=>(
-                            <th key={h} style={{ textAlign:'left', padding:'0.6rem 1rem', color:'var(--text-secondary)', fontWeight:600, letterSpacing:'1px', fontSize:'0.7rem' }}>{h}</th>
+                            <th key={h} style={{ textAlign:'left', padding:'0.6rem 1rem', color:'var(--text-secondary)', fontWeight:600, letterSpacing:'1px', fontSize:'var(--fs-xs)' }}>{h}</th>
                           ))}
                         </tr></thead>
                         <tbody>
                           {[...filteredTxns].sort((a,b)=>b.amount-a.amount).slice(0,10).map((tx,i)=>{
                             const typeColor = tx.type==='Income'?'#4ade80':tx.type==='Transfer'?'#8b5cf6':'#f87171';
                             return (
-                              <motion.tr key={tx.id||i} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{ delay:i*0.04 }}
+                              <motion.tr key={tx.id||i} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{ duration: 0.2 }}
                                 style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background:i%2===0?'rgba(255,255,255,0.01)':'transparent' }}>
                                 <td style={{ padding:'0.75rem 1rem', color:'var(--text-muted)' }}>#{i+1}</td>
                                 <td style={{ padding:'0.75rem 1rem', color:'var(--mm-text-2)' }}>{tx.date}</td>
-                                <td style={{ padding:'0.75rem 1rem' }}><span style={{ color:typeColor, background:`${typeColor}18`, padding:'0.2rem 0.6rem', borderRadius:6, fontSize:'0.72rem' }}>{tx.type}</span></td>
+                                <td style={{ padding:'0.75rem 1rem' }}><span style={{ color:typeColor, background:`${typeColor}18`, padding:'0.2rem 0.6rem', borderRadius:6, fontSize:'var(--fs-xs)' }}>{tx.type}</span></td>
                                 <td style={{ padding:'0.75rem 1rem', color:'var(--mm-text-2)' }}>{getCategoryEmoji(tx.category)} {tx.category||'--'}</td>
-                                <td style={{ padding:'0.75rem 1rem', color:typeColor, fontWeight:700, fontSize:'0.9rem' }}>{formatCurrency(tx.amount)}</td>
+                                <td style={{ padding:'0.75rem 1rem', color:typeColor, fontWeight:700, fontSize:'var(--fs-md)' }}>{formatCurrency(tx.amount)}</td>
                                 <td style={{ padding:'0.75rem 1rem', color:'var(--text-secondary)', maxWidth:180, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{tx.notes||'--'}</td>
                               </motion.tr>
                             );
@@ -572,7 +566,7 @@ const Analytics = () => {
               )}
 
               {activeTab==='forecast' && (
-                <motion.div key="forecast" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.25}}>
+                <motion.div key="forecast" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{ duration: 0.2 }}>
                   <div className="bento-grid">
                     {!forecast ? (
                       <div className="bento-item col-span-12" style={{ alignItems:'center', justifyContent:'center', padding:'3rem' }}>
@@ -584,8 +578,8 @@ const Analytics = () => {
                           <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', marginBottom:'1.75rem' }}>
                             <Zap size={22} style={{ color:'var(--mm-warning)' }}/>
                             <div>
-                              <h3 style={{ margin:0, fontSize:'0.88rem', letterSpacing:'0.3px', fontWeight:600, color:'var(--mm-warning)' }}>CASH FLOW FORECAST — {forecast.nextMonth}</h3>
-                              <p style={{ margin:'0.2rem 0 0', fontSize:'0.78rem', color:'var(--text-secondary)' }}>Based on 3-month rolling average</p>
+                              <h3 style={{ margin:0, fontSize:'var(--fs-md)', letterSpacing:'0.3px', fontWeight:600, color:'var(--mm-warning)' }}>CASH FLOW FORECAST — {forecast.nextMonth}</h3>
+                              <p style={{ margin:'0.2rem 0 0', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Based on 3-month rolling average</p>
                             </div>
                           </div>
                           <div className="bento-grid" style={{ gap:'1rem', marginBottom:'1.75rem' }}>
@@ -593,21 +587,21 @@ const Analytics = () => {
                               { label:'Projected Income',  val:forecast.avgIncome,  color:'#4ade80', icon:'📈' },
                               { label:'Projected Expense', val:forecast.avgExpense, color:'#f87171', icon:'📉' },
                               { label:'Projected Net',     val:forecast.projected,  color:forecast.projected>=0?'#4ade80':'#f87171', icon:'💰' },
-                            ].map((c,i) => (
-                              <motion.div key={c.label} className="bento-item col-span-4" initial={{opacity:0,scale:0.95}} animate={{opacity:1,scale:1}} transition={{ delay:i*0.1 }}
+                            ].map((c) => (
+                              <motion.div key={c.label} className="bento-item col-span-4" initial={{opacity:0,scale:0.95}} animate={{opacity:1,scale:1}} transition={{ duration: 0.2 }}
                                 style={{ flexDirection:'column', gap:'0.5rem', border:`1px solid ${c.color}22`, background:`linear-gradient(135deg,${c.color}10,transparent)` }}>
                                 <div style={{ display:'flex', justifyContent:'space-between' }}>
-                                  <span style={{ fontSize:'0.65rem', letterSpacing:'2px', color:'var(--text-secondary)' }}>{c.label}</span>
-                                  <span style={{ fontSize:'1.2rem' }}>{c.icon}</span>
+                                  <span style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-secondary)' }}>{c.label}</span>
+                                  <span style={{ fontSize:'var(--fs-xl)' }}>{c.icon}</span>
                                 </div>
-                                <div style={{ fontWeight:700, fontSize:'1.6rem', color:c.color }}>{formatCurrency(c.val)}</div>
+                                <div style={{ fontWeight:700, fontSize:'var(--fs-2xl)', color:c.color }}>{formatCurrency(c.val)}</div>
                               </motion.div>
                             ))}
                           </div>
 
                           {/* Visual forecast bar */}
-                          <div style={{ background:'rgba(255,255,255,0.03)', borderRadius:12, padding:'1.5rem', border:'1px solid rgba(255,255,255,0.06)' }}>
-                            <div style={{ fontSize:'0.72rem', color:'var(--text-secondary)', marginBottom:'1rem', letterSpacing:'1px' }}>INCOME vs EXPENSE PROJECTION</div>
+                          <div style={{ background:'rgba(255,255,255,0.03)', borderRadius:'var(--r-md)', padding:'1.5rem', border:'1px solid rgba(255,255,255,0.06)' }}>
+                            <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-secondary)', marginBottom:'1rem', letterSpacing:'1px' }}>INCOME vs EXPENSE PROJECTION</div>
                             {['Projected Income','Projected Expense'].map((label, idx) => {
                               const val = idx === 0 ? forecast.avgIncome : forecast.avgExpense;
                               const max = Math.max(forecast.avgIncome, forecast.avgExpense);
@@ -615,23 +609,23 @@ const Analytics = () => {
                               const color = idx === 0 ? '#4ade80' : '#f87171';
                               return (
                                 <div key={label} style={{ marginBottom:'1rem' }}>
-                                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.4rem', fontSize:'0.8rem' }}>
+                                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.4rem', fontSize:'var(--fs-sm)' }}>
                                     <span style={{ color:'var(--text-secondary)' }}>{label}</span>
                                     <span style={{ color, fontWeight:700 }}>{formatCurrency(val)}</span>
                                   </div>
                                   <div style={{ height:10, background:'rgba(255,255,255,0.06)', borderRadius:5, overflow:'hidden' }}>
-                                    <motion.div initial={{width:0}} animate={{width:`${pct}%`}} transition={{ duration:1, ease:'easeOut' }}
-                                      style={{ height:'100%', background:color, borderRadius:5, boxShadow:`0 0 8px ${color}` }}/>
+                                    <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}
+                                      style={{ width: `${pct}%`, transformOrigin: 'left center', height:'100%', background:color, borderRadius:5, boxShadow:`0 0 8px ${color}` }}/>
                                   </div>
                                 </div>
                               );
                             })}
-                            <div style={{ marginTop:'1.25rem', padding:'1rem', background:`${forecast.projected>=0?'rgba(16,185,129,0.08)':'rgba(244,63,94,0.08)'}`, borderRadius:8, border:`1px solid ${forecast.projected>=0?'rgba(16,185,129,0.2)':'rgba(244,63,94,0.2)'}` }}>
-                              <div style={{ fontSize:'0.78rem', color:'var(--text-secondary)', marginBottom:4 }}>ESTIMATED NET NEXT MONTH</div>
-                              <div style={{ fontWeight:700, fontSize:'1.5rem', color:forecast.projected>=0?'var(--mm-success)':'var(--mm-danger)' }}>
+                            <div style={{ marginTop:'1.25rem', padding:'1rem', background:`${forecast.projected>=0?'rgba(16,185,129,0.08)':'rgba(244,63,94,0.08)'}`, borderRadius:'var(--r-sm)', border:`1px solid ${forecast.projected>=0?'rgba(16,185,129,0.2)':'rgba(244,63,94,0.2)'}` }}>
+                              <div style={{ fontSize:'var(--fs-sm)', color:'var(--text-secondary)', marginBottom:4 }}>ESTIMATED NET NEXT MONTH</div>
+                              <div style={{ fontWeight:700, fontSize:'var(--fs-2xl)', color:forecast.projected>=0?'var(--mm-success)':'var(--mm-danger)' }}>
                                 {forecast.projected>=0?'+':''}{formatCurrency(forecast.projected)}
                               </div>
-                              <div style={{ fontSize:'0.78rem', color:'var(--text-secondary)', marginTop:4 }}>
+                              <div style={{ fontSize:'var(--fs-sm)', color:'var(--text-secondary)', marginTop:4 }}>
                                 {forecast.projected>=0 ? '✅ On track to save money next month' : '⚠️ Projected to overspend next month — review spending habits'}
                               </div>
                             </div>
@@ -648,15 +642,15 @@ const Analytics = () => {
 
               {/* ── SPENDING BY TAG ── */}
               {activeTab==='tags' && (
-                <motion.div key="tags" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.25}}>
+                <motion.div key="tags" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{ duration: 0.2 }}>
                   <div className="bento-grid">
                     {tagData.length === 0 ? (
                       <div className="bento-item col-span-12" style={{ flexDirection:'column', alignItems:'center', justifyContent:'center', padding:'4rem 2rem', gap:'1rem' }}>
                         <Tag size={40} style={{ color:'var(--text-muted)' }}/>
-                        <p style={{ fontSize:'0.82rem', color:'var(--text-secondary)', textAlign:'center', letterSpacing:'1px', lineHeight:1.8 }}>
+                        <p style={{ fontSize:'var(--fs-sm)', color:'var(--text-secondary)', textAlign:'center', letterSpacing:'1px', lineHeight:1.8 }}>
                           ADD TAGS TO TRANSACTIONS TO SEE TAG ANALYTICS
                         </p>
-                        <p style={{ fontSize:'0.78rem', color:'var(--text-muted)', textAlign:'center', maxWidth:400 }}>
+                        <p style={{ fontSize:'var(--fs-sm)', color:'var(--text-muted)', textAlign:'center', maxWidth:400 }}>
                           When creating or editing a transaction, add tags to categorize spending across multiple categories.
                         </p>
                       </div>
@@ -666,7 +660,7 @@ const Analytics = () => {
                         <div className="bento-item col-span-8" style={{ flexDirection:'column', minHeight:400 }}>
                           <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', marginBottom:'1.25rem' }}>
                             <Tag size={18} style={{ color:'#a78bfa' }}/>
-                            <h3 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600 }}>SPENDING BY TAG</h3>
+                            <h3 style={{ margin:0, letterSpacing:'0.3px', fontSize:'var(--fs-md)', fontWeight:600 }}>SPENDING BY TAG</h3>
                           </div>
                           <ResponsiveContainer width="100%" height={Math.max(280, tagData.length * 44)}>
                             <BarChart data={tagData.slice(0, 15)} layout="vertical" margin={{ left:10, right:30 }}>
@@ -678,7 +672,7 @@ const Analytics = () => {
                                 tick={{ fontFamily:'Inter, sans-serif', fontSize:11, fill:'#aaa' }}
                                 axisLine={false} tickLine={false} width={120}/>
                               <Tooltip content={<CustomTooltip/>} cursor={{ fill:'rgba(255,255,255,0.03)' }}/>
-                              <Bar dataKey="total" radius={[0,4,4,0]}>
+                              <Bar animationDuration={240} dataKey="total" radius={[0,4,4,0]}>
                                 {tagData.slice(0, 15).map((_, i) => (
                                   <Cell key={i} fill={COLORS[i % COLORS.length]} style={{ filter:`drop-shadow(0 0 3px ${COLORS[i%COLORS.length]})` }}/>
                                 ))}
@@ -689,23 +683,23 @@ const Analytics = () => {
 
                         {/* Tag breakdown list */}
                         <div className="bento-item col-span-4" style={{ flexDirection:'column', padding:'1.5rem' }}>
-                          <h3 style={{ margin:'0 0 1rem', letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600, color:'#a78bfa' }}>TAG TOTALS</h3>
+                          <h3 style={{ margin:'0 0 1rem', letterSpacing:'0.3px', fontSize:'var(--fs-md)', fontWeight:600, color:'#a78bfa' }}>TAG TOTALS</h3>
                           <div style={{ display:'flex', flexDirection:'column', gap:'0.75rem', overflowY:'auto', maxHeight:400 }}>
                             {tagData.map((t, i) => {
                               const totalAll = tagData.reduce((s, x) => s + x.total, 0);
                               const pct = totalAll > 0 ? Math.round((t.total / totalAll) * 100) : 0;
                               const color = COLORS[i % COLORS.length];
                               return (
-                                <motion.div key={t.tag} initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} transition={{ delay:i*0.05 }}>
-                                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'0.82rem' }}>
+                                <motion.div key={t.tag} initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} transition={{ duration: 0.2 }}>
+                                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'var(--fs-sm)' }}>
                                     <span style={{ color }}># {t.tag}</span>
                                     <span style={{ color:'var(--mm-text-2)' }}>{pct}%</span>
                                   </div>
                                   <div style={{ height:5, background:'rgba(255,255,255,0.06)', borderRadius:3, overflow:'hidden' }}>
-                                    <motion.div initial={{width:0}} animate={{width:`${pct}%`}} transition={{ duration:0.8, delay:i*0.05 }}
-                                      style={{ height:'100%', background:color, borderRadius:3, boxShadow:`0 0 6px ${color}` }}/>
+                                    <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}
+                                      style={{ width: `${pct}%`, transformOrigin: 'left center', height:'100%', background:color, borderRadius:3, boxShadow:`0 0 6px ${color}` }}/>
                                   </div>
-                                  <div style={{ fontSize:'0.72rem', color:'var(--text-secondary)', marginTop:'0.15rem' }}>{formatCurrency(t.total)}</div>
+                                  <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-secondary)', marginTop:'0.15rem' }}>{formatCurrency(t.total)}</div>
                                 </motion.div>
                               );
                             })}
@@ -718,9 +712,9 @@ const Analytics = () => {
               )}
 
               {activeTab==='heatmap' && (
-                <motion.div key="heatmap" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:0.35}}>
+                <motion.div key="heatmap" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{ duration: 0.2 }}>
                   <div className="bento-item col-span-12" style={{ flexDirection:'column', padding:'1.75rem', marginBottom:'1.25rem' }}>
-                    <div style={{ fontSize:'0.75rem', letterSpacing:'0.3px', fontWeight:600, color:'var(--text-secondary)', marginBottom:'1.25rem' }}>SPENDING ACTIVITY — LAST 12 MONTHS</div>
+                    <div style={{ fontSize:'var(--fs-sm)', letterSpacing:'0.3px', fontWeight:600, color:'var(--text-secondary)', marginBottom:'1.25rem' }}>SPENDING ACTIVITY — LAST 12 MONTHS</div>
                     <SpendingHeatmap dailyData={(data?.allTransactions || []).filter(t => !isInternalMove(t) && (t.type === 'Expense' || t.type === 'Loan Payment')).map(t => ({ date: t.date, amount: t.amount }))} />
                     <div style={{ marginTop:'1.5rem', display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(160px,1fr))', gap:'1rem' }}>
                       {(() => {
@@ -737,10 +731,10 @@ const Analytics = () => {
                           { label:'HIGHEST SINGLE DAY', val:formatCurrency(max), color:'#f87171', sub:maxDate },
                           { label:'ACTIVE SPENDING DAYS', val:activeDays, color:'#4ade80' },
                         ].map(k => (
-                          <div key={k.label} style={{ padding:'1rem', background:'rgba(255,255,255,0.02)', borderRadius:10, border:`1px solid ${k.color}20` }}>
-                            <div style={{ fontSize:'0.62rem', letterSpacing:'1.5px', color:'var(--text-muted)', marginBottom:'0.4rem' }}>{k.label}</div>
-                            <div style={{ fontWeight:700, fontSize:'1.2rem', color:k.color }}>{k.val}</div>
-                            {k.sub && <div style={{ fontSize:'0.7rem', color:'var(--text-secondary)', marginTop:'0.2rem' }}>{k.sub}</div>}
+                          <div key={k.label} style={{ padding:'1rem', background:'rgba(255,255,255,0.02)', borderRadius:'var(--r-sm)', border:`1px solid ${k.color}20` }}>
+                            <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'1.5px', color:'var(--text-muted)', marginBottom:'0.4rem' }}>{k.label}</div>
+                            <div style={{ fontWeight:700, fontSize:'var(--fs-xl)', color:k.color }}>{k.val}</div>
+                            {k.sub && <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-secondary)', marginTop:'0.2rem' }}>{k.sub}</div>}
                           </div>
                         ));
                       })()}
@@ -752,14 +746,14 @@ const Analytics = () => {
               {activeTab==='weekday' && <WeekdayTab data={data} parseLocalYMD={parseLocalYMD} />}
 
               {activeTab==='recommend' && (
-                <motion.div key="recommend" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.25}}>
+                <motion.div key="recommend" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{ duration: 0.2 }}>
                   <div className="bento-grid">
                     <div className="bento-item col-span-12" style={{ flexDirection:'column', padding:'1.75rem 1.5rem' }}>
                       <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', marginBottom:'1.5rem' }}>
                         <Lightbulb size={22} style={{ color:'var(--mm-warning)' }}/>
                         <div>
-                          <h3 style={{ margin:0, letterSpacing:'2px', fontSize:'0.85rem', color:'var(--mm-warning)' }}>AI FINANCIAL INSIGHTS</h3>
-                          <p style={{ margin:'0.2rem 0 0', fontSize:'0.78rem', color:'var(--text-secondary)' }}>Personalized recommendations from your data</p>
+                          <h3 style={{ margin:0, letterSpacing:'2px', fontSize:'var(--fs-md)', color:'var(--mm-warning)' }}>AI FINANCIAL INSIGHTS</h3>
+                          <p style={{ margin:'0.2rem 0 0', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Personalized recommendations from your data</p>
                         </div>
                       </div>
                       <div style={{ display:'flex', flexDirection:'column', gap:'0.875rem' }}>
@@ -768,17 +762,17 @@ const Analytics = () => {
                         ) : (data.recommendations||[]).map((rec,i) => <RecommendCard key={i} rec={rec} index={i}/>)}
                       </div>
                       {(data.totalIncome||0)>0 && (
-                        <div style={{ marginTop:'2rem', padding:'1.5rem', background:'rgba(74,222,128,0.04)', border:'1px solid rgba(74,222,128,0.1)', borderRadius:'12px' }}>
+                        <div style={{ marginTop:'2rem', padding:'1.5rem', background:'rgba(74,222,128,0.04)', border:'1px solid rgba(74,222,128,0.1)', borderRadius:'var(--r-md)' }}>
                           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.75rem' }}>
-                            <span style={{ fontSize:'0.78rem', letterSpacing:'1px', color:'var(--text-secondary)' }}>SAVINGS RATE GAUGE</span>
-                            <span style={{ fontWeight:700, fontSize:'1.1rem', color:(data.savingsRate||0)>=20?'var(--mm-success)':(data.savingsRate||0)>=10?'var(--mm-warning)':'var(--mm-danger)' }}>{data.savingsRate||0}%</span>
+                            <span style={{ fontSize:'var(--fs-sm)', letterSpacing:'1px', color:'var(--text-secondary)' }}>SAVINGS RATE GAUGE</span>
+                            <span style={{ fontWeight:700, fontSize:'var(--fs-lg)', color:(data.savingsRate||0)>=20?'var(--mm-success)':(data.savingsRate||0)>=10?'var(--mm-warning)':'var(--mm-danger)' }}>{data.savingsRate||0}%</span>
                           </div>
                           <div style={{ position:'relative', height:12, background:'rgba(255,255,255,0.06)', borderRadius:6, overflow:'hidden' }}>
-                            <motion.div initial={{width:0}} animate={{width:`${Math.min(data.savingsRate||0,100)}%`}} transition={{ duration:1.2, ease:'easeOut' }}
-                              style={{ height:'100%', borderRadius:6, background:(data.savingsRate||0)>=20?'linear-gradient(90deg,#4ade80,#14b8a6)':(data.savingsRate||0)>=10?'linear-gradient(90deg,#fbbf24,#fb923c)':'linear-gradient(90deg,#f87171,#fb7185)', boxShadow:(data.savingsRate||0)>=20?'0 0 12px #4ade80':(data.savingsRate||0)>=10?'0 0 12px #fbbf24':'0 0 12px #f87171' }}/>
+                            <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}
+                              style={{ width: `${Math.min(data.savingsRate||0,100)}%`, transformOrigin: 'left center', height:'100%', borderRadius:6, background:(data.savingsRate||0)>=20?'linear-gradient(90deg,#4ade80,#14b8a6)':(data.savingsRate||0)>=10?'linear-gradient(90deg,#fbbf24,#fb923c)':'linear-gradient(90deg,#f87171,#fb7185)', boxShadow:(data.savingsRate||0)>=20?'0 0 12px #4ade80':(data.savingsRate||0)>=10?'0 0 12px #fbbf24':'0 0 12px #f87171' }}/>
                             <div style={{ position:'absolute', top:0, left:'20%', width:2, height:'100%', background:'rgba(255,255,255,0.3)' }}/>
                           </div>
-                          <div style={{ display:'flex', justifyContent:'space-between', fontSize:'0.68rem', color:'var(--text-muted)', marginTop:'0.4rem' }}>
+                          <div style={{ display:'flex', justifyContent:'space-between', fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:'0.4rem' }}>
                             <span>0%</span><span style={{ color:'var(--text-secondary)' }}>20% TARGET</span><span>100%</span>
                           </div>
                         </div>
@@ -817,7 +811,7 @@ const Analytics = () => {
                 const expChg = prvExpense > 0 ? ((curExpense - prvExpense) / prvExpense) * 100 : 0;
                 const hasData = curIncome > 0 || curExpense > 0 || prvIncome > 0 || prvExpense > 0;
                 return (
-                  <motion.div key="yoy" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.25}}>
+                  <motion.div key="yoy" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{ duration: 0.2 }}>
                     <div className="bento-grid">
                       {/* Year totals strip */}
                       <div className="bento-item col-span-12" style={{ flexDirection:'row', gap:'1.5rem', flexWrap:'wrap', padding:'1rem 1.5rem' }}>
@@ -830,8 +824,8 @@ const Analytics = () => {
                           { label:'Expense Growth', val:`${expChg >= 0 ? '+' : ''}${expChg.toFixed(1)}%`, col: expChg <= 0 ? '#4ade80' : '#f87171', isText:true },
                         ].map(s => (
                           <div key={s.label} style={{ textAlign:'center', minWidth:110 }}>
-                            <div style={{ fontSize:'0.65rem', letterSpacing:'1px', color:'var(--text-muted)', marginBottom:'0.3rem' }}>{s.label.toUpperCase()}</div>
-                            <div style={{ fontWeight:700, fontSize:s.isText?'1.1rem':'0.95rem', color:s.col }}>
+                            <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'1px', color:'var(--text-muted)', marginBottom:'0.3rem' }}>{s.label.toUpperCase()}</div>
+                            <div style={{ fontWeight:700, fontSize:'var(--fs-lg)', color:s.col }}>
                               {s.isText ? s.val : formatCurrency(s.val)}
                             </div>
                           </div>
@@ -840,7 +834,7 @@ const Analytics = () => {
 
                       {/* YoY bar chart */}
                       <div className="bento-item col-span-12" style={{ flexDirection:'column', padding:'1.5rem' }}>
-                        <div style={{ fontSize:'0.72rem', letterSpacing:'2px', color:'var(--text-secondary)', marginBottom:'1rem' }}>
+                        <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-secondary)', marginBottom:'1rem' }}>
                           {lastYear} vs {thisYear} — MONTHLY INCOME & EXPENSE
                         </div>
                         {hasData ? (
@@ -851,10 +845,10 @@ const Analytics = () => {
                                 <XAxis dataKey="month" stroke="#444" tick={{ fontFamily:'Inter, sans-serif', fontSize:11 }} axisLine={false} tickLine={false}/>
                                 <YAxis stroke="#444" tickFormatter={v=>`${(v/1000).toFixed(0)}k`} tick={{ fontFamily:'Inter, sans-serif', fontSize:11 }} axisLine={false} tickLine={false}/>
                                 <Tooltip content={<CustomTooltip/>} cursor={{ fill:'rgba(255,255,255,0.03)' }}/>
-                                <Bar dataKey={`${lastYear} Income`}  fill="rgba(74,222,128,0.35)"  radius={[3,3,0,0]}/>
-                                <Bar dataKey={`${lastYear} Expense`} fill="rgba(248,113,113,0.35)" radius={[3,3,0,0]}/>
-                                <Bar dataKey={`${thisYear} Income`}  fill="#4ade80" radius={[3,3,0,0]}/>
-                                <Bar dataKey={`${thisYear} Expense`} fill="#f87171" radius={[3,3,0,0]}/>
+                                <Bar animationDuration={240} dataKey={`${lastYear} Income`}  fill="rgba(74,222,128,0.35)"  radius={[3,3,0,0]}/>
+                                <Bar animationDuration={240} dataKey={`${lastYear} Expense`} fill="rgba(248,113,113,0.35)" radius={[3,3,0,0]}/>
+                                <Bar animationDuration={240} dataKey={`${thisYear} Income`}  fill="#4ade80" radius={[3,3,0,0]}/>
+                                <Bar animationDuration={240} dataKey={`${thisYear} Expense`} fill="#f87171" radius={[3,3,0,0]}/>
                               </BarChart>
                             </ResponsiveContainer>
                           </div>
@@ -871,7 +865,7 @@ const Analytics = () => {
                             { col:'#4ade80', label:`${thisYear} Income` },
                             { col:'#f87171', label:`${thisYear} Expense` },
                           ].map(l => (
-                            <div key={l.label} style={{ display:'flex', alignItems:'center', gap:6, fontSize:'0.72rem', color:'var(--text-muted)' }}>
+                            <div key={l.label} style={{ display:'flex', alignItems:'center', gap:6, fontSize:'var(--fs-xs)', color:'var(--text-muted)' }}>
                               <div style={{ width:12, height:12, borderRadius:3, background:l.col }}/>
                               {l.label}
                             </div>
@@ -919,72 +913,72 @@ const Analytics = () => {
                 };
 
                 return (
-                  <motion.div key="tax" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:0.35}}>
+                  <motion.div key="tax" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{ duration: 0.2 }}>
                     <div className="bento-grid">
                       <div className="bento-item col-span-12" style={{ flexDirection:'column', padding:'1.5rem', background:'linear-gradient(135deg, rgba(74,222,128,0.06), rgba(129,140,248,0.05))', border:'1px solid rgba(74,222,128,0.2)' }}>
                         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', flexWrap:'wrap', gap:'1rem', marginBottom:'1.25rem' }}>
                           <div>
-                            <div style={{ fontSize:'0.78rem', fontWeight:700, letterSpacing:'1.5px', color:'var(--mm-success)' }}>
+                            <div style={{ fontSize:'var(--fs-sm)', fontWeight:700, letterSpacing:'1.5px', color:'var(--mm-success)' }}>
                               🧾 ANNUAL TAX &amp; DEDUCTION SUMMARY ({targetYear})
                             </div>
-                            <div style={{ fontSize:'0.75rem', color:'var(--text-muted)', marginTop:3 }}>
+                            <div style={{ fontSize:'var(--fs-sm)', color:'var(--text-muted)', marginTop:3 }}>
                               Includes transactions explicitly marked 🧾 Tax-Deductible or categorized under Business, Education, &amp; Health
                             </div>
                           </div>
-                          <button className="btn btn-primary" onClick={exportTaxCSV} style={{ fontSize:'0.78rem', padding:'0.55rem 1rem' }}>
+                          <button className="btn btn-primary" onClick={exportTaxCSV} style={{ fontSize:'var(--fs-sm)', padding:'0.55rem 1rem' }}>
                             <Download size={15} /> Export {targetYear} Tax Audit CSV
                           </button>
                         </div>
 
                         <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(190px, 1fr))', gap:'0.85rem', marginBottom:'1.25rem' }}>
-                          <div style={{ padding:'1rem', borderRadius:12, background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)' }}>
-                            <div style={{ fontSize:'0.65rem', color:'var(--text-muted)', letterSpacing:'1px' }}>GROSS INCOME ({targetYear})</div>
-                            <div style={{ fontSize:'1.25rem', fontWeight:700, color:'var(--mm-success)', marginTop:4 }}>{formatCurrency(grossIncome)}</div>
+                          <div style={{ padding:'1rem', borderRadius:'var(--r-md)', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                            <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', letterSpacing:'1px' }}>GROSS INCOME ({targetYear})</div>
+                            <div style={{ fontSize:'var(--fs-xl)', fontWeight:700, color:'var(--mm-success)', marginTop:4 }}>{formatCurrency(grossIncome)}</div>
                           </div>
-                          <div style={{ padding:'1rem', borderRadius:12, background:'rgba(255,255,255,0.03)', border:'1px solid rgba(74,222,128,0.2)' }}>
-                            <div style={{ fontSize:'0.65rem', color:'var(--text-muted)', letterSpacing:'1px' }}>DEDUCTIBLE EXPENSES</div>
-                            <div style={{ fontSize:'1.25rem', fontWeight:700, color:'#38bdf8', marginTop:4 }}>{formatCurrency(deductibleTotal)}</div>
-                            <div style={{ fontSize:'0.68rem', color:'var(--text-muted)', marginTop:2 }}>{deductibleTx.length} qualifying items</div>
+                          <div style={{ padding:'1rem', borderRadius:'var(--r-md)', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(74,222,128,0.2)' }}>
+                            <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', letterSpacing:'1px' }}>DEDUCTIBLE EXPENSES</div>
+                            <div style={{ fontSize:'var(--fs-xl)', fontWeight:700, color:'#38bdf8', marginTop:4 }}>{formatCurrency(deductibleTotal)}</div>
+                            <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:2 }}>{deductibleTx.length} qualifying items</div>
                           </div>
-                          <div style={{ padding:'1rem', borderRadius:12, background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)' }}>
-                            <div style={{ fontSize:'0.65rem', color:'var(--text-muted)', letterSpacing:'1px' }}>NET TAXABLE INCOME</div>
-                            <div style={{ fontSize:'1.25rem', fontWeight:700, color:'var(--text-primary)', marginTop:4 }}>{formatCurrency(netTaxable)}</div>
+                          <div style={{ padding:'1rem', borderRadius:'var(--r-md)', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                            <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', letterSpacing:'1px' }}>NET TAXABLE INCOME</div>
+                            <div style={{ fontSize:'var(--fs-xl)', fontWeight:700, color:'var(--text-primary)', marginTop:4 }}>{formatCurrency(netTaxable)}</div>
                           </div>
-                          <div style={{ padding:'1rem', borderRadius:12, background:'rgba(251,191,36,0.06)', border:'1px solid rgba(251,191,36,0.2)' }}>
-                            <div style={{ fontSize:'0.65rem', color:'var(--mm-warning)', letterSpacing:'1px' }}>EST. TAX (@ {taxRate}%)</div>
-                            <div style={{ fontSize:'1.25rem', fontWeight:700, color:'var(--mm-warning)', marginTop:4 }}>{formatCurrency(estimatedTax)}</div>
-                            <div style={{ fontSize:'0.68rem', color:'var(--mm-success)', marginTop:2 }}>Saved {formatCurrency(taxSaved)} via deductions</div>
+                          <div style={{ padding:'1rem', borderRadius:'var(--r-md)', background:'rgba(251,191,36,0.06)', border:'1px solid rgba(251,191,36,0.2)' }}>
+                            <div style={{ fontSize:'var(--fs-xs)', color:'var(--mm-warning)', letterSpacing:'1px' }}>EST. TAX (@ {taxRate}%)</div>
+                            <div style={{ fontSize:'var(--fs-xl)', fontWeight:700, color:'var(--mm-warning)', marginTop:4 }}>{formatCurrency(estimatedTax)}</div>
+                            <div style={{ fontSize:'var(--fs-xs)', color:'var(--mm-success)', marginTop:2 }}>Saved {formatCurrency(taxSaved)} via deductions</div>
                           </div>
                         </div>
 
-                        <div style={{ display:'flex', alignItems:'center', gap:'1rem', flexWrap:'wrap', padding:'0.85rem 1rem', borderRadius:10, background:'rgba(0,0,0,0.25)', marginBottom:'1.25rem' }}>
-                          <span style={{ fontSize:'0.76rem', color:'var(--text-secondary)' }}>
+                        <div style={{ display:'flex', alignItems:'center', gap:'1rem', flexWrap:'wrap', padding:'0.85rem 1rem', borderRadius:'var(--r-sm)', background:'rgba(0,0,0,0.25)', marginBottom:'1.25rem' }}>
+                          <span style={{ fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>
                             Effective Tax Rate Bracket: <strong style={{ color:'var(--mm-warning)' }}>{taxRate}%</strong>
                           </span>
                           <input type="range" min="0" max="45" step="1" value={taxRate} onChange={e => setTaxRate(Number(e.target.value))} style={{ flex:1, minWidth:160, accentColor:'var(--mm-success)' }} />
                         </div>
 
-                        <div style={{ fontSize:'0.72rem', letterSpacing:'1px', color:'var(--text-secondary)', marginBottom:'0.75rem' }}>
+                        <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'1px', color:'var(--text-secondary)', marginBottom:'0.75rem' }}>
                           DEDUCTIBLE EXPENSE LEDGER ({deductibleTx.length})
                         </div>
                         {deductibleTx.length === 0 ? (
-                          <div style={{ textAlign:'center', padding:'2rem', color:'var(--text-muted)', fontSize:'0.82rem' }}>
+                          <div style={{ textAlign:'center', padding:'2rem', color:'var(--text-muted)', fontSize:'var(--fs-sm)' }}>
                             No tax-deductible expenses recorded for {targetYear}. Toggle &ldquo;🧾 Mark as Tax-Deductible&rdquo; when adding an expense to track it here.
                           </div>
                         ) : (
                           <div style={{ display:'flex', flexDirection:'column', gap:'0.45rem', maxHeight:340, overflowY:'auto' }}>
                             {deductibleTx.slice(0, 50).map(tx => (
-                              <div key={tx.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'0.65rem 0.9rem', borderRadius:10, background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.05)' }}>
+                              <div key={tx.id} style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'0.65rem 0.9rem', borderRadius:'var(--r-sm)', background:'rgba(255,255,255,0.025)', border:'1px solid rgba(255,255,255,0.05)' }}>
                                 <div>
-                                  <div style={{ fontSize:'0.82rem', fontWeight:600, color:'var(--text-primary)', display:'flex', alignItems:'center', gap:'0.4rem' }}>
+                                  <div style={{ fontSize:'var(--fs-sm)', fontWeight:600, color:'var(--text-primary)', display:'flex', alignItems:'center', gap:'0.4rem' }}>
                                     <span>{getCategoryEmoji(tx.category)} {tx.category || 'Expense'}</span>
-                                    {(tx.is_tax_deductible || tx.tax_deductible) && <span style={{ fontSize:'0.62rem', padding:'0.1rem 0.4rem', borderRadius:6, background:'rgba(74,222,128,0.14)', color:'var(--mm-success)' }}>🧾 Explicit</span>}
+                                    {(tx.is_tax_deductible || tx.tax_deductible) && <span style={{ fontSize:'var(--fs-xs)', padding:'0.1rem 0.4rem', borderRadius:6, background:'rgba(74,222,128,0.14)', color:'var(--mm-success)' }}>🧾 Explicit</span>}
                                   </div>
-                                  <div style={{ fontSize:'0.72rem', color:'var(--text-muted)' }}>
+                                  <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)' }}>
                                     {tx.date} {tx.notes ? `• ${tx.notes}` : ''}
                                   </div>
                                 </div>
-                                <div style={{ fontWeight:700, fontSize:'0.9rem', color:'#38bdf8' }}>
+                                <div style={{ fontWeight:700, fontSize:'var(--fs-md)', color:'#38bdf8' }}>
                                   {formatCurrency(tx.amount)}
                                 </div>
                               </div>

@@ -100,11 +100,11 @@ export default function EmergencyRunwayCard({ accounts = [], analytics = {}, onN
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.2 }}
       style={{
         background: status.bgColor,
         border: `1px solid ${status.borderColor}`,
-        borderRadius: 16,
+        borderRadius: 'var(--r-lg)',
         padding: '1.25rem 1.5rem',
         marginBottom: '1.5rem',
         backdropFilter: 'blur(10px)',
@@ -113,18 +113,18 @@ export default function EmergencyRunwayCard({ accounts = [], analytics = {}, onN
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1rem' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '1px', padding: '0.2rem 0.55rem', borderRadius: 6, background: `${status.color}22`, color: status.color }}>
+            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, letterSpacing: '1px', padding: '0.2rem 0.55rem', borderRadius: 6, background: `${status.color}22`, color: status.color }}>
               {status.badge}
             </span>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
               Monthly Burn: ~{formatCurrency(monthlyBurn)}
             </span>
           </div>
-          <div style={{ fontSize: '1.45rem', fontWeight: 800, color: status.color, display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
+          <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: status.color, display: 'flex', alignItems: 'baseline', gap: '0.4rem' }}>
             <span>{runwayMonthsNum > 36 ? '36+' : runwayMonthsNum} Months</span>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 500 }}>of Emergency Runway</span>
+            <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', fontWeight: 500 }}>of Emergency Runway</span>
           </div>
-          <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', marginTop: 2 }}>
             Liquid Cash: <strong style={{ color: 'var(--text-primary)' }}>{formatCurrency(liquidCash)}</strong> • Safe until <strong style={{ color: status.color }}>{survivalDateStr}</strong>
           </div>
         </div>
@@ -134,10 +134,10 @@ export default function EmergencyRunwayCard({ accounts = [], analytics = {}, onN
           style={{
             background: 'rgba(255,255,255,0.04)',
             border: '1px solid rgba(255,255,255,0.08)',
-            borderRadius: 8,
+            borderRadius: 'var(--r-sm)',
             padding: '0.35rem 0.75rem',
             color: 'var(--text-secondary)',
-            fontSize: '0.75rem',
+            fontSize: 'var(--fs-sm)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -152,37 +152,37 @@ export default function EmergencyRunwayCard({ accounts = [], analytics = {}, onN
       {/* Target Progress Bars */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.75rem' }}>
         {/* 3-Month Target */}
-        <div style={{ padding: '0.75rem 0.9rem', borderRadius: 10, background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: '0.4rem' }}>
+        <div style={{ padding: '0.75rem 0.9rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.04)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', marginBottom: '0.4rem' }}>
             <span style={{ color: 'var(--text-secondary)' }}>3-Month Basic Buffer</span>
             <span style={{ fontWeight: 700, color: progress3Mo >= 100 ? 'var(--mm-success)' : '#38bdf8' }}>
               {progress3Mo}% ({formatCurrency(target3Mo)})
             </span>
           </div>
           <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
-            <motion.div initial={{ width: 0 }} animate={{ width: `${progress3Mo}%` }} transition={{ duration: 0.8 }}
-              style={{ height: '100%', background: progress3Mo >= 100 ? 'var(--mm-success)' : 'linear-gradient(90deg, #38bdf8, #818cf8)' }} />
+            <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}
+              style={{ width: `${progress3Mo}%`, transformOrigin: 'left center', height: '100%', background: progress3Mo >= 100 ? 'var(--mm-success)' : 'linear-gradient(90deg, #38bdf8, #818cf8)' }} />
           </div>
         </div>
 
         {/* 6-Month Target */}
-        <div style={{ padding: '0.75rem 0.9rem', borderRadius: 10, background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.04)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', marginBottom: '0.4rem' }}>
+        <div style={{ padding: '0.75rem 0.9rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.04)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', marginBottom: '0.4rem' }}>
             <span style={{ color: 'var(--text-secondary)' }}>6-Month Fortress Goal</span>
             <span style={{ fontWeight: 700, color: progress6Mo >= 100 ? 'var(--mm-success)' : 'var(--mm-warning)' }}>
               {progress6Mo}% ({formatCurrency(target6Mo)})
             </span>
           </div>
           <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
-            <motion.div initial={{ width: 0 }} animate={{ width: `${progress6Mo}%` }} transition={{ duration: 0.8 }}
-              style={{ height: '100%', background: progress6Mo >= 100 ? 'var(--mm-success)' : 'linear-gradient(90deg, #fbbf24, #4ade80)' }} />
+            <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}
+              style={{ width: `${progress6Mo}%`, transformOrigin: 'left center', height: '100%', background: progress6Mo >= 100 ? 'var(--mm-success)' : 'linear-gradient(90deg, #fbbf24, #4ade80)' }} />
           </div>
         </div>
       </div>
 
       {expanded && (
-        <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', margin: '0 0 0.75rem', lineHeight: 1.5 }}>
+        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+          <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', margin: '0 0 0.75rem', lineHeight: 1.5 }}>
             {status.description}
           </p>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -191,11 +191,11 @@ export default function EmergencyRunwayCard({ accounts = [], analytics = {}, onN
                 onClick={onNavigateGoals}
                 style={{
                   padding: '0.4rem 0.85rem',
-                  borderRadius: 8,
+                  borderRadius: 'var(--r-sm)',
                   background: 'rgba(74,222,128,0.15)',
                   border: '1px solid rgba(74,222,128,0.3)',
                   color: 'var(--mm-success)',
-                  fontSize: '0.74rem',
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',

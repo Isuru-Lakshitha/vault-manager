@@ -54,16 +54,16 @@ export default function SpendingLimitsSection({ capForm, dailyLimit, editingCaps
             padding: '1rem 1.25rem',
             background: 'rgba(255,255,255,0.02)',
             border: '1px solid rgba(255,255,255,0.07)',
-            borderRadius: 14,
+            borderRadius: 'var(--r-lg)',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <span style={{ fontSize: '1rem' }}>🚦</span>
-                <span style={{ fontSize: '0.76rem', fontWeight: 700, letterSpacing: '1.2px', color: 'var(--text-secondary)' }}>
+                <span style={{ fontSize: 'var(--fs-lg)' }}>🚦</span>
+                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, letterSpacing: '1.2px', color: 'var(--text-secondary)' }}>
                   SMART SPEND VELOCITY GUARDRAILS
                 </span>
                 <span style={{
-                  fontSize: '0.64rem',
+                  fontSize: 'var(--fs-xs)',
                   padding: '0.12rem 0.45rem',
                   borderRadius: 20,
                   background: (dailyLimit > 0 || weeklyLimit > 0) ? 'rgba(74,222,128,0.12)' : 'rgba(255,255,255,0.05)',
@@ -78,11 +78,11 @@ export default function SpendingLimitsSection({ capForm, dailyLimit, editingCaps
                 onClick={() => setEditingCaps(v => !v)}
                 style={{
                   padding: '0.28rem 0.7rem',
-                  borderRadius: 8,
+                  borderRadius: 'var(--r-sm)',
                   background: 'rgba(251, 146, 60, 0.12)',
                   border: '1px solid rgba(251, 146, 60, 0.3)',
                   color: '#fb923c',
-                  fontSize: '0.72rem',
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -98,12 +98,12 @@ export default function SpendingLimitsSection({ capForm, dailyLimit, editingCaps
                 gap: '0.75rem',
                 padding: '0.85rem',
                 background: 'rgba(0,0,0,0.25)',
-                borderRadius: 10,
+                borderRadius: 'var(--r-sm)',
                 marginBottom: '0.85rem',
                 border: '1px solid rgba(251,146,60,0.2)',
               }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: 4 }}>
                     {`Daily Spend Cap (${getCurrencyLabel()})`}
                   </label>
                   <input
@@ -112,11 +112,11 @@ export default function SpendingLimitsSection({ capForm, dailyLimit, editingCaps
                     placeholder="0 = Auto Safe-Spend"
                     value={capForm.daily}
                     onChange={e => setCapForm(f => ({ ...f, daily: e.target.value }))}
-                    style={{ width: '100%', padding: '0.45rem 0.65rem', fontSize: '0.82rem' }}
+                    style={{ width: '100%', padding: '0.45rem 0.65rem', fontSize: 'var(--fs-sm)' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.7rem', color: 'var(--text-muted)', marginBottom: 4 }}>
+                  <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginBottom: 4 }}>
                     {`7-Day Weekly Cap (${getCurrencyLabel()})`}
                   </label>
                   <input
@@ -125,7 +125,7 @@ export default function SpendingLimitsSection({ capForm, dailyLimit, editingCaps
                     placeholder="0 = Auto 7x Daily"
                     value={capForm.weekly}
                     onChange={e => setCapForm(f => ({ ...f, weekly: e.target.value }))}
-                    style={{ width: '100%', padding: '0.45rem 0.65rem', fontSize: '0.82rem' }}
+                    style={{ width: '100%', padding: '0.45rem 0.65rem', fontSize: 'var(--fs-sm)' }}
                   />
                 </div>
                 <div style={{ display: 'flex', alignItems: 'flex-end' }}>
@@ -135,12 +135,12 @@ export default function SpendingLimitsSection({ capForm, dailyLimit, editingCaps
                     style={{
                       width: '100%',
                       padding: '0.5rem 0.85rem',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-sm)',
                       background: 'linear-gradient(135deg, #fb923c, #f97316)',
                       color: '#0f172a',
                       border: 'none',
                       fontWeight: 700,
-                      fontSize: '0.78rem',
+                      fontSize: 'var(--fs-sm)',
                       cursor: 'pointer',
                     }}
                   >
@@ -152,34 +152,34 @@ export default function SpendingLimitsSection({ capForm, dailyLimit, editingCaps
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem' }}>
               {/* Today's Velocity */}
-              <div style={{ background: 'rgba(255,255,255,0.015)', padding: '0.75rem 0.9rem', borderRadius: 10, border: '1px solid rgba(255,255,255,0.04)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', marginBottom: 6 }}>
+              <div style={{ background: 'rgba(255,255,255,0.015)', padding: '0.75rem 0.9rem', borderRadius: 'var(--r-sm)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', marginBottom: 6 }}>
                   <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>Today&apos;s Spend Velocity</span>
                   <span style={{ color: dColor, fontWeight: 700 }}>
                     {formatCurrency(todaySpent)} / {formatCurrency(effectiveDaily)}
                   </span>
                 </div>
                 <div style={{ height: 7, background: 'rgba(255,255,255,0.06)', borderRadius: 4, overflow: 'hidden' }}>
-                  <div style={{ width: `${dPct}%`, height: '100%', background: dColor, borderRadius: 4, transition: 'width 0.5s ease' }} />
+                  <div style={{ width: `${dPct}%`, height: '100%', background: dColor, borderRadius: 4 }} />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginTop: 4 }}>
                   <span>{todaySpent > effectiveDaily && effectiveDaily > 0 ? '⚠ Exceeded daily cap' : `${Math.max(0, 100 - dPct)}% daily buffer left`}</span>
                   <span>{dPct}%</span>
                 </div>
               </div>
 
               {/* 7-Day Rolling Velocity */}
-              <div style={{ background: 'rgba(255,255,255,0.015)', padding: '0.75rem 0.9rem', borderRadius: 10, border: '1px solid rgba(255,255,255,0.04)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', marginBottom: 6 }}>
+              <div style={{ background: 'rgba(255,255,255,0.015)', padding: '0.75rem 0.9rem', borderRadius: 'var(--r-sm)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', marginBottom: 6 }}>
                   <span style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>7-Day Rolling Velocity</span>
                   <span style={{ color: wColor, fontWeight: 700 }}>
                     {formatCurrency(weekSpent)} / {formatCurrency(effectiveWeekly)}
                   </span>
                 </div>
                 <div style={{ height: 7, background: 'rgba(255,255,255,0.06)', borderRadius: 4, overflow: 'hidden' }}>
-                  <div style={{ width: `${wPct}%`, height: '100%', background: wColor, borderRadius: 4, transition: 'width 0.5s ease' }} />
+                  <div style={{ width: `${wPct}%`, height: '100%', background: wColor, borderRadius: 4 }} />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.66rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', marginTop: 4 }}>
                   <span>{weekSpent > effectiveWeekly && effectiveWeekly > 0 ? '⚠ Exceeded 7-day cap' : `${Math.max(0, 100 - wPct)}% weekly buffer left`}</span>
                   <span>{wPct}%</span>
                 </div>

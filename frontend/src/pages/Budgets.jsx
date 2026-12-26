@@ -11,6 +11,7 @@ import { roundMoney } from '../utils/money';
 import { Plus, Target, Edit2, Trash2, AlertTriangle, ShieldCheck, Activity, RefreshCw, Sparkles } from 'lucide-react';
 import getCategoryEmoji from '../utils/categoryEmoji';
 import PageWrapper from '../components/PageWrapper';
+import ToolMenu from '../components/ToolMenu';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import SkeletonLoader from '../components/SkeletonLoader';
@@ -270,6 +271,21 @@ const Budgets = () => {
   const totalSpent = visibleBudgets.reduce((s, b) => s + getBudgetSpent(b), 0);
   const overBudgetCount = visibleBudgets.filter((b) => getBudgetSpent(b) > b.amount).length;
 
+  // Budgets at least 15% away from their 3-month average spend.
+  const tunableBudgets = visibleBudgets.filter(b => {
+    const avg = getThreeMonthAvg(b.category);
+    return avg > 0 && b.amount > 0 && Math.abs(b.amount - avg) / b.amount >= 0.15;
+  });
+  const tuneBudgets = async () => {
+    try {
+      await Promise.all(tunableBudgets.map(b => updateBudget(b.id, { ...b, amount: getThreeMonthAvg(b.category) })));
+      toast.success(`Tuned ${tunableBudgets.length} budget${tunableBudgets.length === 1 ? '' : 's'} to 3-month average`);
+      loadData(true);
+    } catch {
+      toast.error('Failed to tune budgets');
+    }
+  };
+
   return (
     <PageWrapper>
       <div>
@@ -285,29 +301,16 @@ const Budgets = () => {
           />
           {activeView === 'categories' && (
             <>
-              <Button icon={RefreshCw} disabled={copyingBudgets} onClick={handleCopyPreviousMonth} title="Carry over last month's budgets (or auto-create from spending)">
-                {copyingBudgets ? t('btn.copying') : t('btn.carryOver')}
-              </Button>
-              {visibleBudgets.some(b => {
-                const avg = getThreeMonthAvg(b.category);
-                return avg > 0 && b.amount > 0 && Math.abs(b.amount - avg) / b.amount >= 0.15;
-              }) && (
-                <Button icon={Sparkles} title="Set each budget to its 3-month average spend" onClick={async () => {
-                      const targets = visibleBudgets.filter(b => {
-                        const avg = getThreeMonthAvg(b.category);
-                        return avg > 0 && b.amount > 0 && Math.abs(b.amount - avg) / b.amount >= 0.15;
-                      });
-                      try {
-                        await Promise.all(targets.map(b => updateBudget(b.id, { ...b, amount: getThreeMonthAvg(b.category) })));
-                        toast.success(`Tuned ${targets.length} budget${targets.length === 1 ? '' : 's'} to 3-month average`);
-                        loadData(true);
-                      } catch {
-                        toast.error('Failed to tune budgets');
-                      }
-                    }}>
-                  {t('btn.tune')}
-                </Button>
-              )}
+              <ToolMenu label={copyingBudgets ? t('btn.copying') : t('nav.more')}>
+                <button type="button" className="btn" disabled={copyingBudgets} onClick={handleCopyPreviousMonth} title="Carry over last month's budgets (or auto-create from spending)">
+                  <RefreshCw size={15} aria-hidden="true" /> {t('btn.carryOver')}
+                </button>
+                {tunableBudgets.length > 0 && (
+                  <button type="button" className="btn" title="Set each budget to its 3-month average spend" onClick={tuneBudgets}>
+                    <Sparkles size={15} aria-hidden="true" /> {t('btn.tune')}
+                  </button>
+                )}
+              </ToolMenu>
               <Button variant="primary" icon={Plus} onClick={openAddModal}>{t('btn.newBudget')}</Button>
             </>
           )}
@@ -337,15 +340,15 @@ const Budgets = () => {
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.86rem', color: 'var(--text-primary)' }}>
+                  <div style={{ fontWeight: 700, fontSize: 'var(--fs-md)', color: 'var(--text-primary)' }}>
                     🔄 {carryOverCandidates.length} budget categor{carryOverCandidates.length > 1 ? 'ies' : 'y'} ready to carry over into {targetRolloverMonth}
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>
                     Copy previous limits in one click — optionally roll forward unspent surplus.
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flexWrap: 'wrap' }}>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.76rem', color: 'var(--text-secondary)', cursor: 'pointer' }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={rolloverSurplus}
@@ -359,7 +362,7 @@ const Budgets = () => {
                     className="btn btn-primary"
                     disabled={copyingBudgets}
                     onClick={handleCopyPreviousMonth}
-                    style={{ padding: '0.45rem 0.95rem', fontSize: '0.78rem' }}
+                    style={{ padding: '0.45rem 0.95rem', fontSize: 'var(--fs-sm)' }}
                   >
                     <RefreshCw size={13} />
                     <span>{copyingBudgets ? 'Rolling over…' : `Carry Over (${carryOverCandidates.length})`}</span>
@@ -371,7 +374,7 @@ const Budgets = () => {
             {/* Month Filter Bar */}
             {budgets.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600, marginRight: '0.25rem' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', fontWeight: 600, marginRight: '0.25rem' }}>
                   Month:
                 </span>
                 {[
@@ -393,7 +396,7 @@ const Budgets = () => {
                         border: active ? '1px solid rgba(59,130,246,0.45)' : '1px solid rgba(255,255,255,0.08)',
                         background: active ? 'rgba(59,130,246,0.14)' : 'rgba(255,255,255,0.03)',
                         color: active ? '#60a5fa' : 'var(--text-secondary)',
-                        fontSize: '0.74rem',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: active ? 600 : 500,
                         cursor: 'pointer'
                       }}
@@ -434,7 +437,7 @@ const Budgets = () => {
           const label = health >= 80 ? 'HEALTHY' : health >= 60 ? 'MODERATE' : 'AT RISK';
           return (
             <div
-              style={{ display:'flex', alignItems:'center', gap:'1.25rem', padding:'0.875rem 1.25rem', background:'rgba(255,255,255,0.02)', border:`1px solid ${color}22`, borderRadius:12, marginBottom:'1.5rem' }}>
+              style={{ display:'flex', alignItems:'center', gap:'1.25rem', padding:'0.875rem 1.25rem', background:'rgba(255,255,255,0.02)', border:`1px solid ${color}22`, borderRadius:'var(--r-md)', marginBottom:'1.5rem' }}>
               <div style={{ position:'relative', width:52, height:52, flexShrink:0 }}>
                 <svg width="52" height="52" viewBox="0 0 52 52">
                   <circle cx="26" cy="26" r="20" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6"/>
@@ -443,13 +446,13 @@ const Budgets = () => {
                     strokeDashoffset={2*Math.PI*20 * (1 - health/100)}
                     style={{ transform:'rotate(-90deg)', transformOrigin:'center', transition:'stroke-dashoffset 0.25s ease' }}/>
                 </svg>
-                <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700, fontSize:'0.75rem', color }}>
+                <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:700, fontSize:'var(--fs-sm)', color }}>
                   {health}
                 </div>
               </div>
               <div>
-                <div style={{ fontWeight:700, fontSize:'1rem', color }}>{label}</div>
-                <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:'0.2rem' }}>
+                <div style={{ fontWeight:700, fontSize:'var(--fs-lg)', color }}>{label}</div>
+                <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:'0.2rem' }}>
                   BUDGET HEALTH SCORE · {visibleBudgets.length - overBudgetCount}/{visibleBudgets.length} categories within limit
                 </div>
               </div>
@@ -481,12 +484,12 @@ const Budgets = () => {
                   {/* Header */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-                      <div style={{ width: 34, height: 34, borderRadius: 9, background: `${statusColor}18`, border: `1px solid ${statusColor}35`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                      <div style={{ width: 34, height: 34, borderRadius: 'var(--r-sm)', background: `${statusColor}18`, border: `1px solid ${statusColor}35`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                         <Target size={16} color={statusColor} />
                       </div>
                       <div>
-                        <h3 style={{ margin: 0, fontSize: '0.95rem' }}>{getCategoryEmoji(budget.category)} {budget.category}</h3>
-                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>{budget.month}</div>
+                        <h3 style={{ margin: 0, fontSize: 'var(--fs-lg)' }}>{getCategoryEmoji(budget.category)} {budget.category}</h3>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>{budget.month}</div>
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
@@ -499,7 +502,7 @@ const Budgets = () => {
                           border: '1px solid rgba(255,255,255,0.1)',
                           borderRadius: 6,
                           padding: '0.18rem 0.45rem',
-                          fontSize: '0.64rem',
+                          fontSize: 'var(--fs-xs)',
                           color: 'var(--text-secondary)',
                           cursor: 'pointer',
                         }}
@@ -520,12 +523,12 @@ const Budgets = () => {
                     <ProgressRing progress={progress} color={statusColor} size={88} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ marginBottom: '0.5rem' }}>
-                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Spent</div>
-                        <div style={{ fontWeight: 700, fontSize: '1rem', color: statusColor }}>{formatCurrency(spent)}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Spent</div>
+                        <div style={{ fontWeight: 700, fontSize: 'var(--fs-lg)', color: statusColor }}>{formatCurrency(spent)}</div>
                       </div>
                       <div>
-                        <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Budget</div>
-                        <div style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>{formatCurrency(budget.amount)}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textTransform: 'uppercase' }}>Budget</div>
+                        <div style={{ fontWeight: 600, fontSize: 'var(--fs-md)', color: 'var(--text-secondary)' }}>{formatCurrency(budget.amount)}</div>
                       </div>
                       {(() => {
                         const avg3Mo = getThreeMonthAvg(budget.category);
@@ -533,7 +536,7 @@ const Budgets = () => {
                         const driftPct = budget.amount > 0 ? Math.abs(budget.amount - avg3Mo) / budget.amount : 0;
                         return (
                           <div style={{ marginTop: '0.45rem', display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                               3-mo avg: <strong style={{ color: 'var(--text-secondary)' }}>{formatCurrency(avg3Mo)}</strong>
                             </span>
                             {driftPct >= 0.15 && (
@@ -549,7 +552,7 @@ const Budgets = () => {
                                   }
                                 }}
                                 style={{
-                                  fontSize: '0.64rem',
+                                  fontSize: 'var(--fs-xs)',
                                   fontWeight: 600,
                                   padding: '0.12rem 0.45rem',
                                   borderRadius: 6,
@@ -569,14 +572,14 @@ const Budgets = () => {
                   </div>
 
                   {/* Status badge */}
-                  <div style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: statusColor }}>
+                  <div style={{ marginTop: '1rem', paddingTop: '0.75rem', borderTop: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', color: statusColor }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                       {isOver ? <><AlertTriangle size={13} /> BUDGET BREACHED — {formatCurrency(spent - budget.amount)} OVER</> :
                        isWarning ? <><Activity size={13} /> WARNING ZONE</> :
                        <><ShieldCheck size={13} /> WITHIN BUDGET</>}
                     </div>
                     {budget.rollover && (
-                      <span style={{ fontSize: '0.65rem', padding: '0.15rem 0.45rem', borderRadius: 6, background: 'rgba(129,140,248,0.12)', border: '1px solid rgba(129,140,248,0.25)', color: '#818cf8' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', padding: '0.15rem 0.45rem', borderRadius: 6, background: 'rgba(129,140,248,0.12)', border: '1px solid rgba(129,140,248,0.25)', color: '#818cf8' }}>
                         🔄 Rollover
                       </span>
                     )}
@@ -599,7 +602,7 @@ const Budgets = () => {
 
                     return (
                       <div style={{ marginTop: '0.65rem', paddingTop: '0.55rem', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5, fontSize: '0.68rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 5, fontSize: 'var(--fs-xs)' }}>
                           <span style={{ color: 'var(--text-muted)' }}>Pacing: <strong style={{ color: paceColor }}>{paceLabel}</strong></span>
                           <span style={{ color: 'var(--text-muted)' }}>Day {dayOfMonth}/{daysInMonth} ({timeElapsedPct}%)</span>
                         </div>
@@ -611,7 +614,6 @@ const Budgets = () => {
                               width: `${Math.min(100, spentPct)}%`,
                               background: statusColor,
                               borderRadius: 3,
-                              transition: 'width 0.4s ease',
                             }}
                           />
                           <div
@@ -646,21 +648,21 @@ const Budgets = () => {
                     const breachDay = dayOfMonth + daysUntilBreach;
 
                     return (
-                      <div style={{ marginTop: '0.75rem', paddingTop: '0.6rem', borderTop: '1px solid rgba(255,255,255,0.04)', display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: '0.72rem' }}>
+                      <div style={{ marginTop: '0.75rem', paddingTop: '0.6rem', borderTop: '1px solid rgba(255,255,255,0.04)', display: 'flex', flexDirection: 'column', gap: '0.35rem', fontSize: 'var(--fs-xs)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: willOver ? 'var(--mm-warning)' : 'var(--mm-success)' }}>
                           <span>{willOver ? '🔥 Overspending Pace' : '✅ Controlled Pace'}</span>
                           <strong>{willOver ? `+${formatCurrency(projected - budgetLimit)}` : `-${formatCurrency(budgetLimit - projected)}`}</strong>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)', fontSize: '0.68rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)', fontSize: 'var(--fs-xs)' }}>
                           <span>Projected Month-End:</span>
                           <strong style={{ color: willOver ? 'var(--mm-warning)' : '#f0f0f5' }}>~{formatCurrency(projected)}</strong>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '0.68rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: 'var(--fs-xs)' }}>
                           <span>Safe daily limit:</span>
                           <strong style={{ color: safeDaily > 0 ? 'var(--mm-success)' : 'var(--mm-danger)' }}>{formatCurrency(safeDaily)}/day</strong>
                         </div>
                         {willOver && daysUntilBreach <= daysLeft && (
-                          <div style={{ color: 'var(--mm-danger)', fontSize: '0.66rem', background: 'rgba(248,113,113,0.08)', padding: '2px 6px', borderRadius: 4, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <div style={{ color: 'var(--mm-danger)', fontSize: 'var(--fs-xs)', background: 'rgba(248,113,113,0.08)', padding: '2px 6px', borderRadius: 4, display: 'flex', alignItems: 'center', gap: '4px' }}>
                             <span>⚠</span> On track to breach around Day {Math.min(daysInMonth, breachDay)} ({daysUntilBreach}d left)
                           </div>
                         )}
@@ -705,10 +707,10 @@ const Budgets = () => {
             <label style={{ display: 'block', marginBottom: '0.5rem' }}>Month</label>
             <input type="month" required value={formData.month} onChange={(e) => setFormData({ ...formData, month: e.target.value })} />
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.03)', borderRadius: 10, border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.75rem 1rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--r-sm)', border: '1px solid rgba(255,255,255,0.08)' }}>
             <div>
-              <div style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>🔄 Rollover Unspent Budget</div>
-              <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>Roll leftover balance into next month's pool</div>
+              <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>🔄 Rollover Unspent Budget</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>Roll leftover balance into next month's pool</div>
             </div>
             <input
               type="checkbox"

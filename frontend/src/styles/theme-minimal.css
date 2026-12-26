@@ -84,7 +84,7 @@ h1, h2, h3, h4, h5, h6, .btn, button, input, select, textarea { font-family: 'In
 [style*="Outfit"] { font-family: 'Inter', system-ui, -apple-system, sans-serif !important; }
 h1, h2, h3 { font-weight: 650; letter-spacing: -.02em; }
 .page-header h1 { font-size: clamp(1.35rem, 2.2vw, 1.75rem) !important; font-weight: 650; letter-spacing: -.025em; }
-.page-header p { color: var(--mm-text-3) !important; font-size: .85rem !important; text-transform: none !important; letter-spacing: 0 !important; }
+.page-header p { color: var(--mm-text-3) !important; font-size: var(--fs-md) !important; text-transform: none !important; letter-spacing: 0 !important; }
 .page-header { margin-bottom: 1.5rem; }
 [style*="text-transform: uppercase"] { letter-spacing: .05em !important; }
 [style*="text-shadow"] { text-shadow: none !important; }
@@ -106,7 +106,7 @@ canvas.particle-bg, .particle, .grid-bg, .grid-bg-inner { display: none !importa
 .card-3d.card-cyan, .card-3d.card-purple, .card-3d.card-success, .card-3d.card-danger { border-top: 1px solid var(--mm-border) !important; }
 
 /* ---------- Buttons ---------- */
-.btn { font-weight: 550; letter-spacing: 0; border-radius: 8px; }
+.btn { font-weight: 550; letter-spacing: 0; border-radius: var(--r-sm); }
 .btn:active { transform: none; }
 .btn::after { display: none; }
 .btn-primary, .btn-primary:hover { background: var(--mm-accent) !important; color: #fff !important; box-shadow: none !important; transform: none !important; }
@@ -123,7 +123,7 @@ textarea:not([style*="border: none"]):not([style*="border-style: none"]):not([st
 body.light-mode input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([style*="border: none"]):not([style*="border-style: none"]):not([style*="background: transparent"]),
 body.light-mode select:not([style*="border: none"]):not([style*="border-style: none"]):not([style*="background: transparent"]),
 body.light-mode textarea:not([style*="border: none"]):not([style*="border-style: none"]):not([style*="background: transparent"]) {
-  background: var(--mm-panel) !important; border: 1px solid var(--mm-border) !important; color: var(--mm-text) !important; box-shadow: none !important; border-radius: 8px;
+  background: var(--mm-panel) !important; border: 1px solid var(--mm-border) !important; color: var(--mm-text) !important; box-shadow: none !important; border-radius: var(--r-sm);
 }
 input:not([type="checkbox"]):not([type="radio"]):not([style*="border: none"]):not([style*="border-style: none"]):focus,
 select:not([style*="border: none"]):not([style*="border-style: none"]):focus,
@@ -162,7 +162,7 @@ label { color: var(--mm-text-2); }
 /* ---------- Overlays ---------- */
 .modal-overlay { background: rgba(0,0,0,.55) !important; backdrop-filter: blur(4px) !important; }
 .modal-panel, .modal-sheet { background: var(--mm-surface) !important; border: 1px solid var(--mm-border) !important; box-shadow: 0 16px 48px rgba(0,0,0,.35) !important; }
-.recharts-default-tooltip { background: var(--mm-surface) !important; border: 1px solid var(--mm-border) !important; box-shadow: none !important; border-radius: 8px !important; }
+.recharts-default-tooltip { background: var(--mm-surface) !important; border: 1px solid var(--mm-border) !important; box-shadow: none !important; border-radius: var(--r-sm) !important; }
 .recharts-cartesian-grid line { stroke: var(--mm-border-soft) !important; }
 
 /* ---------- Data rows / chips ---------- */
@@ -574,5 +574,5 @@ body.light-mode [style*="color: rgb(145, 145, 171)"] { color: var(--mm-text-2) !
 [style*="color: rgb(145, 145, 171)"] { color: var(--mm-text-2) !important; }
 
 @media (max-width: 640px) {
-  .page-header h1 { font-size: 1.3rem !important; }
+  .page-header h1 { font-size: var(--fs-xl) !important; }
 }

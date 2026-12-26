@@ -21,7 +21,8 @@ export function StatCard({ label, value, tone = 'neutral', sub, onClick, title }
       {...(onClick ? { type: 'button' } : {})}
     >
       <div className="monthly-strip-label">{label}</div>
-      <div className="monthly-strip-value">{value}</div>
+      {/* The length lets CSS shrink a long amount to fit instead of cutting it off. */}
+      <div className="monthly-strip-value" style={typeof value === 'string' ? { '--chars': value.length } : undefined}>{value}</div>
       {sub && <div className="stat-sub">{sub}</div>}
     </Tag>
   );
