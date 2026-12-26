@@ -9,6 +9,8 @@ import { useEffect, useRef, useState } from 'react';
  *   <canvas ref={canvasRef} />  // status: 'loading' | 'ready' | 'unsupported'
  *
  * `build(ctx)` creates the scene once and returns { update(t, dt), dispose? }.
+ * `update` returns false once nothing moves any more: drawing then stops until
+ * the pointer moves, the canvas resizes or it comes back into view.
  * ctx = { THREE, scene, camera, renderer, colors, reduced, pointer, size }.
  *
  * Built in: transparent canvas (the glass card behind shows through), DPR
@@ -58,6 +60,7 @@ function webglAvailable() {
 export function useThreeScene(build, deps = []) {
   const canvasRef = useRef(null);
   const [status, setStatus] = useState('loading');
+  const [restores, setRestores] = useState(0); // bumped when a lost GPU context comes back
   const [themeKey, setThemeKey] = useState(() => (typeof document !== 'undefined' && document.body.classList.contains('light-mode') ? 'light' : 'dark'));
 
   // Rebuild when light/dark flips.
@@ -72,6 +75,7 @@ export function useThreeScene(build, deps = []) {
     if (!canvas) return undefined;
     if (!webglAvailable()) { setStatus('unsupported'); return undefined; }
     let disposed = false;
+    setStatus('loading');
     let cleanup = () => {};
 
     import('three').then((THREE) => {
@@ -102,7 +106,9 @@ export function useThreeScene(build, deps = []) {
         camera.aspect = size.w / size.h;
         camera.updateProjectionMatrix();
         api.resize?.(size.w, size.h);
-        if (reduced || !running) renderer.render(scene, camera);
+        if (!ready) return;
+        renderer.render(scene, camera); // resizing clears the canvas
+        play();
       };
 
       // Gentle pointer parallax (eased toward the target each frame).
@@ -113,22 +119,28 @@ export function useThreeScene(build, deps = []) {
         // Measured against the canvas but heard page-wide, so clamp to [-1, 1].
         pointer.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1);
         pointer.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1);
+        play();
       };
 
+      let ready = false;
+      let lost = false;
       let running = false;
       let visible = true;
       let raf = 0;
-      let last = performance.now();
-      const start = performance.now();
+      let last = 0;
+      let time = 0; // drawn time only, so a pause never skips an animation
       const frame = (now) => {
-        raf = requestAnimationFrame(frame);
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+        time += dt;
         pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 4);
         pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 4);
-        api.update?.((now - start) / 1000, dt);
+        const moving = api.update?.(time, dt) !== false
+          || Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.002;
         renderer.render(scene, camera);
+        if (moving) raf = requestAnimationFrame(frame);
+        else running = false;
       };
-      const play = () => { if (!running && !reduced && visible && !document.hidden) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
+      const play = () => { if (ready && !running && !reduced && visible && !document.hidden) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
       const pause = () => { running = false; cancelAnimationFrame(raf); };
 
       const ro = new ResizeObserver(resize);
@@ -139,16 +151,26 @@ export function useThreeScene(build, deps = []) {
       document.addEventListener('visibilitychange', onVis);
       window.addEventListener('pointermove', onPointer, { passive: true });
 
-      resize();
-      if (reduced) { api.update?.(10, 0); renderer.render(scene, camera); } // settled still frame
-      else play();
-      setStatus('ready');
+      const onLost = () => { lost = true; pause(); setStatus('loading'); };
+      const onRestored = () => setRestores((n) => n + 1);
+      canvas.addEventListener('webglcontextlost', onLost);
+      canvas.addEventListener('webglcontextrestored', onRestored);
 
-      cleanup = () => {
-        ctx.alive = false;
-        pause(); ro.disconnect(); io.disconnect();
-        document.removeEventListener('visibilitychange', onVis);
-        window.removeEventListener('pointermove', onPointer);
+      resize();
+      // Lighting and shaders are prepared before the first frame, so the scene
+      // fades in finished instead of freezing the page or flashing unlit.
+      const prepared = Promise.resolve(ctx.lighting)
+        .then(() => (ctx.alive ? renderer.compileAsync(scene, camera) : null));
+      prepared.then(() => {
+        if (!ctx.alive || lost) return; // a lost context rebuilds when it is restored
+        ready = true;
+        api.update?.(reduced ? 10 : 0, 0); // starting pose, or the settled one as a still
+        renderer.render(scene, camera);
+        play();
+        setStatus('ready');
+      }).catch(() => { if (ctx.alive) setStatus('unsupported'); });
+
+      const free = () => {
         api.dispose?.();
         scene.traverse((o) => {
           o.geometry?.dispose?.();
@@ -158,10 +180,20 @@ export function useThreeScene(build, deps = []) {
         scene.environment?.dispose?.();
         renderer.dispose();
       };
+      cleanup = () => {
+        ctx.alive = false;
+        pause(); ro.disconnect(); io.disconnect();
+        document.removeEventListener('visibilitychange', onVis);
+        window.removeEventListener('pointermove', onPointer);
+        canvas.removeEventListener('webglcontextlost', onLost);
+        canvas.removeEventListener('webglcontextrestored', onRestored);
+        // Three.js polls the materials while compiling; free them only after that.
+        prepared.then(free, free);
+      };
     }).catch(() => setStatus('unsupported'));
 
     return () => { disposed = true; cleanup(); };
-  }, [themeKey, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [themeKey, restores, ...deps]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { canvasRef, status };
 }
@@ -179,9 +211,7 @@ export async function addStudioLighting(ctx) {
   return true;
 }
 
-/** Add lighting, then draw once more (for still frames) only if still alive. */
+/** Start loading the lighting; useThreeScene waits for it before the first frame. */
 export function lightAndRender(ctx) {
-  addStudioLighting(ctx)
-    .then((ok) => { if (ok && ctx.alive) ctx.renderer.render(ctx.scene, ctx.camera); })
-    .catch(() => {});
+  ctx.lighting = addStudioLighting(ctx).catch(() => {}); // plain lights still work without it
 }

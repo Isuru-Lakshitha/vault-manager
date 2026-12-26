@@ -167,14 +167,6 @@ body.light-mode .set-row-icon { color: color-mix(in srgb, var(--row-color, var(-
 /* No 3D support: hide the empty 3D card (the charts below show the same data). */
 .an3d-card:has(.three-stage[data-status='unsupported']) { display: none; }
 .login-vault { width: min(520px, 100%); aspect-ratio: 1 / 1; }
-.dash-nw-3d { position: absolute; top: 4%; right: 0; width: 31%; height: 92%; pointer-events: none; z-index: 0; }
-/* When the coin stacks are showing, text keeps to the left of them so the
-   numbers are never covered. */
-@media (min-width: 421px) {
-  .dash-nw:has(.dash-nw-3d[data-status='ready']) > :is(.dash-card-head, .dash-nw-value, .dash-nw-split, .dash-hint) { margin-right: 30%; }
-  .dash-nw:has(.dash-nw-3d[data-status='ready']) .dash-icon-chip { display: none; }
-}
-@media (max-width: 420px) { .dash-nw-3d { display: none; } }
 
 /* Analytics 3D card */
 .an3d-card { flex-direction: column; margin: 0; gap: 0.5rem; }
