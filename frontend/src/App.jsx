@@ -161,7 +161,7 @@ const MOTION_MODE = isLiteEffects() ? 'always' : 'user';
 
 
 const AnimatedRoutes = () => (
-  <MotionConfig reducedMotion={MOTION_MODE}>
+  <MotionConfig reducedMotion={MOTION_MODE} transition={{ duration: 0.2, ease: 'easeOut' }}>
     <Suspense fallback={<LoadingSpinner />}>
       <Routes>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />

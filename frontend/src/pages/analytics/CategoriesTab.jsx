@@ -17,8 +17,8 @@ export default function CategoriesTab({ COLORS, CustomTooltip, budgets, data, dr
           <div className="bento-item col-span-8" style={{ flexDirection:'column', minHeight:400 }}>
             <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', marginBottom:'1.25rem' }}>
               <BarChart2 className="text-cyan" size={18}/>
-              <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600 }}>TOP EXPENSE CATEGORIES</h2>
-              <span style={{ fontSize:'0.72rem', color:'var(--text-muted)', marginLeft:'auto' }}>Tap a bar to drill in</span>
+              <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'var(--fs-md)', fontWeight:600 }}>TOP EXPENSE CATEGORIES</h2>
+              <span style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginLeft:'auto' }}>Tap a bar to drill in</span>
             </div>
             <ResponsiveContainer width="100%" height={360}>
               <BarChart data={monthCatData.slice(0,10)} layout="vertical" margin={{ left:10, right:30 }}
@@ -28,7 +28,7 @@ export default function CategoriesTab({ COLORS, CustomTooltip, budgets, data, dr
                 <YAxis type="category" dataKey="category" stroke="#444" tick={{ fontFamily:'Inter, sans-serif', fontSize:11 }} axisLine={false} tickLine={false} width={130}
                   tickFormatter={v => `${getCategoryEmoji(v)} ${v}`}/>
                 <Tooltip content={<CustomTooltip/>} cursor={{ fill:'rgba(255,255,255,0.03)', cursor:'pointer' }}/>
-                <Bar dataKey="total" radius={[0,4,4,0]} style={{ cursor:'pointer' }}>
+                <Bar animationDuration={240} dataKey="total" radius={[0,4,4,0]} style={{ cursor:'pointer' }}>
                   {monthCatData.slice(0,10).map((c,i) => <Cell key={i}
                     fill={drillCat===c.category ? '#fff' : COLORS[i%COLORS.length]}
                     style={{ filter:`drop-shadow(0 0 3px ${COLORS[i%COLORS.length]})`, cursor:'pointer' }}/>)}
@@ -38,8 +38,8 @@ export default function CategoriesTab({ COLORS, CustomTooltip, budgets, data, dr
           </div>
           <div className="bento-item col-span-4" style={{ flexDirection:'column', padding:'1.5rem' }}>
             <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', marginBottom:'1rem' }}>
-              <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600, color:'var(--mm-success)' }}>BREAKDOWN</h2>
-              {drillCat && <button onClick={() => setDrillCat(null)} style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:'0.75rem' }}>✕ Clear</button>}
+              <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'var(--fs-md)', fontWeight:600, color:'var(--mm-success)' }}>BREAKDOWN</h2>
+              {drillCat && <button onClick={() => setDrillCat(null)} style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:'var(--fs-sm)' }}>✕ Clear</button>}
             </div>
             <div style={{ display:'flex', flexDirection:'column', gap:'0.75rem', overflowY:'auto', maxHeight:380 }}>
               {(() => {
@@ -47,17 +47,17 @@ export default function CategoriesTab({ COLORS, CustomTooltip, budgets, data, dr
                 return monthCatData.map((cat,i) => {
                   const pct = totalExp > 0 ? Math.round((cat.total/totalExp)*100) : 0;
                   return (
-                <motion.div key={cat.category} initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} transition={{ delay:i*0.05 }}
+                <motion.div key={cat.category} initial={{opacity:0,x:20}} animate={{opacity:1,x:0}} transition={{ duration: 0.2 }}
                   onClick={() => setDrillCat(drillCat===cat.category ? null : cat.category)}
                   style={{ cursor:'pointer', padding:'0.25rem 0.4rem', borderRadius:6, background: drillCat===cat.category ? `${COLORS[i%COLORS.length]}18` : 'transparent',
                     border: drillCat===cat.category ? `1px solid ${COLORS[i%COLORS.length]}44` : '1px solid transparent' }}>
-                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'0.82rem' }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'var(--fs-sm)' }}>
                     <span style={{ color:COLORS[i%COLORS.length] }}>{getCategoryEmoji(cat.category)} {cat.category}</span>
                     <span style={{ color:'var(--mm-text-2)' }}>{pct}%</span>
                   </div>
                   <div style={{ height:5, background:'rgba(255,255,255,0.06)', borderRadius:3, overflow:'hidden' }}>
-                    <motion.div initial={{width:0}} animate={{width:`${pct}%`}} transition={{ duration:0.8, delay:i*0.05 }}
-                      style={{ height:'100%', background:COLORS[i%COLORS.length], borderRadius:3, boxShadow:`0 0 6px ${COLORS[i%COLORS.length]}` }}/>
+                    <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}
+                      style={{ width: `${pct}%`, transformOrigin: 'left center', height:'100%', background:COLORS[i%COLORS.length], borderRadius:3, boxShadow:`0 0 6px ${COLORS[i%COLORS.length]}` }}/>
                   </div>
                 </motion.div>
                   );
@@ -88,14 +88,14 @@ export default function CategoriesTab({ COLORS, CustomTooltip, budgets, data, dr
               <motion.div className="bento-item col-span-12" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}}
                 style={{ flexDirection:'column', padding:'1.5rem', border:`1px solid ${catColor}44`, background:`${catColor}08` }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'0.75rem', marginBottom:'1.25rem', flexWrap:'wrap' }}>
-                  <span style={{ fontSize:'1.5rem' }}>{getCategoryEmoji(drillCat)}</span>
-                  <h2 style={{ margin:0, fontSize:'1rem', fontWeight:700, color:catColor }}>{drillCat}</h2>
-                  <span style={{ fontSize:'0.75rem', color:'var(--text-muted)' }}>{txs.length} transactions</span>
+                  <span style={{ fontSize:'var(--fs-2xl)' }}>{getCategoryEmoji(drillCat)}</span>
+                  <h2 style={{ margin:0, fontSize:'var(--fs-lg)', fontWeight:700, color:catColor }}>{drillCat}</h2>
+                  <span style={{ fontSize:'var(--fs-sm)', color:'var(--text-muted)' }}>{txs.length} transactions</span>
                   <div style={{ marginLeft:'auto', display:'flex', alignItems:'center', gap:'0.5rem', flexWrap:'wrap' }}>
                     <button
                       type="button"
                       onClick={() => navigate(`/transactions?q=${encodeURIComponent(drillCat)}`)}
-                      style={{ padding:'0.32rem 0.7rem', borderRadius:8, background:'rgba(56,189,248,0.12)', border:'1px solid rgba(56,189,248,0.3)', color:'#38bdf8', fontSize:'0.74rem', fontWeight:600, cursor:'pointer' }}
+                      style={{ padding:'0.32rem 0.7rem', borderRadius:'var(--r-sm)', background:'rgba(56,189,248,0.12)', border:'1px solid rgba(56,189,248,0.3)', color:'#38bdf8', fontSize:'var(--fs-xs)', fontWeight:600, cursor:'pointer' }}
                     >
                       View in Transactions →
                     </button>
@@ -120,24 +120,24 @@ export default function CategoriesTab({ COLORS, CustomTooltip, budgets, data, dr
                           toast.error('Failed to save budget');
                         }
                       }}
-                      style={{ padding:'0.32rem 0.7rem', borderRadius:8, background:'rgba(74,222,128,0.12)', border:'1px solid rgba(74,222,128,0.3)', color:'var(--mm-success)', fontSize:'0.74rem', fontWeight:600, cursor:'pointer' }}
+                      style={{ padding:'0.32rem 0.7rem', borderRadius:'var(--r-sm)', background:'rgba(74,222,128,0.12)', border:'1px solid rgba(74,222,128,0.3)', color:'var(--mm-success)', fontSize:'var(--fs-xs)', fontWeight:600, cursor:'pointer' }}
                     >
                       🎯 Set / Tune Budget
                     </button>
-                    <button onClick={() => setDrillCat(null)} style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:'1.1rem' }}>✕</button>
+                    <button onClick={() => setDrillCat(null)} style={{ background:'none', border:'none', color:'var(--text-muted)', cursor:'pointer', fontSize:'var(--fs-lg)' }}>✕</button>
                   </div>
                 </div>
                 {txs.length === 0 ? (
-                  <p style={{ color:'var(--text-muted)', fontSize:'0.85rem' }}>No transactions in this category.</p>
+                  <p style={{ color:'var(--text-muted)', fontSize:'var(--fs-md)' }}>No transactions in this category.</p>
                 ) : (
                   <div style={{ overflowX:'auto' }}>
-                    <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'0.82rem' }}>
+                    <table style={{ width:'100%', borderCollapse:'collapse', fontSize:'var(--fs-sm)' }}>
                       <thead><tr style={{ borderBottom:`1px solid ${catColor}33` }}>
-                        {['Date','Notes','Amount'].map(h=><th key={h} style={{ textAlign:'left', padding:'0.5rem 1rem', color:'var(--text-secondary)', fontWeight:600, letterSpacing:'1px', fontSize:'0.7rem' }}>{h}</th>)}
+                        {['Date','Notes','Amount'].map(h=><th key={h} style={{ textAlign:'left', padding:'0.5rem 1rem', color:'var(--text-secondary)', fontWeight:600, letterSpacing:'1px', fontSize:'var(--fs-xs)' }}>{h}</th>)}
                       </tr></thead>
                       <tbody>
                         {txs.sort((a,b)=>(b.date || '').localeCompare(a.date || '')).map((tx,i)=>(
-                          <motion.tr key={tx.id} initial={{opacity:0}} animate={{opacity:1}} transition={{delay:i*0.03}}
+                          <motion.tr key={tx.id} initial={{opacity:0}} animate={{opacity:1}} transition={{ duration: 0.2 }}
                             style={{ borderBottom:'1px solid rgba(255,255,255,0.04)', background:i%2===0?'rgba(255,255,255,0.01)':'transparent' }}>
                             <td style={{ padding:'0.6rem 1rem', color:'var(--text-secondary)' }}>{tx.date}</td>
                             <td style={{ padding:'0.6rem 1rem', color:'var(--text-primary)' }}>{tx.notes || '—'}</td>

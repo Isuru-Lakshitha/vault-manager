@@ -19,9 +19,8 @@
   --dur-fast: 160ms;
   --dur-base: 240ms;
   --dur-slow: 420ms;
-  --dur-page: 520ms;
+  --dur-page: 200ms;
 
-  --stagger: 45ms;
   --rise: 12px;
 }
 
@@ -31,6 +30,7 @@
   from { opacity: 0; translate: 0 var(--rise); }
   to   { opacity: 1; translate: 0 0; }
 }
+@keyframes mm-settle { from { translate: 0 8px; } to { translate: 0 0; } }
 @keyframes mm-pop {
   from { opacity: 0; scale: 0.96; }
   to   { opacity: 1; scale: 1; }
@@ -58,47 +58,13 @@
 /* ---------- Page entrance ----------
    Every route mounts a fresh .page-shell, so the CSS entrance plays on each
    navigation with zero exit-blocking (route switches stay instant). */
-.page-enter { animation: mm-fade var(--dur-base) ease-out backwards; }
+.page-enter { animation: mm-fade var(--dur-page) ease-out backwards; }
+/* The whole page settles as one block: no per-card delays, so the numbers are
+   readable straight away. */
+.page-enter > *:not(canvas):not(.modal-overlay) { animation: mm-settle var(--dur-page) var(--ease-out-quint) backwards; }
 
-.page-enter > *:not([style*="opacity"]):not(canvas):not(.modal-overlay),
-.page-enter > div > *:not([style*="opacity"]):not(canvas):not(.modal-overlay) {
-  animation: mm-rise var(--dur-page) var(--ease-out-expo) backwards;
-  animation-delay: calc(var(--i, 0) * var(--stagger));
-}
-/* Stagger the first ten blocks; later ones arrive together. */
-.page-enter > div > :nth-child(1)  { --i: 1; }
-.page-enter > div > :nth-child(2)  { --i: 2; }
-.page-enter > div > :nth-child(3)  { --i: 3; }
-.page-enter > div > :nth-child(4)  { --i: 4; }
-.page-enter > div > :nth-child(5)  { --i: 5; }
-.page-enter > div > :nth-child(6)  { --i: 6; }
-.page-enter > div > :nth-child(7)  { --i: 7; }
-.page-enter > div > :nth-child(8)  { --i: 8; }
-.page-enter > div > :nth-child(9)  { --i: 9; }
-.page-enter > div > :nth-child(n+10) { --i: 10; }
-
-/* Cards inside bento grids cascade in after their section appears. */
-.bento-grid > *:not([style*="opacity"]) {
-  animation: mm-pop var(--dur-slow) var(--ease-out-expo) backwards;
-  animation-delay: calc(120ms + var(--j, 0) * 35ms);
-}
-.bento-grid > :nth-child(1) { --j: 0; }
-.bento-grid > :nth-child(2) { --j: 1; }
-.bento-grid > :nth-child(3) { --j: 2; }
-.bento-grid > :nth-child(4) { --j: 3; }
-.bento-grid > :nth-child(5) { --j: 4; }
-.bento-grid > :nth-child(6) { --j: 5; }
-.bento-grid > :nth-child(7) { --j: 6; }
-.bento-grid > :nth-child(n+8) { --j: 7; }
-
-.monthly-strip > * {
-  animation: mm-rise var(--dur-slow) var(--ease-out-expo) backwards;
-  animation-delay: calc(80ms + var(--k, 0) * 40ms);
-}
-.monthly-strip > :nth-child(2) { --k: 1; }
-.monthly-strip > :nth-child(3) { --k: 2; }
-.monthly-strip > :nth-child(4) { --k: 3; }
-.monthly-strip > :nth-child(n+5) { --k: 4; }
+/* Panels that open in place fade in; their height never animates. */
+.quiet-section[open] > :not(summary), .txi-grid { animation: mm-rise var(--dur-page) var(--ease-out-quint) backwards; --rise: 6px; }
 
 /* Below-the-fold sections reveal as they scroll in (progressive enhancement). */
 @supports (animation-timeline: view()) {
@@ -180,7 +146,7 @@ summary::marker, summary::-webkit-details-marker { transition: rotate var(--dur-
 
 /* ---------- Top bar: page title crossfade ---------- */
 .shell-crumb h2 { display: inline-block; }
-.shell-crumb-title { display: inline-block; animation: mm-rise var(--dur-slow) var(--ease-out-expo) backwards; --rise: 6px; }
+.shell-crumb-title { display: inline-block; animation: mm-rise var(--dur-page) var(--ease-out-quint) backwards; --rise: 6px; }
 
 /* ---------- Route progress bar ---------- */
 .route-progress {
@@ -258,7 +224,7 @@ summary::marker, summary::-webkit-details-marker { transition: rotate var(--dur-
 /* ---------- Progress bars & meters grow in ---------- */
 .ins-track > *, .progress-fill, .budget-progress-fill {
   transform-origin: left center;
-  animation: mm-grow-x 0.8s var(--ease-out-expo) 0.15s backwards;
+  animation: mm-grow-x var(--dur-base) var(--ease-out-quint) backwards;
 }
 
 /* ---------- Toasts ---------- */
@@ -266,8 +232,7 @@ summary::marker, summary::-webkit-details-marker { transition: rotate var(--dur-
 
 /* ---------- Reduced motion (mandatory) ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .page-enter, .page-enter > *, .page-enter > div > *,
-  .bento-grid > *, .monthly-strip > *,
+  .page-enter, .page-enter > *, .quiet-section[open] > :not(summary), .txi-grid,
   .heavy-section-deferred, .quiet-section,
   .shell-crumb-title, .ins-track > *, .progress-fill, .budget-progress-fill,
   .app-splash-mark, .app-splash p, .page-loading {

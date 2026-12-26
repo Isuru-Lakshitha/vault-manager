@@ -17,8 +17,8 @@ export const ease = {
 };
 
 export const fadeRise = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.42, ease: ease.outExpo } },
+  initial: { opacity: 0, y: 6 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.2, ease: ease.outExpo } },
   exit: { opacity: 0, y: -6, transition: { duration: 0.16, ease: 'easeIn' } },
 };
 

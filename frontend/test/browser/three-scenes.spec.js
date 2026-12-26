@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// The Three.js scenes (sign-in vault, Dashboard coin stacks, Analytics bars)
+// The Three.js scenes (sign-in vault, Dashboard vault, Analytics bars)
 // render, or fall back cleanly where WebGL isn't available, with no errors.
 const watch = (page) => {
   const errors = [];
@@ -25,8 +25,8 @@ test('sign-in vault loads on wide screens and the form still works', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('Dashboard coin stacks and Analytics bars render with real data', async ({ page }, info) => {
-  const errors = watch(page);
+const isEngine = (url) => /DashboardVaultScene|\/three(\.module|\.core)?(-[\w-]+)?\.js/.test(url);
+async function seedAndOpenDashboard(page) {
   await page.goto('/test/browser/accounts');
   await page.evaluate(async () => {
     const api = window.__vmApi;
@@ -39,16 +39,41 @@ test('Dashboard coin stacks and Analytics bars render with real data', async ({ 
     api.invalidateCache();
   });
   await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
-  if (info.project.name === 'mobile') {
-    // Small phones (<= 420px): no room beside the numbers, so no 3D is loaded.
-    await expect(page.locator('.dash-nw-value')).toBeVisible();
-    await expect(page.locator('.dash-nw-3d')).toHaveCount(0);
-  } else {
-    await settled(page.locator('.dash-nw-3d'));
-  }
+  await expect(page.locator('.dash-nw-value')).toBeVisible();
+}
+
+test('Dashboard vault and Analytics bars render with real data', async ({ page }, info) => {
+  const errors = watch(page);
+  await seedAndOpenDashboard(page);
+  const vault = page.locator('.dash-vault');
+  await expect(vault).toBeVisible();
+  await expect.poll(() => vault.getAttribute('data-status'), { timeout: 15000 }).toMatch(info.project.name === 'mobile' ? /^picture$/ : /ready|unsupported/);
+  // The picture opens to show the real split: mostly assets, plus the small card debt.
+  await expect(vault).toHaveClass(/is-open/);
+  await expect(vault.locator('.dash-vault-coin[src*="coinGreen"]')).toHaveCount(13);
+  await expect(vault.locator('.dash-vault-coin[src*="coinRed"]')).toHaveCount(1);
   await page.getByRole('link', { name: 'Analytics', exact: true }).click();
-  const bars = page.locator('.an3d-stage.three-stage');
-  await settled(bars);
+  await settled(page.locator('.an3d-stage.three-stage'));
   await expect(page.locator('.an3d-card .sr-only li')).toHaveCount(3); // text version for screen readers
   expect(errors).toEqual([]);
 });
+
+for (const [name, setup] of Object.entries({
+  'a large phone (430px)': (page) => page.setViewportSize({ width: 430, height: 932 }),
+  'reduced motion on a wide screen': async (page) => { await page.setViewportSize({ width: 1280, height: 800 }); await page.emulateMedia({ reducedMotion: 'reduce' }); },
+})) {
+  test(`${name} gets the vault picture and never downloads the 3D engine`, async ({ page }) => {
+    const engine = [];
+    page.on('request', (r) => { if (isEngine(r.url())) engine.push(r.url()); });
+    await setup(page);
+    await seedAndOpenDashboard(page);
+    const vault = page.locator('.dash-vault');
+    await expect(vault).toHaveAttribute('data-status', 'picture');
+    await expect(vault.locator('.dash-vault-door.is-open')).toHaveCSS('opacity', '1');
+    await expect(vault.locator('.dash-vault-coin').first()).toHaveCSS('opacity', '1');
+    await page.waitForTimeout(3000); // past the idle timeout that would start the 3D
+    // Still the picture: a broken gate would say ready or unsupported by now.
+    await expect(vault).toHaveAttribute('data-status', 'picture');
+    expect(engine).toEqual([]);
+  });
+}

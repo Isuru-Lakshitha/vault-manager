@@ -23,7 +23,7 @@ export default function ShellFixture() {
       <Sidebar isOpen={false} onSearchOpen={() => {}} />
       <div className="main-content-wrapper">
         <header className="shell-topbar">
-          <div className="shell-crumb"><h2><span className="shell-crumb-title">{title}</span></h2></div>
+          <div className="shell-crumb"><h2><span className="shell-crumb-title">{title}</span></h2><small>Today</small></div>
           <div className="shell-actions"><ThemeToggle /></div>
         </header>
         <header className="mobile-header">

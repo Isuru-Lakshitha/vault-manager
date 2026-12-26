@@ -22,7 +22,7 @@ export default function Segmented({ options, value, onChange, label, size = 'md'
             aria-selected={active}
             onClick={() => { if (!active) onChange(o.value); }}
           >
-            {active && <motion.span layoutId={`seg-${pillId}`} className="ui-seg-pill" transition={spring.liquid} />}
+            {active && <motion.span layoutId={`seg-${pillId}`} className="ui-seg-pill" transition={spring.snappy} />}
             {Icon && <Icon size={14} aria-hidden="true" />}
             <span>{o.label}</span>
             {o.count !== undefined && <span className="ui-seg-count">{o.count}</span>}

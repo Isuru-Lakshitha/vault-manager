@@ -77,7 +77,13 @@
     backdrop-filter: blur(14px) saturate(160%); -webkit-backdrop-filter: blur(14px) saturate(160%);
     border-bottom: 1px solid var(--mm-border-soft, var(--border-subtle));
   }
-  .shell-crumb { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+  /* The page heading already names the page, so the bar shows the date until
+     that heading scrolls away (html.lg-title), then swaps to the title. A page
+     with no heading always shows the title. */
+  .shell-crumb { display: grid; align-items: center; min-width: 0; }
+  .shell-crumb > * { grid-area: 1 / 1; transition: opacity .16s ease, visibility 0s; }
+  html.lg-title .shell-crumb small, body:not(:has(.main-content h1)) .shell-crumb small { opacity: 0; visibility: hidden; }
+  html:not(.lg-title) body:has(.main-content h1) .shell-crumb h2 { opacity: 0; visibility: hidden; }
   .shell-crumb h2 { font-size: 1rem; margin: 0; letter-spacing: -.02em; white-space: nowrap; }
   .shell-crumb small { color: var(--text-muted); font-size: .72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shell-actions { display: flex; align-items: center; gap: .4rem; flex-shrink: 0; }

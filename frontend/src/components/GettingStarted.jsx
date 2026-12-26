@@ -65,7 +65,7 @@ export default function GettingStarted({ accounts, transactions, budgets, canOff
           initial={{ opacity: 0, y: -8, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.98 }}
-          transition={spring.liquid}
+          transition={spring.snappy}
         >
           <header className="gs-head">
             <div>
@@ -78,7 +78,7 @@ export default function GettingStarted({ accounts, transactions, budgets, canOff
             </button>
           </header>
           <div className="gs-bar" aria-hidden="true">
-            <motion.span animate={{ width: `${(completed / total) * 100}%` }} transition={spring.liquid} />
+            <motion.span initial={false} style={{ transformOrigin: 'left center' }} animate={{ scaleX: completed / total }} transition={spring.snappy} />
           </div>
           <ol className="gs-steps">
             {steps.map((s) => (

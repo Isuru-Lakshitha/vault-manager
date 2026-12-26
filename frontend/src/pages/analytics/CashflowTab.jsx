@@ -7,7 +7,7 @@ import { formatCurrency } from '../../utils/format';
 export default function CashflowTab({ dailyForecast, forecastLoading }) {
   return (
     <>
-      <motion.div key="cashflow" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.25}}>
+      <motion.div key="cashflow" initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{ duration: 0.2 }}>
         <div className="bento-grid">
           {forecastLoading ? (
             <div className="bento-item col-span-12" style={{ alignItems:'center', justifyContent:'center', padding:'3rem' }}>
@@ -24,16 +24,16 @@ export default function CashflowTab({ dailyForecast, forecastLoading }) {
                   { label:'LOWEST BALANCE',     val: formatCurrency(lowestPoint.balance), sub: lowestPoint.date, color: lowestPoint.balance < 0 ? '#f87171' : '#fbbf24', icon:'📉' },
                   { label:'HIGHEST BALANCE',    val: formatCurrency(bestPoint.balance),   sub: bestPoint.date,   color:'#4ade80', icon:'📈' },
                   { label:'NET CASH FLOW (60D)',val: (netFlow >= 0 ? '+' : '') + formatCurrency(netFlow), sub:'vs. today', color: netFlow >= 0 ? '#4ade80' : '#f87171', icon:'💰' },
-                ].map((c, i) => (
+                ].map((c) => (
                   <motion.div key={c.label} className="bento-item col-span-4"
-                    initial={{opacity:0,scale:0.95}} animate={{opacity:1,scale:1}} transition={{delay:i*0.08}}
+                    initial={{opacity:0,scale:0.95}} animate={{opacity:1,scale:1}} transition={{ duration: 0.2 }}
                     style={{ flexDirection:'column', gap:'0.4rem', border:`1px solid ${c.color}22`, background:`linear-gradient(135deg,${c.color}10,transparent)` }}>
                     <div style={{ display:'flex', justifyContent:'space-between' }}>
-                      <span style={{ fontSize:'0.65rem', letterSpacing:'2px', color:'var(--text-secondary)' }}>{c.label}</span>
-                      <span style={{ fontSize:'1.1rem' }}>{c.icon}</span>
+                      <span style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-secondary)' }}>{c.label}</span>
+                      <span style={{ fontSize:'var(--fs-lg)' }}>{c.icon}</span>
                     </div>
-                    <div style={{ fontWeight:700, fontSize:'1.5rem', color:c.color }}>{c.val}</div>
-                    {c.sub && <div style={{ fontSize:'0.7rem', color:'var(--text-secondary)' }}>{c.sub}</div>}
+                    <div style={{ fontWeight:700, fontSize:'var(--fs-2xl)', color:c.color }}>{c.val}</div>
+                    {c.sub && <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-secondary)' }}>{c.sub}</div>}
                   </motion.div>
                 ));
               })()}
@@ -42,8 +42,8 @@ export default function CashflowTab({ dailyForecast, forecastLoading }) {
               <div className="bento-item col-span-12" style={{ flexDirection:'column', minHeight:340 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'0.6rem', marginBottom:'1.25rem' }}>
                   <CalendarDays size={20} style={{ color:'var(--mm-success)' }}/>
-                  <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'0.85rem', fontWeight:600 }}>60-DAY DAILY BALANCE PROJECTION</h2>
-                  <span style={{ marginLeft:'auto', fontSize:'0.68rem', color:'var(--text-secondary)', letterSpacing:'1px' }}>BILLS + RECURRING TRANSACTIONS APPLIED</span>
+                  <h2 style={{ margin:0, letterSpacing:'0.3px', fontSize:'var(--fs-md)', fontWeight:600 }}>60-DAY DAILY BALANCE PROJECTION</h2>
+                  <span style={{ marginLeft:'auto', fontSize:'var(--fs-xs)', color:'var(--text-secondary)', letterSpacing:'1px' }}>BILLS + RECURRING TRANSACTIONS APPLIED</span>
                 </div>
                 {dailyForecast.length === 0 ? (
                   <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center' }}>
@@ -80,7 +80,7 @@ export default function CashflowTab({ dailyForecast, forecastLoading }) {
                           const bal = payload[0]?.value ?? 0;
                           const isNeg = bal < 0;
                           return (
-                            <div style={{ background:'var(--hud-bg, rgba(6,8,20,0.95))', border:`1px solid ${isNeg?'rgba(244,63,94,0.4)':'rgba(74,222,128,0.3)'}`, boxShadow:`0 0 20px ${isNeg?'rgba(244,63,94,0.15)':'rgba(74,222,128,0.15)'}`, padding:'0.875rem 1.1rem', borderRadius:'10px', fontSize:'0.8rem' }}>
+                            <div style={{ background:'var(--hud-bg, rgba(6,8,20,0.95))', border:`1px solid ${isNeg?'rgba(244,63,94,0.4)':'rgba(74,222,128,0.3)'}`, boxShadow:`0 0 20px ${isNeg?'rgba(244,63,94,0.15)':'rgba(74,222,128,0.15)'}`, padding:'0.875rem 1.1rem', borderRadius:'var(--r-sm)', fontSize:'var(--fs-sm)' }}>
                               <p style={{ margin:'0 0 0.4rem', color: isNeg?'var(--mm-danger)':'var(--mm-success)', fontWeight:700 }}>{label}</p>
                               <div style={{ color: isNeg?'var(--mm-danger)':'#fff', fontWeight:600 }}>{isNeg ? '⚠ ' : ''}{formatCurrency(bal)}</div>
                             </div>
@@ -88,7 +88,7 @@ export default function CashflowTab({ dailyForecast, forecastLoading }) {
                         }}
                       />
                       {/* Positive area */}
-                      <Area type="monotone" dataKey="balance" name="Balance"
+                      <Area animationDuration={240} type="monotone" dataKey="balance" name="Balance"
                         stroke="#4ade80" strokeWidth={2}
                         fill="url(#balGradPos)"
                         dot={(props) => {
@@ -103,7 +103,7 @@ export default function CashflowTab({ dailyForecast, forecastLoading }) {
                 {/* Red zone legend */}
                 <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', marginTop:'0.75rem', paddingLeft:'0.5rem' }}>
                   <div style={{ width:10, height:10, borderRadius:'50%', background:'var(--mm-danger)', boxShadow:'0 0 6px #f87171' }}/>
-                  <span style={{ fontSize:'0.68rem', color:'var(--text-secondary)' }}>RED DOTS = NEGATIVE BALANCE DAYS</span>
+                  <span style={{ fontSize:'var(--fs-xs)', color:'var(--text-secondary)' }}>RED DOTS = NEGATIVE BALANCE DAYS</span>
                 </div>
               </div>
             </>

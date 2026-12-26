@@ -134,10 +134,10 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
     <motion.div
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+      transition={{ duration: 0.2 }}
       style={{
         background: 'rgba(255, 255, 255, 0.02)',
-        borderRadius: 18,
+        borderRadius: 'var(--r-lg)',
         border: `1px solid ${current.border}`,
         boxShadow: '0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06)',
         padding: '1.25rem 1.5rem',
@@ -164,7 +164,7 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
         <div style={{ flex: '1 1 320px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: 6, flexWrap: 'wrap' }}>
             <span style={{
-              fontSize: '0.72rem',
+              fontSize: 'var(--fs-xs)',
               letterSpacing: '1.5px',
               fontWeight: 800,
               color: 'var(--text-secondary)'
@@ -172,7 +172,7 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
               DAILY SPEND & GOAL SAVINGS ENGINE
             </span>
             <span style={{
-              fontSize: '0.68rem',
+              fontSize: 'var(--fs-xs)',
               padding: '2px 8px',
               borderRadius: 20,
               background: current.bg,
@@ -185,7 +185,7 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
               type="button"
               onClick={() => setEditingPayday(v => !v)}
               style={{
-                fontSize: '0.66rem',
+                fontSize: 'var(--fs-xs)',
                 padding: '2px 8px',
                 borderRadius: 20,
                 background: 'rgba(56,189,248,0.12)',
@@ -215,13 +215,13 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
                   style={{
                     padding: '0.24rem 0.65rem',
                     borderRadius: 20,
-                    fontSize: '0.67rem',
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 700,
                     cursor: 'pointer',
                     border: `1px solid ${active ? m.color : 'rgba(255,255,255,0.08)'}`,
                     background: active ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.02)',
                     color: active ? m.color : 'var(--text-muted)',
-                    transition: 'all 0.18s ease',
+                    transition: 'background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease',
                   }}
                 >
                   {m.label}
@@ -238,11 +238,11 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
               flexWrap: 'wrap',
               margin: '0.45rem 0',
               padding: '0.45rem 0.65rem',
-              borderRadius: 10,
+              borderRadius: 'var(--r-sm)',
               background: 'rgba(0,0,0,0.35)',
               border: '1px solid rgba(56,189,248,0.25)'
             }}>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+              <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)' }}>
                 Select monthly payday:
               </span>
               {[
@@ -259,11 +259,11 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
                   onClick={() => handleSavePayday(p.val)}
                   style={{
                     padding: '0.2rem 0.55rem',
-                    borderRadius: 8,
+                    borderRadius: 'var(--r-sm)',
                     border: `1px solid ${paydayDay === p.val ? '#38bdf8' : 'rgba(255,255,255,0.1)'}`,
                     background: paydayDay === p.val ? 'rgba(56,189,248,0.2)' : 'rgba(255,255,255,0.04)',
                     color: paydayDay === p.val ? '#38bdf8' : '#f0f0f5',
-                    fontSize: '0.68rem',
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 600,
                     cursor: 'pointer'
                   }}
@@ -285,10 +285,10 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
             flexWrap: 'wrap'
           }}>
             {formatCurrency(activeDailyAllowance)}
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 600 }}>/ day safe to spend</span>
+            <span style={{ fontSize: 'var(--fs-md)', color: 'var(--text-secondary)', fontWeight: 600 }}>/ day safe to spend</span>
             {dailyGoalSavingNeeded > 0 && (
               <span style={{
-                fontSize: '0.72rem',
+                fontSize: 'var(--fs-xs)',
                 padding: '0.2rem 0.6rem',
                 borderRadius: 20,
                 background: 'rgba(167,139,250,0.14)',
@@ -303,7 +303,7 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
 
           <p style={{
             margin: '0.25rem 0 0',
-            fontSize: '0.78rem',
+            fontSize: 'var(--fs-sm)',
             color: '#cbd5e1',
             lineHeight: 1.4
           }}>
@@ -315,57 +315,57 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
           <div style={{
             padding: '0.5rem 0.85rem',
-            borderRadius: 12,
+            borderRadius: 'var(--r-md)',
             background: 'rgba(0,0,0,0.3)',
             border: '1px solid rgba(255,255,255,0.06)',
             textAlign: 'right'
           }}>
-            <div style={{ fontSize: '0.63rem', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               {overspentToday > 0 ? 'Overspent Today' : 'Left For Today'}
             </div>
             <div style={{
-              fontSize: '0.95rem',
+              fontSize: 'var(--fs-lg)',
               fontWeight: 800,
               color: overspentToday > 0 ? 'var(--mm-danger)' : 'var(--mm-success)' }}>
               {overspentToday > 0 ? `-${formatCurrency(overspentToday)}` : formatCurrency(remainingToday)}
             </div>
-            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
               Spent today: {formatCurrency(spentToday)}
             </div>
           </div>
 
           <div style={{
             padding: '0.5rem 0.85rem',
-            borderRadius: 12,
+            borderRadius: 'var(--r-md)',
             background: 'rgba(0,0,0,0.3)',
             border: '1px solid rgba(255,255,255,0.06)',
             textAlign: 'right'
           }}>
-            <div style={{ fontSize: '0.63rem', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               7-Day Safe Budget
             </div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 800, color: '#38bdf8' }}>
+            <div style={{ fontSize: 'var(--fs-lg)', fontWeight: 800, color: '#38bdf8' }}>
               {formatCurrency(weeklyAllowance)}
             </div>
-            <div style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
               Tomorrow: {formatCurrency(tomorrowAllowance)}/d
             </div>
           </div>
 
           <div style={{
             padding: '0.5rem 0.85rem',
-            borderRadius: 12,
+            borderRadius: 'var(--r-md)',
             background: 'rgba(0,0,0,0.3)',
             border: '1px solid rgba(255,255,255,0.06)',
             textAlign: 'right'
           }}>
-            <div style={{ fontSize: '0.63rem', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--mm-text-3)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               True Safe Pool ({activeDaysLeft}d)
             </div>
-            <div style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--text-primary)' }}>
+            <div style={{ fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--text-primary)' }}>
               {formatCurrency(activeSafePool)}
             </div>
-            <div style={{ fontSize: '0.62rem', color: '#a78bfa' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: '#a78bfa' }}>
               Goals: {formatCurrency(remainingGoalQuotaThisMonth)}/mo
             </div>
           </div>
@@ -374,7 +374,7 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
 
       {/* Progress Breakdown Bar */}
       <div style={{ marginTop: '0.95rem' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--text-secondary)', marginBottom: 5, flexWrap: 'wrap', gap: '0.4rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginBottom: 5, flexWrap: 'wrap', gap: '0.4rem' }}>
           <span>Free Discretionary Pool ({pctDiscretionary}%)</span>
           <span>
             Reserved: Recurring ({formatCurrency(unpaidRecurringTotal)}) • Gold Loans ({formatCurrency(monthlyLoanEMIs)}) • Goals ({formatCurrency(Math.round(goalReservedAmount))})
@@ -387,17 +387,9 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
           overflow: 'hidden',
           display: 'flex'
         }}>
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${pctDiscretionary}%` }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-            style={{ background: current.color, height: '100%' }}
+          <div style={{ width: `${pctDiscretionary}%`, background: current.color, height: '100%' }}
           />
-          <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: `${100 - pctDiscretionary}%` }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-            style={{ background: 'rgba(255,255,255,0.15)', height: '100%' }}
+          <div style={{ width: `${100 - pctDiscretionary}%`, background: 'rgba(255,255,255,0.15)', height: '100%' }}
           />
         </div>
       </div>
@@ -411,11 +403,11 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
               onClick={() => navigate('/recurring')}
               style={{
                 padding: '0.28rem 0.65rem',
-                borderRadius: 8,
+                borderRadius: 'var(--r-sm)',
                 background: 'rgba(74,222,128,0.1)',
                 border: '1px solid rgba(74,222,128,0.28)',
                 color: 'var(--mm-success)',
-                fontSize: '0.7rem',
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
                 cursor: 'pointer'
               }}
@@ -427,11 +419,11 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
               onClick={() => navigate('/loans')}
               style={{
                 padding: '0.28rem 0.65rem',
-                borderRadius: 8,
+                borderRadius: 'var(--r-sm)',
                 background: 'rgba(251,191,36,0.1)',
                 border: '1px solid rgba(251,191,36,0.28)',
                 color: 'var(--mm-warning)',
-                fontSize: '0.7rem',
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
                 cursor: 'pointer'
               }}
@@ -449,7 +441,7 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
             border: 'none',
             color: '#818cf8',
             cursor: 'pointer',
-            fontSize: '0.74rem',
+            fontSize: 'var(--fs-xs)',
             fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
@@ -465,9 +457,9 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
       <AnimatePresence>
         {showBreakdown && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.08 } }}
             transition={{ duration: 0.2 }}
             style={{
               overflow: 'hidden',
@@ -477,75 +469,75 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
             }}
           >
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(185px, 1fr))', gap: '0.65rem', marginBottom: '0.85rem' }}>
-              <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', display: 'block' }}>1. Liquid Cash (Bank + Cash)</span>
-                <strong style={{ color: 'var(--mm-success)', fontSize: '0.92rem' }}>+{formatCurrency(liquidCash)}</strong>
+              <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', display: 'block' }}>1. Liquid Cash (Bank + Cash)</span>
+                <strong style={{ color: 'var(--mm-success)', fontSize: 'var(--fs-md)' }}>+{formatCurrency(liquidCash)}</strong>
               </div>
 
-              <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', display: 'block' }}>
+              <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', display: 'block' }}>
                   2. Unpaid Recurring ({unpaidRecurringCount} due, {paidRecurringCount} paid)
                 </span>
-                <strong style={{ color: 'var(--mm-danger)', fontSize: '0.92rem' }}>-{formatCurrency(unpaidRecurringTotal)}</strong>
+                <strong style={{ color: 'var(--mm-danger)', fontSize: 'var(--fs-md)' }}>-{formatCurrency(unpaidRecurringTotal)}</strong>
                 {paidRecurringThisMonth > 0 && (
-                  <span style={{ fontSize: '0.63rem', color: 'var(--mm-success)', display: 'block', marginTop: 2 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--mm-success)', display: 'block', marginTop: 2 }}>
                     ✅ {formatCurrency(paidRecurringThisMonth)} already paid this month
                   </span>
                 )}
               </div>
 
-              <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', display: 'block' }}>
+              <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', display: 'block' }}>
                   3. Gold Loans & Debt Due This Month
                 </span>
-                <strong style={{ color: 'var(--mm-warning)', fontSize: '0.92rem' }}>-{formatCurrency(unlinkedLoanEMIs + creditCardDebt)}</strong>
+                <strong style={{ color: 'var(--mm-warning)', fontSize: 'var(--fs-md)' }}>-{formatCurrency(unlinkedLoanEMIs + creditCardDebt)}</strong>
                 {paidLoansThisMonth > 0 && (
-                  <span style={{ fontSize: '0.63rem', color: 'var(--mm-success)', display: 'block', marginTop: 2 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--mm-success)', display: 'block', marginTop: 2 }}>
                     ✅ {formatCurrency(paidLoansThisMonth)} loan interest/EMI paid
                   </span>
                 )}
               </div>
 
-              <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', display: 'block' }}>
+              <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', display: 'block' }}>
                   4. Upcoming Bills ({upcomingBillsCount} due)
                 </span>
-                <strong style={{ color: 'var(--mm-danger)', fontSize: '0.92rem' }}>-{formatCurrency(upcomingBillsTotal)}</strong>
+                <strong style={{ color: 'var(--mm-danger)', fontSize: 'var(--fs-md)' }}>-{formatCurrency(upcomingBillsTotal)}</strong>
               </div>
 
-              <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', display: 'block' }}>
+              <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', display: 'block' }}>
                   5. Goal Savings Quota ({spendMode === 'strict' ? '100%' : spendMode === 'balanced' ? '50%' : '0%'})
                 </span>
-                <strong style={{ color: '#a78bfa', fontSize: '0.92rem' }}>-{formatCurrency(Math.round(goalReservedAmount))}</strong>
+                <strong style={{ color: '#a78bfa', fontSize: 'var(--fs-md)' }}>-{formatCurrency(Math.round(goalReservedAmount))}</strong>
                 {contributedToGoalsThisMonth > 0 && (
-                  <span style={{ fontSize: '0.63rem', color: 'var(--mm-success)', display: 'block', marginTop: 2 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--mm-success)', display: 'block', marginTop: 2 }}>
                     ✅ {formatCurrency(contributedToGoalsThisMonth)} saved this month
                   </span>
                 )}
               </div>
 
-              <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-secondary)', display: 'block' }}>
+              <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(0,0,0,0.25)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', display: 'block' }}>
                   6. Safe Pool ÷ {activeDaysLeft} Days
                 </span>
-                <strong style={{ color: current.color, fontSize: '0.92rem' }}>={formatCurrency(activeDailyAllowance)} / day</strong>
+                <strong style={{ color: current.color, fontSize: 'var(--fs-md)' }}>={formatCurrency(activeDailyAllowance)} / day</strong>
               </div>
             </div>
 
             {/* Itemized Lists for Unpaid Recurring, Active Gold Loans & Goals */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '0.75rem' }}>
               {unpaidRecurringItems.length > 0 && (
-                <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(255,255,255,0.015)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#38bdf8', marginBottom: '0.45rem', letterSpacing: '0.5px' }}>
+                <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(255,255,255,0.015)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: '#38bdf8', marginBottom: '0.45rem', letterSpacing: '0.5px' }}>
                     🔁 UNPAID RECURRING BILLS THIS MONTH
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                     {unpaidRecurringItems.map(item => (
-                      <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem' }}>
+                      <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--fs-xs)' }}>
                         <span style={{ color: 'var(--text-primary)' }}>
                           {item.name}{' '}
-                          <span style={{ fontSize: '0.63rem', color: 'var(--text-muted)' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                             ({item.scheduleMode === 'flexible' ? 'Anytime this mo' : `Day ${item.dayOfMonth}`}{item.isVariable ? ' • ~Avg' : ''})
                           </span>
                         </span>
@@ -557,16 +549,16 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
               )}
 
               {loanItems.length > 0 && (
-                <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(255,255,255,0.015)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--mm-warning)', marginBottom: '0.45rem', letterSpacing: '0.5px' }}>
+                <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(255,255,255,0.015)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--mm-warning)', marginBottom: '0.45rem', letterSpacing: '0.5px' }}>
                     🪙 GOLD LOANS & DEBT MONTHLY CHECK-IN
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                     {loanItems.map(loan => (
-                      <div key={loan.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem' }}>
+                      <div key={loan.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--fs-xs)' }}>
                         <span style={{ color: 'var(--text-primary)' }}>
                           {loan.name}{' '}
-                          <span style={{ fontSize: '0.63rem', color: loan.isPaidThisMonth ? 'var(--mm-success)' : 'var(--mm-warning)' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: loan.isPaidThisMonth ? 'var(--mm-success)' : 'var(--mm-warning)' }}>
                             ({loan.isPaidThisMonth ? '✅ Paid this mo' : `⏳ Interest ~${formatCurrency(Math.round(loan.monthlyInterest))}/mo`})
                           </span>
                         </span>
@@ -580,16 +572,16 @@ export default function SafeToSpendCard({ safeToSpendData, hideNavLinks = false 
               )}
 
               {goalItems.length > 0 && (
-                <div style={{ padding: '0.75rem', borderRadius: 10, background: 'rgba(255,255,255,0.015)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#a78bfa', marginBottom: '0.45rem', letterSpacing: '0.5px' }}>
+                <div style={{ padding: '0.75rem', borderRadius: 'var(--r-sm)', background: 'rgba(255,255,255,0.015)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: '#a78bfa', marginBottom: '0.45rem', letterSpacing: '0.5px' }}>
                     🎯 SAVINGS GOALS DAILY & MONTHLY QUOTA
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                     {goalItems.map(g => (
-                      <div key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem' }}>
+                      <div key={g.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--fs-xs)' }}>
                         <span style={{ color: 'var(--text-primary)' }}>
                           {g.name}{' '}
-                          <span style={{ fontSize: '0.63rem', color: 'var(--text-muted)' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                             ({formatCurrency(Math.round(g.dailyNeeded))}/day)
                           </span>
                         </span>

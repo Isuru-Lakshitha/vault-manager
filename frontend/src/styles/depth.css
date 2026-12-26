@@ -12,25 +12,29 @@
 
 /* ---------- Tokens ---------- */
 :root {
-  --depth-radius: 16px;
-  --depth-edge: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --depth-radius: var(--r-lg);
+  /* One light from above: bright top edge, shaded bottom edge. */
+  --depth-edge: inset 0 1px 0 rgba(255, 255, 255, 0.09), inset 0 -1px 0 rgba(0, 0, 0, 0.28);
   --depth-1:
     var(--depth-edge),
     0 1px 2px rgba(0, 0, 0, 0.32),
-    0 12px 28px -16px rgba(0, 0, 0, 0.75);
+    0 4px 8px -4px rgba(0, 0, 0, 0.4),
+    0 16px 32px -16px rgba(0, 0, 0, 0.8);
   --depth-2:
-    inset 0 1px 0 rgba(255, 255, 255, 0.075),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
     0 2px 4px rgba(0, 0, 0, 0.3),
     0 28px 52px -24px rgba(0, 0, 0, 0.9);
   --depth-inset: inset 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0 0 1px var(--mm-border, #262a31);
   --depth-sheen: rgba(255, 255, 255, 0.07);
 }
 body.light-mode {
-  --depth-edge: inset 0 1px 0 #fff;
+  --depth-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(17, 24, 39, 0.05);
   --depth-1:
     var(--depth-edge),
     0 1px 2px rgba(17, 24, 39, 0.06),
-    0 10px 24px -16px rgba(17, 24, 39, 0.22);
+    0 3px 6px -3px rgba(17, 24, 39, 0.1),
+    0 14px 28px -16px rgba(17, 24, 39, 0.28);
   --depth-2:
     inset 0 1px 0 #fff,
     0 2px 4px rgba(17, 24, 39, 0.06),
@@ -66,7 +70,8 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
    padded, rounded block is treated as a surface and given the same depth. */
 .page-shell [style*="border: 1px solid"][style*="padding"]:is(
   [style*="border-radius: 12px"], [style*="border-radius: 14px"],
-  [style*="border-radius: 16px"], [style*="border-radius: 18px"], [style*="border-radius: 20px"]
+  [style*="border-radius: 16px"], [style*="border-radius: 18px"], [style*="border-radius: 20px"],
+  [style*="border-radius: var(--r-md)"], [style*="border-radius: var(--r-lg)"]
 ):not(button):not(input):not(.modal-overlay):not(.modal-panel):not(.modal-sheet) {
   box-shadow: var(--depth-1) !important;
 }
@@ -81,7 +86,7 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
 }
 .page-shell .monthly-strip-item {
   position: relative;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   border: 1px solid var(--mm-border, var(--border-glass));
   background-color: var(--mm-surface, var(--bg-surface));
   box-shadow: var(--depth-1);
@@ -90,14 +95,14 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
 }
 .page-shell .monthly-strip-label {
   font-family: Inter, system-ui, sans-serif;
-  font-size: 0.68rem;
+  font-size: var(--fs-xs);
   font-weight: 650;
   letter-spacing: 0.07em;
   color: var(--mm-text-3, var(--text-muted));
 }
 .page-shell .monthly-strip-value {
   font-family: Inter, system-ui, sans-serif;
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  font-size: clamp(var(--fs-lg), 1.6vw, var(--fs-xl));
   font-weight: 700;
   /* A number never breaks across lines ("LKR 2,579,979.3" / "6"). */
   white-space: nowrap;
@@ -110,7 +115,7 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
 /* Inputs sit *into* the surface */
 .page-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea),
 .modal-panel :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea) {
-  border-radius: 10px;
+  border-radius: var(--r-md);
   box-shadow: var(--depth-inset);
   border-color: transparent !important;
 }
@@ -122,9 +127,10 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
 /* Buttons: tactile, lit from above */
 .btn-primary {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
     0 1px 2px rgba(0, 0, 0, 0.3),
-    0 8px 18px -10px color-mix(in srgb, var(--mm-accent, #5b8def) 80%, transparent) !important;
+    0 10px 20px -10px color-mix(in srgb, var(--mm-accent, #5b8def) 80%, transparent) !important;
 }
 .btn-secondary {
   background-color: var(--mm-elevated, var(--bg-elevated));
@@ -184,7 +190,7 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
   }
 
   /* Cards: a little tighter, same depth */
-  .page-shell :is(.bento-item, .hud-panel, .ins-card) { padding: 1rem !important; border-radius: 14px; }
+  .page-shell :is(.bento-item, .hud-panel, .ins-card) { padding: 1rem !important; border-radius: var(--r-lg); }
   .bento-grid, .bento { gap: 0.75rem !important; }
 
   /* Horizontal chip / filter rows scroll with soft edge fades */
@@ -219,7 +225,7 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
   .page-header > :last-child:not(:first-child) > :is(.btn, button, details) { flex: 0 1 auto; justify-content: center; }
   .page-header > :last-child:not(:first-child) > .btn-primary { flex: 1 1 8rem; order: 10; }
   .page-header > :last-child:not(:first-child) > .ui-seg { flex: 1 1 100%; }
-  .page-header h1, .dash-title { font-size: 1.45rem !important; }
+  .page-header h1, .dash-title { font-size: var(--fs-2xl) !important; }
 
   /* Stats: two-up grid, odd last card spans the row */
   .page-shell .monthly-strip { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.6rem; }
@@ -252,13 +258,13 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
   border-color: transparent !important;
   box-shadow: none !important;
   color: var(--mm-text, var(--text-primary)) !important;
-  font-size: 0.82rem !important;
+  font-size: var(--fs-sm) !important;
   font-weight: 550 !important;
   text-align: left;
 }
 .quiet-tools-panel > :is(.btn, button):hover:not(:disabled) { background: var(--mm-elevated, var(--bg-elevated)) !important; translate: none !important; }
 .quiet-tools-panel .menu-sep { height: 1px; margin: 4px 2px; background: var(--mm-border-soft, var(--border-subtle)); }
-.quiet-tools-panel .menu-label { padding: 6px 10px 2px; font-size: 0.66rem; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--mm-text-3, var(--text-muted)); }
+.quiet-tools-panel .menu-label { padding: 6px 10px 2px; font-size: var(--fs-xs); font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase; color: var(--mm-text-3, var(--text-muted)); }
 
 .more-section { margin: 1rem 0 1.25rem; }
 .more-section > summary { display: flex; align-items: center; gap: 0.6rem; font-weight: 650 !important; color: var(--mm-text, var(--text-primary)) !important; }
@@ -268,8 +274,7 @@ body:not(.light-mode) .page-shell :is(.bento-item, .hud-panel, .ins-card, .txi-c
 /* A "more" section whose content renders nothing hides itself. */
 .more-section:has(> .more-section-body:empty) { display: none; }
 /* ToolMenu rendered inline in a chip row */
-.quiet-tools.is-chip > summary { min-height: 0; padding: 0.38rem 0.75rem; font-size: 0.76rem; border-radius: 8px; gap: 6px; }
-.quiet-tools.is-chip > summary::after { font-size: 0.85rem; line-height: 1; }
+.quiet-tools.is-chip > summary { min-height: var(--ctl-h-sm); padding: 0.38rem 0.75rem; font-size: var(--fs-xs); border-radius: var(--r-sm); gap: 6px; }
 .quiet-tools.is-chip .quiet-tools-panel { left: 0; right: auto; }
 
 /* Light-mode values for legacy tokens that only had dark definitions. */
@@ -316,7 +321,7 @@ body.light-mode { --mm-accent-text: var(--mm-accent); }
 .stat-card[data-tone="neg"]     .monthly-strip-value { color: var(--mm-danger, #e5636b); }
 .stat-card[data-tone="warn"]    .monthly-strip-value { color: var(--mm-warning, #d9a441); }
 .stat-card[data-tone="neutral"] .monthly-strip-value { color: var(--mm-text, #e8eaed); }
-.stat-card .stat-sub { margin-top: 0.2rem; font-size: 0.72rem; color: var(--mm-text-3, #7d8590); }
+.stat-card .stat-sub { margin-top: 0.2rem; font-size: var(--fs-xs); color: var(--mm-text-3, #7d8590); }
 button.stat-card { font: inherit; color: inherit; cursor: pointer; width: 100%; }
 
 .page-shell .ui-card {
@@ -329,7 +334,7 @@ button.stat-card { font: inherit; color: inherit; cursor: pointer; width: 100%; 
   min-width: 0;
 }
 .ui-card-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; }
-.ui-card-head h3 { margin: 0; font-size: 0.95rem; font-weight: 650; color: var(--mm-text, #e8eaed); }
+.ui-card-head h3 { margin: 0; font-size: var(--fs-lg); font-weight: 650; color: var(--mm-text, #e8eaed); }
 .page-shell .stat-grid { margin-bottom: 1.25rem; }
 
 /* --------------------------------------------------------------------------
@@ -343,13 +348,13 @@ button.stat-card { font: inherit; color: inherit; cursor: pointer; width: 100%; 
   flex-wrap: wrap;
   margin: 0 0 1rem;
   padding: 0.9rem 1.1rem;
-  border-radius: 14px;
+  border-radius: var(--r-lg);
   border: 1px solid var(--mm-border, rgba(255, 255, 255, 0.08));
   background: var(--mm-surface, rgba(255, 255, 255, 0.04));
   font-family: Inter, sans-serif;
 }
-.ui-banner strong { display: block; font-size: 0.88rem; color: var(--mm-text, inherit); }
-.ui-banner p { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--mm-text-2, var(--text-secondary)); }
+.ui-banner strong { display: block; font-size: var(--fs-md); color: var(--mm-text, inherit); }
+.ui-banner p { margin: 0.2rem 0 0; font-size: var(--fs-sm); color: var(--mm-text-2, var(--text-secondary)); }
 .ui-banner-warn {
   border-color: color-mix(in srgb, var(--mm-warning, #fbbf24) 40%, transparent);
   background: color-mix(in srgb, var(--mm-warning, #fbbf24) 9%, var(--mm-surface, transparent));
@@ -359,4 +364,4 @@ button.stat-card { font: inherit; color: inherit; cursor: pointer; width: 100%; 
   background: color-mix(in srgb, var(--mm-accent, #818cf8) 9%, var(--mm-surface, transparent));
 }
 .ui-banner-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
-.ui-banner-actions .btn { font-size: 0.8rem; padding: 0.45rem 0.9rem; }
+.ui-banner-actions .btn { font-size: var(--fs-sm); padding: 0.45rem 0.9rem; }

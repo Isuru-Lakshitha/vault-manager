@@ -1,4 +1,5 @@
 import { useThreeScene, lightAndRender } from './useThreeScene';
+import { BAR_HEIGHT, BAR_SPACING, BARS_FOV, BARS_CAMERA_Y, BARS_TARGET_Y, barsCameraDistance } from './barsView';
 import { useLang } from '../i18n';
 
 /*
@@ -13,10 +14,9 @@ export default function CashflowBarsScene({ months = [], className = '' }) {
   const { canvasRef, status } = useThreeScene((ctx) => {
     const { THREE, scene, camera, colors, pointer } = ctx;
     const n = Math.max(1, months.length);
-    const spacing = 1.6;
+    camera.fov = BARS_FOV;
+    const spacing = BAR_SPACING;
     const width = (n - 1) * spacing;
-    camera.position.set(0, 3.4, 5.2 + n * 0.55);
-    camera.lookAt(0, 1.35, 0);
     lightAndRender(ctx);
     scene.add(new THREE.HemisphereLight(0xffffff, colors.light ? 0xdde3ee : 0x0b0f1a, colors.light ? 1.0 : 0.6));
     const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(4, 8, 6); scene.add(sun);
@@ -37,7 +37,7 @@ export default function CashflowBarsScene({ months = [], className = '' }) {
     stage.add(grid);
 
     const max = Math.max(1, ...months.flatMap((m) => [Number(m.Income) || 0, Number(m.Expense) || 0]));
-    const H = 3.2;
+    const H = BAR_HEIGHT;
     const barMat = (hex) => new THREE.MeshPhysicalMaterial({ color: new THREE.Color(hex), metalness: 0.35, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.15 });
     const incomeMat = barMat(colors.success);
     const expenseMat = barMat(colors.danger);
@@ -75,12 +75,19 @@ export default function CashflowBarsScene({ months = [], className = '' }) {
 
     const ease = (x) => 1 - (1 - x) ** 3;
     return {
+      resize(w, h) {
+        camera.position.set(0, BARS_CAMERA_Y, barsCameraDistance(n, w / h));
+        camera.lookAt(0, BARS_TARGET_Y, 0);
+      },
       update(t) {
-        stage.rotation.y = -0.18 + Math.sin(t * 0.25) * 0.08 + pointer.x * 0.12;
+        stage.rotation.y = -0.18 + pointer.x * 0.12;
+        let growing = false;
         bars.forEach((b) => {
           const p = Math.min(1, Math.max(0, (t - b.userData.delay) / 0.9));
           b.scale.y = Math.max(0.001, ease(p) * b.userData.h);
+          if (p < 1) growing = true;
         });
+        return growing;
       },
     };
   }, [key, lang]);

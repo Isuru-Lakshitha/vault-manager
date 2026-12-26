@@ -49,7 +49,7 @@ const CustomTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
 
   return (
-    <div style={{ background:'var(--hud-bg, rgba(6,8,20,0.97))', border:'1px solid rgba(74,222,128,0.25)', padding:'0.75rem 1rem', borderRadius:10, fontSize:'0.78rem' }}>
+    <div style={{ background:'var(--hud-bg, rgba(6,8,20,0.97))', border:'1px solid rgba(74,222,128,0.25)', padding:'0.75rem 1rem', borderRadius:'var(--r-sm)', fontSize:'var(--fs-sm)' }}>
       {label && <p style={{ color:'var(--mm-success)', margin:'0 0 0.4rem', fontWeight:700 }}>{label}</p>}
       {payload.map((e,i) => (
         <div key={i} style={{ display:'flex', justifyContent:'space-between', gap:'1rem', color:e.color||'var(--mm-text-2)' }}>
@@ -594,45 +594,45 @@ const Dashboard = () => {
     
     summaryCard = (
       <motion.div initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }} exit={{ opacity:0, y:-20 }} 
-        style={{ background: 'rgba(251, 191, 36, 0.05)', border: '1px solid rgba(251, 191, 36, 0.4)', borderRadius: 16, padding: '1.5rem', marginBottom: '1.75rem', position: 'relative', overflow: 'hidden' }}>
+        style={{ background: 'rgba(251, 191, 36, 0.05)', border: '1px solid rgba(251, 191, 36, 0.4)', borderRadius: 'var(--r-lg)', padding: '1.5rem', marginBottom: '1.75rem', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: 0, left: 0, width: '4px', height: '100%', background: 'var(--warning)' }} />
         
         <button onClick={handleDismissSummary} style={{ position: 'absolute', top: '1rem', right: '1rem', background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
           <X size={18} />
         </button>
         
-        <h2 style={{ margin: '0 0 1rem', color: 'var(--warning)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '1.1rem' }}>
+        <h2 style={{ margin: '0 0 1rem', color: 'var(--warning)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: 'var(--fs-lg)' }}>
           <Activity size={20} /> {monthName} Summary
         </h2>
         
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
           <div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Income</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--success)' }}>{formatCurrency(lmIncome)}</div>
-            <div style={{ fontSize: '0.7rem', display: 'flex', alignItems: 'center', color: incChange >= 0 ? 'var(--success)' : 'var(--danger)' }}>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>Income</div>
+            <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--success)' }}>{formatCurrency(lmIncome)}</div>
+            <div style={{ fontSize: 'var(--fs-xs)', display: 'flex', alignItems: 'center', color: incChange >= 0 ? 'var(--success)' : 'var(--danger)' }}>
               {incChange >= 0 ? <ChevronUp size={12}/> : <ChevronDown size={12}/>} {Math.abs(incChange).toFixed(1)}% vs prev
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Expenses</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--danger)' }}>{formatCurrency(lmExpense)}</div>
-            <div style={{ fontSize: '0.7rem', display: 'flex', alignItems: 'center', color: expChange <= 0 ? 'var(--success)' : 'var(--danger)' }}>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>Expenses</div>
+            <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--danger)' }}>{formatCurrency(lmExpense)}</div>
+            <div style={{ fontSize: 'var(--fs-xs)', display: 'flex', alignItems: 'center', color: expChange <= 0 ? 'var(--success)' : 'var(--danger)' }}>
               {expChange >= 0 ? <ChevronUp size={12}/> : <ChevronDown size={12}/>} {Math.abs(expChange).toFixed(1)}% vs prev
             </div>
           </div>
           <div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Net Savings</div>
-            <div style={{ fontSize: '1.2rem', fontWeight: 700, color: lmNet >= 0 ? 'var(--cyan)' : 'var(--danger)' }}>{formatCurrency(lmNet)}</div>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Rate: {lmSavingsRate}%</div>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>Net Savings</div>
+            <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: lmNet >= 0 ? 'var(--cyan)' : 'var(--danger)' }}>{formatCurrency(lmNet)}</div>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>Rate: {lmSavingsRate}%</div>
           </div>
         </div>
         
         {topCats.length > 0 && (
-          <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.75rem 1rem', borderRadius: 8 }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Top Expenses</div>
+          <div style={{ background: 'rgba(0,0,0,0.2)', padding: '0.75rem 1rem', borderRadius: 'var(--r-sm)' }}>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>Top Expenses</div>
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               {topCats.map(([cat, amount]) => (
-                <div key={cat} style={{ fontSize: '0.85rem' }}>
+                <div key={cat} style={{ fontSize: 'var(--fs-md)' }}>
                   <span style={{ color: 'var(--text-primary)' }}>{cat}:</span> <span style={{ color: 'var(--danger)' }}>{formatCurrency(amount)}</span>
                 </div>
               ))}
@@ -656,7 +656,7 @@ const Dashboard = () => {
             <div className="dash-seg" role="group" aria-label="Dashboard view">
               {[[t('dash.overview'), true], [t('dash.detailed'), false]].map(([label, minimal]) => (
                 <button key={label} type="button" aria-pressed={isMinimalistView === minimal} onClick={() => toggleMinimalistView(minimal)}>
-                  {isMinimalistView === minimal && <motion.span layoutId="dash-seg-pill" className="dash-seg-pill" transition={spring.liquid} />}
+                  {isMinimalistView === minimal && <motion.span layoutId="dash-seg-pill" className="dash-seg-pill" transition={spring.snappy} />}
                   {label}
                 </button>
               ))}
@@ -691,7 +691,7 @@ const Dashboard = () => {
                 style={{
                   background: announcement.level === 'critical' ? 'rgba(239, 68, 68, 0.15)' : announcement.level === 'warning' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(59, 130, 246, 0.15)',
                   border: `1px solid ${announcement.level === 'critical' ? '#ef4444' : announcement.level === 'warning' ? '#f59e0b' : '#3b82f6'}`,
-                  borderRadius: 14,
+                  borderRadius: 'var(--r-lg)',
                   padding: '0.85rem 1.25rem',
                   marginBottom: '1rem',
                   display: 'flex',
@@ -700,14 +700,14 @@ const Dashboard = () => {
                   boxShadow: '0 4px 20px rgba(0,0,0,0.2)'
                 }}
               >
-                <span style={{ fontSize: '1.25rem' }}>
+                <span style={{ fontSize: 'var(--fs-xl)' }}>
                   {announcement.level === 'critical' ? '🚨' : announcement.level === 'warning' ? '⚠️' : '📢'}
                 </span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', color: announcement.level === 'critical' ? 'var(--mm-danger)' : announcement.level === 'warning' ? 'var(--mm-warning)' : '#38bdf8', letterSpacing: '0.5px' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 800, textTransform: 'uppercase', color: announcement.level === 'critical' ? 'var(--mm-danger)' : announcement.level === 'warning' ? 'var(--mm-warning)' : '#38bdf8', letterSpacing: '0.5px' }}>
                     System Broadcast
                   </div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 500 }}>
+                  <div style={{ fontSize: 'var(--fs-md)', color: 'var(--text-primary)', fontWeight: 500 }}>
                     {announcement.message}
                   </div>
                 </div>
@@ -729,7 +729,7 @@ const Dashboard = () => {
                 style={{
                   background: 'rgba(248,113,113,0.12)',
                   border: '1px solid rgba(248,113,113,0.3)',
-                  borderRadius: 14,
+                  borderRadius: 'var(--r-lg)',
                   padding: '0.75rem 1.25rem',
                   marginBottom: '1rem',
                   display: 'flex',
@@ -740,17 +740,17 @@ const Dashboard = () => {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <span style={{ fontSize: '1.25rem' }}>{alert.icon}</span>
+                  <span style={{ fontSize: 'var(--fs-xl)' }}>{alert.icon}</span>
                   <div>
-                    <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--mm-danger)' }}>{alert.title}</span>
-                    <span style={{ color: 'var(--text-secondary)', fontSize: '0.8rem', marginLeft: '0.5rem' }}>{alert.body}</span>
+                    <span style={{ fontWeight: 700, fontSize: 'var(--fs-md)', color: 'var(--mm-danger)' }}>{alert.title}</span>
+                    <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)', marginLeft: '0.5rem' }}>{alert.body}</span>
                   </div>
                 </div>
               </motion.div>
             ))}
 
             {missingRateCurrencies.length > 0 && (
-              <div role="status" style={{ margin: '0 0 1rem', padding: '0.6rem 0.9rem', borderRadius: 10, border: '1px solid rgba(245,158,11,0.4)', background: 'rgba(245,158,11,0.08)', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+              <div role="status" style={{ margin: '0 0 1rem', padding: '0.6rem 0.9rem', borderRadius: 'var(--r-sm)', border: '1px solid rgba(245,158,11,0.4)', background: 'rgba(245,158,11,0.08)', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>
                 Exchange rates are unavailable, so money in {missingRateCurrencies.join(', ')} is left out of your net worth and totals. Reconnect to include it.
               </div>
             )}
@@ -764,7 +764,7 @@ const Dashboard = () => {
                 id="dashboard-insights"
                 initial={isMinimalistView ? { opacity: 0, y: -8 } : false}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3 }}
+                transition={{ duration: 0.2 }}
               >
             {/* Alerts that need attention */}
             {/* Unmanaged Subscriptions Smart Alert */}
@@ -775,7 +775,7 @@ const Dashboard = () => {
                 style={{
                   background: 'rgba(167, 139, 250, 0.12)',
                   border: '1px solid rgba(167, 139, 250, 0.35)',
-                  borderRadius: 14,
+                  borderRadius: 'var(--r-lg)',
                   padding: '0.85rem 1.25rem',
                   marginBottom: '1rem',
                   display: 'flex',
@@ -787,12 +787,12 @@ const Dashboard = () => {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <span style={{ fontSize: '1.25rem' }}>🤖</span>
+                  <span style={{ fontSize: 'var(--fs-xl)' }}>🤖</span>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#a78bfa' }}>
+                    <div style={{ fontWeight: 700, fontSize: 'var(--fs-md)', color: '#a78bfa' }}>
                       Smart Detector: {unmanagedSubscriptions.length} Unmanaged Recurring Subscription{unmanagedSubscriptions.length > 1 ? 's' : ''} Found
                     </div>
-                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.78rem' }}>
+                    <div style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)' }}>
                       {unmanagedSubscriptions.map(s => `${s.name} (${formatCurrency(s.amount)})`).join(' • ')}
                     </div>
                   </div>
@@ -800,13 +800,13 @@ const Dashboard = () => {
                 <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
                   <button
                     onClick={() => navigate('/bills')}
-                    style={{ padding: '0.4rem 0.85rem', borderRadius: 8, background: '#a78bfa', color: '#0f172a', border: 'none', fontWeight: 700, fontSize: '0.75rem', cursor: 'pointer' }}
+                    style={{ padding: '0.4rem 0.85rem', borderRadius: 'var(--r-sm)', background: '#a78bfa', color: '#0f172a', border: 'none', fontWeight: 700, fontSize: 'var(--fs-sm)', cursor: 'pointer' }}
                   >
                     Manage in Bills ↗
                   </button>
                   <button
                     onClick={() => setDismissedSubs(true)}
-                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.75rem', cursor: 'pointer', padding: '0.3rem' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', cursor: 'pointer', padding: '0.3rem' }}
                   >
                     ✕
                   </button>
@@ -822,7 +822,7 @@ const Dashboard = () => {
                 style={{
                   background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(74, 222, 128, 0.08))',
                   border: '1px solid rgba(56, 189, 248, 0.32)',
-                  borderRadius: 14,
+                  borderRadius: 'var(--r-lg)',
                   padding: '0.85rem 1.25rem',
                   marginBottom: '1rem',
                   display: 'flex',
@@ -834,14 +834,14 @@ const Dashboard = () => {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <span style={{ fontSize: '1.3rem' }}>🔐</span>
+                  <span style={{ fontSize: 'var(--fs-xl)' }}>🔐</span>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: '0.84rem', color: '#38bdf8' }}>
+                    <div style={{ fontWeight: 700, fontSize: 'var(--fs-md)', color: '#38bdf8' }}>
                       {backupStatus.daysSinceBackup === null
                         ? 'Weekly Vault Protection: Save Your First Local Backup'
                         : `Weekly Backup Due (${backupStatus.daysSinceBackup} days since last export)`}
                     </div>
-                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.75rem' }}>
+                    <div style={{ color: 'var(--text-secondary)', fontSize: 'var(--fs-sm)' }}>
                       Keep an offline AES-256 encrypted or JSON snapshot of your {transactions.length} transactions & {accounts.length} accounts.
                     </div>
                   </div>
@@ -862,12 +862,12 @@ const Dashboard = () => {
                     }}
                     style={{
                       padding: '0.42rem 0.85rem',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-sm)',
                       background: 'linear-gradient(135deg, #4ade80, #22c55e)',
                       color: '#06121e',
                       border: 'none',
                       fontWeight: 700,
-                      fontSize: '0.74rem',
+                      fontSize: 'var(--fs-xs)',
                       cursor: 'pointer',
                     }}
                   >
@@ -878,12 +878,12 @@ const Dashboard = () => {
                     onClick={() => navigate('/settings')}
                     style={{
                       padding: '0.42rem 0.75rem',
-                      borderRadius: 8,
+                      borderRadius: 'var(--r-sm)',
                       background: 'rgba(56, 189, 248, 0.14)',
                       color: '#38bdf8',
                       border: '1px solid rgba(56, 189, 248, 0.35)',
                       fontWeight: 600,
-                      fontSize: '0.74rem',
+                      fontSize: 'var(--fs-xs)',
                       cursor: 'pointer',
                     }}
                   >
@@ -900,7 +900,7 @@ const Dashboard = () => {
                       background: 'none',
                       border: 'none',
                       color: 'var(--text-muted)',
-                      fontSize: '0.72rem',
+                      fontSize: 'var(--fs-xs)',
                       cursor: 'pointer',
                       padding: '0.3rem 0.45rem',
                     }}
@@ -914,13 +914,13 @@ const Dashboard = () => {
 
             {/* Loan alerts */}
             {loans.filter(l => l.status === 'Active' && (l.unpaid_interest || 0) > 0).length > 0 && (
-              <div style={{ background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.3)', borderRadius:12, padding:'1.25rem 1.5rem', marginBottom:'1.75rem' }}>
+              <div style={{ background:'rgba(239,68,68,0.1)', border:'1px solid rgba(239,68,68,0.3)', borderRadius:'var(--r-md)', padding:'1.25rem 1.5rem', marginBottom:'1.75rem' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', color:'var(--danger)', marginBottom:'0.75rem' }}>
                   <TrendingDown size={18} />
-                  <h3 style={{ margin:0, letterSpacing:'1px', fontSize:'0.85rem' }}>UNPAID INTEREST DETECTED</h3>
+                  <h3 style={{ margin:0, letterSpacing:'1px', fontSize:'var(--fs-md)' }}>UNPAID INTEREST DETECTED</h3>
                 </div>
                 {loans.filter(l => l.status === 'Active' && (l.unpaid_interest || 0) > 0).map(loan => (
-                  <div key={loan.id} style={{ display:'flex', justifyContent:'space-between', padding:'0.6rem 0.75rem', background:'rgba(0,0,0,0.2)', borderRadius:8, marginBottom:4 }}>
+                  <div key={loan.id} style={{ display:'flex', justifyContent:'space-between', padding:'0.6rem 0.75rem', background:'rgba(0,0,0,0.2)', borderRadius:'var(--r-sm)', marginBottom:4 }}>
                     <span>{loan.item_name || 'Loan'}</span>
                     <span style={{ color:'var(--danger)', fontWeight:'bold' }}>{formatCurrency(loan.unpaid_interest)}</span>
                   </div>
@@ -931,7 +931,7 @@ const Dashboard = () => {
             <section className="dash-group">
             <h2 className="dash-section-title">{t('dash.thisMonth')}</h2>
             {/* Monthly Summary Strip */}
-            <motion.div className="monthly-strip" initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.4 }} style={{ marginBottom:'0.75rem' }}>
+            <motion.div className="monthly-strip" initial={{ opacity:0, y:-10 }} animate={{ opacity:1, y:0 }} transition={{ duration: 0.2 }} style={{ marginBottom:'0.75rem' }}>
               {[
                 {
                   label: 'This Month Income',
@@ -975,12 +975,12 @@ const Dashboard = () => {
                   key={s.label}
                   className="monthly-strip-item"
                   onClick={s.onClick}
-                  style={{ cursor: s.clickable ? 'pointer' : 'default', transition: 'all 0.15s' }}
+                  style={{ cursor: s.clickable ? 'pointer' : 'default', transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease' }}
                   title={s.clickable ? 'Click for simple summary popup' : undefined}
                 >
                   <div className="monthly-strip-label">{s.label} {s.clickable ? '↗' : ''}</div>
                   <div className="monthly-strip-value" style={{ color: s.color }}>{s.val}</div>
-                  {s.sub && <div style={{ fontSize:'0.6rem', color:'var(--text-muted)', marginTop:'0.15rem' }}>{s.sub}</div>}
+                  {s.sub && <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:'0.15rem' }}>{s.sub}</div>}
                 </div>
               ))}
             </motion.div>
@@ -993,18 +993,18 @@ const Dashboard = () => {
               const isOver = spendPct >= 100;
               const barColor = isOver ? '#f87171' : spendPct > 80 ? '#fbbf24' : '#00f5ff';
               return (
-                <div style={{ marginBottom:'1.5rem', padding:'0.75rem 1rem', background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:10 }}>
-                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.4rem', fontSize:'0.72rem' }}>
+                <div style={{ marginBottom:'1.5rem', padding:'0.75rem 1rem', background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:'var(--r-sm)' }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.4rem', fontSize:'var(--fs-xs)' }}>
                     <span style={{ color:'var(--text-muted)' }}>MONTH SPEND PROGRESS</span>
                     <span style={{ color:barColor, fontWeight:600 }}>{Math.round(spendPct)}% of income spent · Day {today.getDate()}/{new Date(today.getFullYear(),today.getMonth()+1,0).getDate()}</span>
                   </div>
                   <div style={{ height:8, background:'rgba(255,255,255,0.05)', borderRadius:4, overflow:'hidden', position:'relative' }}>
-                    <motion.div initial={{ width:0 }} animate={{ width:`${spendPct}%` }} transition={{ duration:1, ease:'easeOut' }}
-                      style={{ height:'100%', background:isOver?'#f87171':spendPct>80?'#fbbf24':'linear-gradient(90deg,#00f5ff,#a855f7)', borderRadius:4, boxShadow:`0 0 8px ${barColor}60` }}/>
+                    <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.24, ease: 'easeOut' }}
+                      style={{ width: `${spendPct}%`, transformOrigin: 'left center', height:'100%', background:isOver?'#f87171':spendPct>80?'#fbbf24':'linear-gradient(90deg,#00f5ff,#a855f7)', borderRadius:4, boxShadow:`0 0 8px ${barColor}60` }}/>
                     {/* Day marker */}
                     <div style={{ position:'absolute', top:0, left:`${dayPct}%`, width:2, height:'100%', background:'rgba(255,255,255,0.4)', borderRadius:1 }} title={`Today: Day ${today.getDate()}`}/>
                   </div>
-                  {isOver && <div style={{ fontSize:'0.65rem', color:'var(--mm-danger)', marginTop:'0.3rem' }}>⚠ Spending exceeds this month's income</div>}
+                  {isOver && <div style={{ fontSize:'var(--fs-xs)', color:'var(--mm-danger)', marginTop:'0.3rem' }}>⚠ Spending exceeds this month's income</div>}
                 </div>
               );
             })()}
@@ -1021,9 +1021,9 @@ const Dashboard = () => {
             <div className="bento dash-pair">
             {/* Top Spending Categories this month */}
             {analytics?.categoryData?.length > 0 && (
-              <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.39 }}
+              <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ duration: 0.2 }}
                 className="bento-card bento-item bento-6" style={{ flexDirection:'column', marginTop:'0.5rem' }}>
-                <h3 style={{ fontSize:'0.72rem', letterSpacing:'2px', color:'var(--text-secondary)', margin:'0 0 0.875rem' }}>TOP CATEGORIES THIS MONTH</h3>
+                <h3 style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-secondary)', margin:'0 0 0.875rem' }}>TOP CATEGORIES THIS MONTH</h3>
                 <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
                   {[...analytics.categoryData].sort((a,b) => b.total - a.total).slice(0,5).map((cat, i) => {
 
@@ -1032,11 +1032,11 @@ const Dashboard = () => {
                     const col = colors[i] || '#aaa';
                     return (
                       <div key={cat.category} style={{ display:'flex', alignItems:'center', gap:'0.5rem' }}>
-                        <div style={{ fontSize:'0.75rem', width:130, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{cat.category}</div>
+                        <div style={{ fontSize:'var(--fs-sm)', width:130, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{cat.category}</div>
                         <div style={{ flex:1, height:6, background:'rgba(255,255,255,0.05)', borderRadius:3, overflow:'hidden' }}>
-                          <div style={{ width:`${pct}%`, height:'100%', background:col, borderRadius:3, transition:'width 0.8s ease', boxShadow:`0 0 6px ${col}` }} />
+                          <div style={{ width:`${pct}%`, height:'100%', background:col, borderRadius:3, boxShadow:`0 0 6px ${col}` }} />
                         </div>
-                        <div style={{ fontSize:'0.72rem', color:col, minWidth:70, textAlign:'right' }}>{formatCurrency(cat.total)}</div>
+                        <div style={{ fontSize:'var(--fs-xs)', color:col, minWidth:70, textAlign:'right' }}>{formatCurrency(cat.total)}</div>
                       </div>
                     );
                   })}
@@ -1065,14 +1065,14 @@ const Dashboard = () => {
               for (let d = 1; d <= daysInMonth; d++) cells.push(d);
               const today = now.getDate();
               return (
-                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.55 }}
-                  style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:16, padding:'1.25rem 1.5rem', marginTop:'0.75rem' }}>
+                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ duration: 0.2 }}
+                  style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:'var(--r-lg)', padding:'1.25rem 1.5rem', marginTop:'0.75rem' }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.875rem' }}>
-                    <h3 style={{ letterSpacing:'2px', fontSize:'0.7rem', margin:0, color:'var(--text-secondary)' }}>SPENDING CALENDAR — {MONTHS[mo].toUpperCase()} {yr}</h3>
-                    <span style={{ fontSize:'0.65rem', color:'var(--text-muted)' }}>darker = more spent</span>
+                    <h3 style={{ letterSpacing:'2px', fontSize:'var(--fs-xs)', margin:0, color:'var(--text-secondary)' }}>SPENDING CALENDAR — {MONTHS[mo].toUpperCase()} {yr}</h3>
+                    <span style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)' }}>darker = more spent</span>
                   </div>
                   <div style={{ display:'grid', gridTemplateColumns:'repeat(7,1fr)', gap:3 }}>
-                    {DAYS.map(d => <div key={d} style={{ textAlign:'center', fontSize:'0.6rem', color:'var(--text-muted)', padding:'2px 0' }}>{d}</div>)}
+                    {DAYS.map(d => <div key={d} style={{ textAlign:'center', fontSize:'var(--fs-xs)', color:'var(--text-muted)', padding:'2px 0' }}>{d}</div>)}
                     {cells.map((day, i) => {
                       if (!day) return <div key={`e${i}`}/>;
                       const dateStr = `${yr}-${String(mo+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
@@ -1083,7 +1083,7 @@ const Dashboard = () => {
                       const cellColor = amt > 0 ? `rgba(248,113,113,${intensity.toFixed(2)})` : 'rgba(255,255,255,0.03)';
                       return (
                         <div key={day} title={amt > 0 ? `${dateStr}: ${formatCurrency(parseFloat(amt.toFixed(2)))}` : dateStr}
-                          style={{ aspectRatio:'1', borderRadius:4, background: isFuture ? 'transparent' : cellColor, border: isToday ? '1px solid #fbbf24' : '1px solid transparent', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'0.6rem', color: amt > 0 && intensity > 0.5 ? '#fff' : isToday ? 'var(--mm-warning)' : 'var(--mm-text-3)', transition:'transform 0.1s', cursor: amt > 0 ? 'default' : 'default' }}>
+                          style={{ aspectRatio:'1', borderRadius:4, background: isFuture ? 'transparent' : cellColor, border: isToday ? '1px solid #fbbf24' : '1px solid transparent', display:'flex', alignItems:'center', justifyContent:'center', fontSize:'var(--fs-xs)', color: amt > 0 && intensity > 0.5 ? '#fff' : isToday ? 'var(--mm-warning)' : 'var(--mm-text-3)', transition:'transform 0.1s', cursor: amt > 0 ? 'default' : 'default' }}>
                           {day}
                         </div>
                       );
@@ -1112,22 +1112,22 @@ const Dashboard = () => {
                 .slice(0, 5);
               if (!upcoming.length) return null;
               return (
-                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.38 }}
+                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ duration: 0.2 }}
                   className="bento-card bento-item bento-6" style={{ flexDirection:'column', marginTop:'0.5rem' }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.875rem' }}>
-                    <h3 style={{ fontSize:'0.72rem', letterSpacing:'2px', color:'var(--text-secondary)', margin:0 }}>🔔 UPCOMING BILLS (14d)</h3>
-                    <a href="/bills" style={{ fontSize:'0.68rem', color:'var(--cyan,#00f5ff)', textDecoration:'none' }}>VIEW ALL →</a>
+                    <h3 style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-secondary)', margin:0 }}>🔔 UPCOMING BILLS (14d)</h3>
+                    <a href="/bills" style={{ fontSize:'var(--fs-xs)', color:'var(--cyan,#00f5ff)', textDecoration:'none' }}>VIEW ALL →</a>
                   </div>
                   <div style={{ display:'flex', flexDirection:'column', gap:'0.35rem' }}>
                     {upcoming.map(bill => {
                       const col = bill.days <= 3 ? '#f87171' : bill.days <= 7 ? '#fbbf24' : '#4ade80';
                       return (
-                        <div key={bill.id} style={{ display:'flex', alignItems:'center', gap:'0.625rem', padding:'0.5rem 0.75rem', background:`${col}06`, border:`1px solid ${col}18`, borderLeft:`3px solid ${col}`, borderRadius:8 }}>
-                          <div style={{ minWidth:36, textAlign:'center', fontSize:'0.65rem', color:col }}>
+                        <div key={bill.id} style={{ display:'flex', alignItems:'center', gap:'0.625rem', padding:'0.5rem 0.75rem', background:`${col}06`, border:`1px solid ${col}18`, borderLeft:`3px solid ${col}`, borderRadius:'var(--r-sm)' }}>
+                          <div style={{ minWidth:36, textAlign:'center', fontSize:'var(--fs-xs)', color:col }}>
                             {bill.days === 0 ? 'TODAY' : `${bill.days}d`}
                           </div>
-                          <div style={{ flex:1, fontSize:'0.82rem', fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{bill.name}</div>
-                          <div style={{ fontWeight:700, color:col, fontSize:'0.82rem', flexShrink:0 }}>{formatCurrency(bill.amount)}</div>
+                          <div style={{ flex:1, fontSize:'var(--fs-sm)', fontWeight:600, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{bill.name}</div>
+                          <div style={{ fontWeight:700, color:col, fontSize:'var(--fs-sm)', flexShrink:0 }}>{formatCurrency(bill.amount)}</div>
                         </div>
                       );
                     })}
@@ -1140,11 +1140,11 @@ const Dashboard = () => {
 
             {/* Goals Progress */}
             {goals.filter(g => !g.is_achieved).length > 0 && (
-              <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.4 }}
+              <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ duration: 0.2 }}
                 className="bento-card bento-item bento-12" style={{ flexDirection:'column', marginTop:'0.5rem' }}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.875rem' }}>
-                  <h3 style={{ fontSize:'0.72rem', letterSpacing:'2px', color:'var(--text-secondary)', margin:0 }}>🎯 GOALS PROGRESS</h3>
-                  <a href="/goals" style={{ fontSize:'0.68rem', color:'var(--cyan,#00f5ff)', textDecoration:'none' }}>VIEW ALL →</a>
+                  <h3 style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-secondary)', margin:0 }}>🎯 GOALS PROGRESS</h3>
+                  <a href="/goals" style={{ fontSize:'var(--fs-xs)', color:'var(--cyan,#00f5ff)', textDecoration:'none' }}>VIEW ALL →</a>
                 </div>
                 <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(200px, 1fr))', gap:'0.75rem' }}>
                   {goals.filter(g => !g.is_achieved).slice(0, 4).map(g => {
@@ -1158,7 +1158,7 @@ const Dashboard = () => {
                     const col = pct >= 75 ? '#4ade80' : pct >= 40 ? '#fbbf24' : '#f87171';
                     const r = 22, circ = 2 * Math.PI * r;
                     return (
-                      <div key={g.id} style={{ display:'flex', alignItems:'center', gap:'0.875rem', padding:'0.75rem 1rem', background:'rgba(255,255,255,0.025)', borderRadius:12, border:`1px solid ${col}18` }}>
+                      <div key={g.id} style={{ display:'flex', alignItems:'center', gap:'0.875rem', padding:'0.75rem 1rem', background:'rgba(255,255,255,0.025)', borderRadius:'var(--r-md)', border:`1px solid ${col}18` }}>
                         {/* Mini ring */}
                         <svg width={52} height={52} style={{ flexShrink:0 }}>
                           <circle cx={26} cy={26} r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={4}/>
@@ -1168,11 +1168,11 @@ const Dashboard = () => {
                           <text x={26} y={30} textAnchor="middle" fill={col} fontSize={11} fontFamily="Outfit, sans-serif" fontWeight={700}>{pct}%</text>
                         </svg>
                         <div style={{ flex:1, minWidth:0 }}>
-                          <div style={{ fontWeight:600, fontSize:'0.85rem', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.goal_name || g.name}</div>
-                          <div style={{ fontSize:'0.72rem', color:'var(--text-muted)', marginTop:2 }}>
+                          <div style={{ fontWeight:600, fontSize:'var(--fs-md)', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{g.goal_name || g.name}</div>
+                          <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:2 }}>
                             {formatCurrency(g.current_amount || 0)} / {formatCurrency(g.target_amount || 0)}
                           </div>
-                          <div style={{ fontSize:'0.65rem', marginTop:3, color: isAtRisk ? 'var(--mm-danger)' : 'var(--mm-success)' }}>
+                          <div style={{ fontSize:'var(--fs-xs)', marginTop:3, color: isAtRisk ? 'var(--mm-danger)' : 'var(--mm-success)' }}>
                             {isAtRisk ? '⚠ At Risk' : '✓ On Track'}
                           </div>
                         </div>
@@ -1212,15 +1212,15 @@ const Dashboard = () => {
               const typeColors = { warning:'#fbbf24', danger:'#f87171', success:'#4ade80', info:'#00f5ff' };
               const col = typeColors[rec.type] || '#00f5ff';
               return (
-                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.41 }}
-                  style={{ background:`${col}08`, border:`1px solid ${col}22`, borderLeft:`3px solid ${col}`, borderRadius:12, padding:'1rem 1.25rem', marginTop:'0.5rem', display:'flex', alignItems:'flex-start', gap:'0.875rem' }}>
-                  <div style={{ fontSize:'1.25rem', flexShrink:0 }}>{rec.icon || '💡'}</div>
+                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ duration: 0.2 }}
+                  style={{ background:`${col}08`, border:`1px solid ${col}22`, borderLeft:`3px solid ${col}`, borderRadius:'var(--r-md)', padding:'1rem 1.25rem', marginTop:'0.5rem', display:'flex', alignItems:'flex-start', gap:'0.875rem' }}>
+                  <div style={{ fontSize:'var(--fs-xl)', flexShrink:0 }}>{rec.icon || '💡'}</div>
                   <div style={{ flex:1, minWidth:0 }}>
-                    <div style={{ fontSize:'0.7rem', letterSpacing:'1.5px', color:col, marginBottom:'0.3rem', fontWeight:600 }}>INSIGHT</div>
-                    <div style={{ fontSize:'0.82rem', fontWeight:600, marginBottom:'0.2rem' }}>{rec.title}</div>
-                    <div style={{ fontSize:'0.75rem', color:'var(--text-muted)', lineHeight:1.5 }}>{rec.body}</div>
+                    <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'1.5px', color:col, marginBottom:'0.3rem', fontWeight:600 }}>INSIGHT</div>
+                    <div style={{ fontSize:'var(--fs-sm)', fontWeight:600, marginBottom:'0.2rem' }}>{rec.title}</div>
+                    <div style={{ fontSize:'var(--fs-sm)', color:'var(--text-muted)', lineHeight:1.5 }}>{rec.body}</div>
                   </div>
-                  <a href="/analytics" style={{ textDecoration:'none', color:col, fontSize:'0.65rem', letterSpacing:'1px', flexShrink:0, marginTop:2 }}>DETAILS →</a>
+                  <a href="/analytics" style={{ textDecoration:'none', color:col, fontSize:'var(--fs-xs)', letterSpacing:'1px', flexShrink:0, marginTop:2 }}>DETAILS →</a>
                 </motion.div>
               );
             })()}
@@ -1234,20 +1234,20 @@ const Dashboard = () => {
               const pairs = ['USD','EUR','GBP','AED','SGD','INR','AUD'].filter(c => c !== base).slice(0, 6);
               const baseRate = rates._source ? rates[base] : NaN;
               return (
-                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.4 }}
-                  style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:16, padding:'1.25rem 1.5rem', marginTop:'0.5rem' }}>
+                <motion.div initial={{ opacity:0, y:12 }} animate={{ opacity:1, y:0 }} transition={{ duration: 0.2 }}
+                  style={{ background:'rgba(255,255,255,0.02)', border:'1px solid rgba(255,255,255,0.06)', borderRadius:'var(--r-lg)', padding:'1.25rem 1.5rem', marginTop:'0.5rem' }}>
                   <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.875rem' }}>
-                    <h3 style={{ letterSpacing:'2px', fontSize:'0.7rem', margin:0, color:'var(--text-secondary)' }}>REFERENCE RATES · {rates._date || 'Unavailable'}</h3>
-                    <span style={{ fontSize:'0.65rem', color: 'var(--mm-text-3)' }}>1 {base} =</span>
+                    <h3 style={{ letterSpacing:'2px', fontSize:'var(--fs-xs)', margin:0, color:'var(--text-secondary)' }}>REFERENCE RATES · {rates._date || 'Unavailable'}</h3>
+                    <span style={{ fontSize:'var(--fs-xs)', color: 'var(--mm-text-3)' }}>1 {base} =</span>
                   </div>
                   <div style={{ display:'flex', gap:'0.6rem', flexWrap:'wrap' }}>
                     {pairs.map(cur => {
                       const curRate = rates[cur];
                       const rate = baseRate / curRate;
                       return (
-                        <div key={cur} style={{ flex:'1 1 90px', padding:'0.6rem 0.75rem', background:'rgba(255,255,255,0.02)', borderRadius:10, border:'1px solid rgba(255,255,255,0.05)', textAlign:'center' }}>
-                          <div style={{ fontSize:'0.62rem', letterSpacing:'1.5px', color:'var(--mm-text-3)', marginBottom:'0.25rem' }}>{cur}</div>
-                          <div style={{ fontWeight:700, fontSize:'0.95rem', color:'#06b6d4' }}>
+                        <div key={cur} style={{ flex:'1 1 90px', padding:'0.6rem 0.75rem', background:'rgba(255,255,255,0.02)', borderRadius:'var(--r-sm)', border:'1px solid rgba(255,255,255,0.05)', textAlign:'center' }}>
+                          <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'1.5px', color:'var(--mm-text-3)', marginBottom:'0.25rem' }}>{cur}</div>
+                          <div style={{ fontWeight:700, fontSize:'var(--fs-lg)', color:'#06b6d4' }}>
                             {!Number.isFinite(rate) ? 'Unavailable' : rate >= 100 ? rate.toFixed(0) : rate >= 1 ? rate.toFixed(2) : rate.toFixed(4)}
                           </div>
                         </div>
@@ -1269,16 +1269,16 @@ const Dashboard = () => {
       {showNWBreakdown && (
         <div style={{ position:'fixed', inset:0, zIndex:9999, background:'rgba(0,0,0,0.75)', backdropFilter:'blur(10px)', display:'flex', alignItems:'center', justifyContent:'center', padding:'1rem' }}
           onClick={() => setShowNWBreakdown(false)}>
-          <motion.div initial={{ opacity:0, scale:0.95, y:20 }} animate={{ opacity:1, scale:1, y:0 }} transition={{ duration:0.22 }}
+          <motion.div initial={{ opacity:0, scale:0.95, y:20 }} animate={{ opacity:1, scale:1, y:0 }} transition={{ duration: 0.2 }}
             onClick={e => e.stopPropagation()}
             style={{ background:'var(--bg-surface)', border:'1px solid rgba(255,255,255,0.08)', borderRadius:20, padding:'1.5rem', width:'100%', maxWidth:480, maxHeight:'90dvh', overflowY:'auto', boxShadow:'0 24px 64px rgba(0,0,0,0.6)' }}>
             {/* Header */}
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1.5rem' }}>
               <div>
-                <h2 style={{ margin:0, fontSize:'1.1rem', fontWeight:700, color:'var(--text-primary)' }}>Net Worth Breakdown</h2>
-                <p style={{ margin:'0.2rem 0 0', fontSize:'0.75rem', color:'var(--text-muted)' }}>Assets vs Liabilities</p>
+                <h2 style={{ margin:0, fontSize:'var(--fs-lg)', fontWeight:700, color:'var(--text-primary)' }}>Net Worth Breakdown</h2>
+                <p style={{ margin:'0.2rem 0 0', fontSize:'var(--fs-sm)', color:'var(--text-muted)' }}>Assets vs Liabilities</p>
               </div>
-              <button onClick={() => setShowNWBreakdown(false)} style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:8, color:'#fff', cursor:'pointer', padding:'0.4rem 0.7rem', fontSize:'0.8rem' }}>✕</button>
+              <button onClick={() => setShowNWBreakdown(false)} style={{ background:'rgba(255,255,255,0.06)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'var(--r-sm)', color:'#fff', cursor:'pointer', padding:'0.4rem 0.7rem', fontSize:'var(--fs-sm)' }}>✕</button>
             </div>
 
             {/* Summary row */}
@@ -1288,28 +1288,28 @@ const Dashboard = () => {
                 { label:'LIABILITIES', val: totalLiabilities, col:'#f87171' },
                 { label:'NET WORTH', val: netWorth, col: netWorth >= 0 ? '#00f5ff' : '#f87171' },
               ].map(s => (
-                <div key={s.label} style={{ background:'rgba(255,255,255,0.03)', border:`1px solid ${s.col}22`, borderRadius:12, padding:'0.875rem', textAlign:'center' }}>
-                  <div style={{ fontSize:'0.6rem', color:'var(--text-muted)', letterSpacing:'1.5px', marginBottom:'0.35rem' }}>{s.label}</div>
-                  <div style={{ fontWeight:700, fontSize:'0.95rem', color:s.col }}>{formatCurrency(s.val)}</div>
+                <div key={s.label} style={{ background:'rgba(255,255,255,0.03)', border:`1px solid ${s.col}22`, borderRadius:'var(--r-md)', padding:'0.875rem', textAlign:'center' }}>
+                  <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', letterSpacing:'1.5px', marginBottom:'0.35rem' }}>{s.label}</div>
+                  <div style={{ fontWeight:700, fontSize:'var(--fs-lg)', color:s.col }}>{formatCurrency(s.val)}</div>
                 </div>
               ))}
             </div>
 
             {/* Assets list */}
             <div style={{ marginBottom:'1.25rem' }}>
-              <div style={{ fontSize:'0.7rem', letterSpacing:'2px', color:'var(--mm-success)', marginBottom:'0.625rem' }}>ASSETS</div>
+              <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--mm-success)', marginBottom:'0.625rem' }}>ASSETS</div>
               <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
                 {accounts.filter(a => !isDebtAccount(a)).map(a => {
                   const baseBal = toBase(a.balance, a.currency);
                   const pct = totalAssets > 0 ? Math.min(100, (baseBal / totalAssets) * 100) : 0;
                   return (
                     <div key={a.id}>
-                      <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'0.82rem' }}>
-                        <span>{a.name} <span style={{ fontSize:'0.65rem', color:'var(--text-muted)' }}>({a.type})</span></span>
+                      <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'var(--fs-sm)' }}>
+                        <span>{a.name} <span style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)' }}>({a.type})</span></span>
                         <span style={{ color:'var(--mm-success)', fontWeight:600 }}>{formatCurrency(a.balance, { currency: a.currency || baseCurrency })}</span>
                       </div>
                       <div style={{ height:4, background:'rgba(255,255,255,0.05)', borderRadius:2, overflow:'hidden' }}>
-                        <div style={{ width:`${Math.max(0,pct)}%`, height:'100%', background:'#4ade80', borderRadius:2, transition:'width 0.8s ease' }}/>
+                        <div style={{ width:`${Math.max(0,pct)}%`, height:'100%', background:'#4ade80', borderRadius:2 }}/>
                       </div>
                     </div>
                   );
@@ -1320,19 +1320,19 @@ const Dashboard = () => {
             {/* Liabilities list */}
             {loans.filter(l => (l.status || 'Active') === 'Active').length > 0 && (
               <div>
-                <div style={{ fontSize:'0.7rem', letterSpacing:'2px', color:'var(--mm-danger)', marginBottom:'0.625rem' }}>LIABILITIES (LOANS)</div>
+                <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--mm-danger)', marginBottom:'0.625rem' }}>LIABILITIES (LOANS)</div>
                 <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
                   {loans.filter(l => (l.status || 'Active') === 'Active').map(l => {
                     const owed = toBase((Number(l.principal_amount) || 0) + (Number(l.current_accrued_interest ?? l.unpaid_interest) || 0), l.currency);
                     const pct = totalLiabilities > 0 ? Math.min(100, (owed / totalLiabilities) * 100) : 0;
                     return (
                       <div key={l.id}>
-                        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'0.82rem' }}>
+                        <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.2rem', fontSize:'var(--fs-sm)' }}>
                           <span>{l.item_name || l.lender_name || l.name}</span>
                           <span style={{ color:'var(--mm-danger)', fontWeight:600 }}>{formatCurrency(owed)}</span>
                         </div>
                         <div style={{ height:4, background:'rgba(255,255,255,0.05)', borderRadius:2, overflow:'hidden' }}>
-                          <div style={{ width:`${pct}%`, height:'100%', background:'#f87171', borderRadius:2, transition:'width 0.8s ease' }}/>
+                          <div style={{ width:`${pct}%`, height:'100%', background:'#f87171', borderRadius:2 }}/>
                         </div>
                       </div>
                     );
@@ -1344,12 +1344,12 @@ const Dashboard = () => {
             {/* Ratio bar */}
             {(totalAssets + totalLiabilities) > 0 && (
               <div style={{ marginTop:'1.25rem' }}>
-                <div style={{ fontSize:'0.7rem', letterSpacing:'2px', color:'var(--text-muted)', marginBottom:'0.5rem' }}>ASSET/LIABILITY RATIO</div>
+                <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-muted)', marginBottom:'0.5rem' }}>ASSET/LIABILITY RATIO</div>
                 <div style={{ height:8, background:'rgba(255,255,255,0.05)', borderRadius:4, overflow:'hidden', display:'flex' }}>
-                  <div style={{ width:`${Math.round((totalAssets/(totalAssets+totalLiabilities))*100)}%`, background:'linear-gradient(90deg,#4ade80,#22d3ee)', borderRadius:'4px 0 0 4px', transition:'width 1s ease' }}/>
+                  <div style={{ width:`${Math.round((totalAssets/(totalAssets+totalLiabilities))*100)}%`, background:'linear-gradient(90deg,#4ade80,#22d3ee)', borderRadius:'4px 0 0 4px' }}/>
                   <div style={{ flex:1, background:'rgba(248,113,113,0.4)', borderRadius:'0 4px 4px 0' }}/>
                 </div>
-                <div style={{ display:'flex', justifyContent:'space-between', marginTop:'0.3rem', fontSize:'0.65rem', color:'var(--text-muted)' }}>
+                <div style={{ display:'flex', justifyContent:'space-between', marginTop:'0.3rem', fontSize:'var(--fs-xs)', color:'var(--text-muted)' }}>
                   <span style={{ color:'var(--mm-success)' }}>Assets {Math.round((totalAssets/(totalAssets+totalLiabilities))*100)}%</span>
                   <span style={{ color:'var(--mm-danger)' }}>Liabilities {Math.round((totalLiabilities/(totalAssets+totalLiabilities))*100)}%</span>
                 </div>

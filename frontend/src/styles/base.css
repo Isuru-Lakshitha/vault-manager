@@ -1321,7 +1321,7 @@ button.bottom-nav-item { background: none; border: none; cursor: pointer; }
   /* Page headers: title and action buttons stay on one tidy row */
   .page-header { align-items: center; }
   .page-header > div:first-child { min-width: 0; flex: 1 1 auto; }
-  .page-header .btn { padding: 0.55rem 0.9rem; font-size: 0.82rem; }
+  .page-header .btn { padding: 0.55rem 0.9rem; font-size: var(--fs-sm); }
 
   /* Wide tables scroll inside their card instead of stretching the page */
   .main-content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
@@ -1571,7 +1571,7 @@ button, a, [role="button"], input[type="checkbox"], label { touch-action: manipu
   .filter-scroll-row::-webkit-scrollbar { display: none; }
 
   /* Full-bleed cards feel native on phones */
-  .bento-item { border-radius: 14px; }
+  .bento-item { border-radius: var(--r-lg); }
   .page-header h1 { font-size: clamp(1.35rem, 6vw, 1.75rem) !important; }
 }
 

@@ -26,7 +26,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
 
         // Precache the app shell (all core JS/CSS chunks built by Vite)
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
         globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', '**/pdf-*.js', '**/pdf.worker*', '**/tesseract/**', 'icon.jpg',
           // Public reading pages (plain HTML in public/): not part of the app.
           'about/**', 'guide/**', 'articles/**', 'contact/**', 'site/**'],

@@ -209,7 +209,7 @@ export default function Budget503020View({ analyticsData }) {
         animate={{ opacity: 1, y: 0 }}
         style={{
           background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8))',
-          borderRadius: 16,
+          borderRadius: 'var(--r-lg)',
           border: '1px solid rgba(255, 255, 255, 0.08)',
           padding: '1.25rem 1.5rem',
           display: 'flex',
@@ -225,31 +225,31 @@ export default function Budget503020View({ analyticsData }) {
             style={{
               width: 44,
               height: 44,
-              borderRadius: 12,
+              borderRadius: 'var(--r-md)',
               background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2))',
               border: '1px solid rgba(56, 189, 248, 0.3)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '1.4rem'
+              fontSize: 'var(--fs-2xl)'
             }}
           >
             🎯
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', letterSpacing: '1px' }}>
+              <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)', letterSpacing: '1px' }}>
                 50/30/20 MONTHLY ALLOCATION ENGINE
               </span>
-              <span style={{ fontSize: '0.65rem', padding: '2px 6px', borderRadius: 4, background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', fontWeight: 600 }}>
+              <span style={{ fontSize: 'var(--fs-xs)', padding: '2px 6px', borderRadius: 4, background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', fontWeight: 600 }}>
                 YNAB & Senator Warren Standard
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.2rem' }}>
-              <span style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              <span style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {formatCurrency(activeIncome)}
               </span>
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+              <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--text-muted)' }}>
                 {customIncomeOverride ? '(Simulated Monthly Income)' : '(Detected Monthly Net Income)'}
               </span>
             </div>
@@ -258,7 +258,7 @@ export default function Budget503020View({ analyticsData }) {
 
         {/* Simulator Input */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,0,0,0.3)', padding: '0.35rem 0.75rem', borderRadius: 10, border: '1px solid rgba(255,255,255,0.06)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'rgba(0,0,0,0.3)', padding: '0.35rem 0.75rem', borderRadius: 'var(--r-sm)', border: '1px solid rgba(255,255,255,0.06)' }}>
             <Sliders size={14} color="#818cf8" />
             <input
               type="number"
@@ -269,7 +269,7 @@ export default function Budget503020View({ analyticsData }) {
                 background: 'transparent',
                 border: 'none',
                 color: 'var(--text-primary)',
-                fontSize: '0.8rem',
+                fontSize: 'var(--fs-sm)',
                 width: 170,
                 outline: 'none'
               }}
@@ -278,7 +278,7 @@ export default function Budget503020View({ analyticsData }) {
               <button
                 type="button"
                 onClick={() => setCustomIncomeOverride('')}
-                style={{ background: 'transparent', border: 'none', color: 'var(--mm-danger)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }}
+                style={{ background: 'transparent', border: 'none', color: 'var(--mm-danger)', cursor: 'pointer', fontSize: 'var(--fs-sm)', fontWeight: 700 }}
               >
                 ✕
               </button>
@@ -309,7 +309,7 @@ export default function Budget503020View({ analyticsData }) {
               style={{
                 background: 'rgba(26, 26, 46, 0.75)',
                 border: `1px solid ${config.color}33`,
-                borderRadius: 16,
+                borderRadius: 'var(--r-lg)',
                 padding: '1.35rem',
                 display: 'flex',
                 flexDirection: 'column',
@@ -326,35 +326,35 @@ export default function Budget503020View({ analyticsData }) {
                     style={{
                       width: 36,
                       height: 36,
-                      borderRadius: 10,
+                      borderRadius: 'var(--r-sm)',
                       background: config.glow,
                       border: `1px solid ${config.color}50`,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: '1.15rem'
+                      fontSize: 'var(--fs-xl)'
                     }}
                   >
                     {config.icon}
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+                    <h3 style={{ margin: 0, fontSize: 'var(--fs-lg)', color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
                       {config.title}
-                      <span style={{ fontSize: '0.75rem', color: config.color, fontWeight: 600 }}>
+                      <span style={{ fontSize: 'var(--fs-sm)', color: config.color, fontWeight: 600 }}>
                         {config.targetPct}% Target
                       </span>
                     </h3>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                       {config.badge}
                     </div>
                   </div>
                 </div>
 
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '1.15rem', fontWeight: 700, color: config.color }}>
+                  <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: config.color }}>
                     {formatCurrency(spent)}
                   </div>
-                  <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
                     Target: {formatCurrency(targetAmount)}
                   </div>
                 </div>
@@ -362,7 +362,7 @@ export default function Budget503020View({ analyticsData }) {
 
               {/* Progress & Bar */}
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontSize: '0.72rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6, fontSize: 'var(--fs-xs)' }}>
                   <span style={{ color: 'var(--text-secondary)' }}>
                     Actual: <strong style={{ color: statusColor }}>{currentPct}%</strong> of Income
                   </span>
@@ -375,10 +375,10 @@ export default function Budget503020View({ analyticsData }) {
 
                 <div style={{ height: 8, background: 'rgba(255,255,255,0.06)', borderRadius: 4, position: 'relative', overflow: 'hidden' }}>
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${Math.min(100, (spent / (targetAmount || 1)) * 100)}%` }}
-                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                    style={{
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: 0.24, ease: 'easeOut' }}
+                    style={{ width: `${Math.min(100, (spent / (targetAmount || 1)) * 100)}%`, transformOrigin: 'left center',
                       height: '100%',
                       background: `linear-gradient(90deg, ${config.color}, ${statusColor})`,
                       borderRadius: 4
@@ -400,7 +400,7 @@ export default function Budget503020View({ analyticsData }) {
               </div>
 
               {/* Description */}
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', lineHeight: '1.3' }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', lineHeight: '1.3' }}>
                 {config.desc}
               </div>
 
@@ -418,7 +418,7 @@ export default function Budget503020View({ analyticsData }) {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     width: '100%',
-                    fontSize: '0.72rem',
+                    fontSize: 'var(--fs-xs)',
                     padding: 0
                   }}
                 >
@@ -430,12 +430,12 @@ export default function Budget503020View({ analyticsData }) {
 
                 {isExpanded && (
                   <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
                     style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: 200, overflowY: 'auto', paddingRight: 4 }}
                   >
                     {stats.items.length === 0 ? (
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textAlign: 'center', padding: '0.5rem 0' }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textAlign: 'center', padding: '0.5rem 0' }}>
                         No transactions detected in this pillar yet.
                       </div>
                     ) : (
@@ -449,7 +449,7 @@ export default function Budget503020View({ analyticsData }) {
                             padding: '0.35rem 0.5rem',
                             background: 'rgba(255,255,255,0.02)',
                             borderRadius: 6,
-                            fontSize: '0.72rem'
+                            fontSize: 'var(--fs-xs)'
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: 'var(--text-primary)' }}>
@@ -468,7 +468,7 @@ export default function Budget503020View({ analyticsData }) {
                                   background: 'rgba(0,0,0,0.5)',
                                   border: '1px solid rgba(255,255,255,0.1)',
                                   color: 'var(--text-muted)',
-                                  fontSize: '0.65rem',
+                                  fontSize: 'var(--fs-xs)',
                                   borderRadius: 4,
                                   padding: '1px 4px',
                                   cursor: 'pointer'
@@ -500,7 +500,7 @@ export default function Budget503020View({ analyticsData }) {
           style={{
             background: 'rgba(26, 26, 46, 0.75)',
             border: `1px solid ${verdict.color}40`,
-            borderRadius: 16,
+            borderRadius: 'var(--r-lg)',
             padding: '1.35rem',
             display: 'flex',
             flexDirection: 'column',
@@ -511,27 +511,27 @@ export default function Budget503020View({ analyticsData }) {
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
               <Sparkles size={18} color={verdict.color} />
-              <h4 style={{ margin: 0, fontSize: '0.95rem', color: verdict.color }}>
+              <h4 style={{ margin: 0, fontSize: 'var(--fs-lg)', color: verdict.color }}>
                 {verdict.title}
               </h4>
             </div>
-            <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {verdict.desc}
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: 90, padding: '0.6rem', background: 'rgba(255,255,255,0.03)', borderRadius: 8, border: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>NEEDS ALLOCATION</div>
-              <div style={{ fontSize: '1rem', fontWeight: 700, color: PILLAR_CONFIG.needs.color }}>{needsPct}% / 50%</div>
+            <div style={{ flex: 1, minWidth: 90, padding: '0.6rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--r-sm)', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>NEEDS ALLOCATION</div>
+              <div style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: PILLAR_CONFIG.needs.color }}>{needsPct}% / 50%</div>
             </div>
-            <div style={{ flex: 1, minWidth: 90, padding: '0.6rem', background: 'rgba(255,255,255,0.03)', borderRadius: 8, border: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>WANTS ALLOCATION</div>
-              <div style={{ fontSize: '1rem', fontWeight: 700, color: PILLAR_CONFIG.wants.color }}>{wantsPct}% / 30%</div>
+            <div style={{ flex: 1, minWidth: 90, padding: '0.6rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--r-sm)', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>WANTS ALLOCATION</div>
+              <div style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: PILLAR_CONFIG.wants.color }}>{wantsPct}% / 30%</div>
             </div>
-            <div style={{ flex: 1, minWidth: 90, padding: '0.6rem', background: 'rgba(255,255,255,0.03)', borderRadius: 8, border: '1px solid rgba(255,255,255,0.06)' }}>
-              <div style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>SAVINGS ALLOCATION</div>
-              <div style={{ fontSize: '1rem', fontWeight: 700, color: PILLAR_CONFIG.savings.color }}>{savingsPct}% / 20%</div>
+            <div style={{ flex: 1, minWidth: 90, padding: '0.6rem', background: 'rgba(255,255,255,0.03)', borderRadius: 'var(--r-sm)', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>SAVINGS ALLOCATION</div>
+              <div style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: PILLAR_CONFIG.savings.color }}>{savingsPct}% / 20%</div>
             </div>
           </div>
         </motion.div>
@@ -543,7 +543,7 @@ export default function Budget503020View({ analyticsData }) {
           style={{
             background: 'rgba(26, 26, 46, 0.75)',
             border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: 16,
+            borderRadius: 'var(--r-lg)',
             padding: '1.25rem',
             display: 'flex',
             alignItems: 'center',
@@ -572,8 +572,8 @@ export default function Budget503020View({ analyticsData }) {
                   contentStyle={{
                     background: 'var(--bg-void)',
                     border: '1px solid rgba(255,255,255,0.1)',
-                    borderRadius: 8,
-                    fontSize: '0.75rem'
+                    borderRadius: 'var(--r-sm)',
+                    fontSize: 'var(--fs-sm)'
                   }}
                 />
               </PieChart>
@@ -589,19 +589,19 @@ export default function Budget503020View({ analyticsData }) {
                 pointerEvents: 'none'
               }}
             >
-              <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)' }}>TOTAL</span>
-              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+              <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>TOTAL</span>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--text-primary)' }}>
                 {Math.round(totalSpentAcrossAll > 0 ? (totalSpentAcrossAll / baseForPercentages) * 100 : 0)}%
               </span>
             </div>
           </div>
 
           <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 2 }}>
+            <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 2 }}>
               Cash Flow Allocation
             </div>
             {Object.entries(PILLAR_CONFIG).map(([key, config]) => (
-              <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem' }}>
+              <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 'var(--fs-xs)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                   <div style={{ width: 8, height: 8, borderRadius: '50%', background: config.color }} />
                   <span style={{ color: 'var(--text-secondary)' }}>{config.title}</span>

@@ -746,7 +746,7 @@ const Transactions = () => {
   /* Windowed slice for fast initial DOM mount (60 rows default unless searching) */
   const [visibleLimit, setVisibleLimit] = useState(60);
   const [compact, setCompact] = useState(() => localStorage.getItem('vm_tx_compact') === '1');
-  const [showInsights, setShowInsights] = useState(() => localStorage.getItem('vm_tx_insights') !== '0');
+  const [showInsights, setShowInsights] = useState(() => localStorage.getItem('vm_tx_insights') === '1');
   const toggleCompact = () => setCompact(v => { localStorage.setItem('vm_tx_compact', v ? '0' : '1'); return !v; });
   const toggleInsights = () => setShowInsights(v => { localStorage.setItem('vm_tx_insights', v ? '0' : '1'); return !v; });
 
@@ -998,7 +998,7 @@ const Transactions = () => {
         {/* ── Header ── */}
         <div className="page-header">
           <div>
-            <h1 className="glow-text text-cyan" style={{ margin:0, fontSize:'2rem' }}>{t('nav.transactions')}</h1>
+            <h1 className="glow-text text-cyan" style={{ margin:0, fontSize:'var(--fs-3xl)' }}>{t('nav.transactions')}</h1>
             <p className="ui-page-sub">{filtered.length} {filtered.length === 1 ? 'record' : 'records'} · totals below</p>
           </div>
           <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', position: 'relative' }}>
@@ -1008,7 +1008,7 @@ const Transactions = () => {
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => setToolsMenuOpen(v => !v)}
-                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem' }}
+                style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-sm)' }}
                 title="Advanced Tools & Export Menu"
               >
                 <span>Tools & Export</span>
@@ -1040,16 +1040,16 @@ const Transactions = () => {
         {/* ── Quick Templates ── */}
         {templates.length > 0 && (
           <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap', marginBottom:'1rem', alignItems:'center' }}>
-            <span style={{ fontSize:'0.65rem', color:'var(--text-muted)', letterSpacing:'1px', marginRight:'0.25rem' }}>TEMPLATES:</span>
+            <span style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', letterSpacing:'1px', marginRight:'0.25rem' }}>TEMPLATES:</span>
             {templates.map(t => (
               <div key={t.id} style={{ display:'flex', alignItems:'center', gap:0, background:'rgba(0,245,255,0.07)', border:'1px solid rgba(0,245,255,0.2)', borderRadius:100, overflow:'hidden' }}>
                 <button onClick={() => applyTemplate(t)}
-                  style={{ background:'none', border:'none', cursor:'pointer', padding:'0.3rem 0.65rem', fontSize:'0.75rem', color:'#00f5ff', display:'flex', alignItems:'center', gap:'0.35rem' }}>
+                  style={{ background:'none', border:'none', cursor:'pointer', padding:'0.3rem 0.65rem', fontSize:'var(--fs-sm)', color:'#00f5ff', display:'flex', alignItems:'center', gap:'0.35rem' }}>
                   {getCategoryEmoji(t.category)} {t.label}
-                  <span style={{ fontSize:'0.65rem', color:'rgba(0,245,255,0.6)' }}>{formatCurrency(t.amount)}</span>
+                  <span style={{ fontSize:'var(--fs-xs)', color:'rgba(0,245,255,0.6)' }}>{formatCurrency(t.amount)}</span>
                 </button>
                 <button onClick={() => deleteTemplate(t.id)} aria-label={`Delete template ${t.label}`}
-                  style={{ background:'none', border:'none', borderLeft:'1px solid rgba(0,245,255,0.15)', cursor:'pointer', padding:'0.3rem 0.5rem', color:'rgba(0,245,255,0.4)', fontSize:'0.7rem', display:'flex', alignItems:'center' }}>
+                  style={{ background:'none', border:'none', borderLeft:'1px solid rgba(0,245,255,0.15)', cursor:'pointer', padding:'0.3rem 0.5rem', color:'rgba(0,245,255,0.4)', fontSize:'var(--fs-xs)', display:'flex', alignItems:'center' }}>
                   ✕
                 </button>
               </div>
@@ -1062,30 +1062,30 @@ const Transactions = () => {
         <AnimatePresence>
           {pendingRecurring.length > 0 && (
             <motion.div initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-10}}
-              style={{ background:'rgba(129,140,248,0.08)', border:'1px solid rgba(129,140,248,0.3)', borderRadius:12, padding:'0.875rem 1.25rem', marginBottom:'1.25rem' }}>
+              style={{ background:'rgba(129,140,248,0.08)', border:'1px solid rgba(129,140,248,0.3)', borderRadius:'var(--r-md)', padding:'0.875rem 1.25rem', marginBottom:'1.25rem' }}>
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'1rem', flexWrap:'wrap' }}>
                 <div style={{ display:'flex', alignItems:'center', gap:'0.75rem' }}>
                   <RefreshCw size={16} color="#818cf8"/>
-                  <span style={{ fontSize:'0.85rem' }}>
+                  <span style={{ fontSize:'var(--fs-md)' }}>
                     <strong style={{ color:'#818cf8' }}>{pendingRecurring.length}</strong> recurring transaction{pendingRecurring.length>1?'s':''} ready · {formatCurrency(pendingRecurring.reduce((s,r)=>s+(r.amount||0),0))} total
                   </span>
                 </div>
                 <div style={{ display:'flex', gap:'0.5rem' }}>
-                  <button className="btn btn-primary" style={{ padding:'0.45rem 1rem', fontSize:'0.82rem' }} onClick={handleApplyRecurring}>Apply All</button>
+                  <button className="btn btn-primary" style={{ padding:'0.45rem 1rem', fontSize:'var(--fs-sm)' }} onClick={handleApplyRecurring}>Apply All</button>
                   <button className="btn btn-secondary" aria-label="Dismiss pending recurring banner" style={{ padding:'0.45rem 0.65rem' }} onClick={()=>setPendingRecurring([])}><X size={14}/></button>
                 </div>
               </div>
               {pendingRecurring.length > 0 && (
                 <div style={{ marginTop:'0.625rem', display:'flex', flexDirection:'column', gap:'0.25rem' }}>
                   {pendingRecurring.slice(0,4).map((r, idx) => (
-                    <div key={idx} style={{ display:'flex', justifyContent:'space-between', padding:'0.35rem 0.5rem', background:'rgba(129,140,248,0.06)', borderRadius:7, fontSize:'0.78rem' }}>
+                    <div key={idx} style={{ display:'flex', justifyContent:'space-between', padding:'0.35rem 0.5rem', background:'rgba(129,140,248,0.06)', borderRadius:'var(--r-sm)', fontSize:'var(--fs-sm)' }}>
                       <span style={{ color:'#d0d0e0' }}>{r.category || r.description || 'Recurring'}</span>
                       <span style={{ color: r.type === 'Expense' ? 'var(--mm-danger)' : 'var(--mm-success)', fontWeight:600 }}>
                         {r.type === 'Expense' ? '-' : '+'}{formatCurrency(r.amount||0)}
                       </span>
                     </div>
                   ))}
-                  {pendingRecurring.length > 4 && <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', textAlign:'center', marginTop:'0.2rem' }}>+{pendingRecurring.length-4} more</div>}
+                  {pendingRecurring.length > 4 && <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', textAlign:'center', marginTop:'0.2rem' }}>+{pendingRecurring.length-4} more</div>}
                 </div>
               )}
             </motion.div>
