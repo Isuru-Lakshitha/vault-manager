@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://money-manager-isuru.web.app/sitemap.xml

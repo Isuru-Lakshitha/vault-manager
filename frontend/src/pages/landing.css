@@ -162,7 +162,7 @@ body.light-mode .lp-img-dark { display: none !important; }
   border-top: 1px solid var(--mm-border-soft, rgba(255,255,255,.06));
   font-size: .85rem; color: var(--mm-text-2, #a6adb8);
 }
-.lp-footer-links { display: flex; gap: 1.25rem; }
+.lp-footer-links { flex-wrap: wrap; display: flex; gap: 1.25rem; }
 .lp-footer-links a { padding: .25rem 0; }
 
 /* ---------- Back to top ---------- */

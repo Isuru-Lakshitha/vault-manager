@@ -23,7 +23,7 @@ const FEATURES = [
   { icon: TrendingUp, title: 'Investments', text: 'Shares, unit trusts, gold and fixed deposits, with their value and profit or loss.' },
   { icon: Upload, title: 'Import instead of typing', text: 'Bank statements (OFX, QFX, QIF) and CSV files, or paste a bank SMS to fill in a transaction.' },
   { icon: CalendarCheck, title: 'Close the month', text: 'Check your balances against the bank and review the month before you move on.' },
-  { icon: WifiOff, title: 'Works offline', text: 'Install it on your phone or computer. It keeps working offline and syncs when you are back.' },
+  { icon: WifiOff, title: 'Works offline', text: 'Install it on your phone or computer. Your records open offline, and new entries wait as drafts to sync.' },
 ];
 
 const PRIVACY = [
@@ -31,6 +31,13 @@ const PRIVACY = [
   { icon: Lock, title: 'Never sold', text: 'Your financial data is not sold or shared with advertisers or data brokers.' },
   { icon: EyeOff, title: 'PIN lock and privacy mode', text: 'Lock the app with a PIN, and hide amounts when someone is looking over your shoulder.' },
   { icon: KeyRound, title: 'Two-factor sign-in and encrypted backups', text: 'Use an authenticator app to sign in, and encrypt backups on your device before saving them.' },
+];
+
+// Plain HTML pages in public/ (not app routes), so they need normal links.
+const READING = [
+  { href: '/articles/monthly-budget/', title: 'How to make a monthly budget you can keep', text: 'Start from what you really spent, with a worked example in rupees.' },
+  { href: '/articles/safe-to-spend/', title: 'How much can I safely spend?', text: 'Why your bank balance is not your spending money, and the sum that is.' },
+  { href: '/articles/pay-off-debt/', title: 'Which debt should I pay first?', text: 'Highest interest or smallest balance: three debts compared.' },
 ];
 
 // Flat 3D-styled card: shown on phones, while the WebGL vault loads, and where 3D is off.
@@ -102,6 +109,7 @@ export default function Landing() {
         <nav aria-label="Main" className="lp-nav-links">
           <a href="#features" className="lp-hide-sm">Features</a>
           <a href="#privacy" className="lp-hide-sm">Privacy</a>
+          <a href="/guide/" className="lp-hide-sm">Guide</a>
           <Link to={SIGN_IN}>Sign in</Link>
           <Link to={SIGN_UP} className="btn btn-primary lp-btn-sm">Create free account</Link>
         </nav>
@@ -164,6 +172,22 @@ export default function Landing() {
           <p className="lp-privacy-link"><Link to="/privacy">Read the privacy policy</Link></p>
         </section>
 
+        <section className="lp-section" aria-labelledby="lp-reading-title">
+          <div className="lp-section-head">
+            <h2 id="lp-reading-title">Read before you start</h2>
+            <p>Practical articles you can use with or without the app.</p>
+          </div>
+          <ul className="lp-grid lp-grid--two">
+            {READING.map(({ href, title, text }) => (
+              <li key={href}>
+                <h3><a href={href}>{title}</a></h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="lp-privacy-link"><a href="/articles/">All articles</a></p>
+        </section>
+
         <section className="lp-final" aria-labelledby="lp-final-title">
           <h2 id="lp-final-title">Start with one account and one budget.</h2>
           <p>A short checklist walks you through the first steps. It takes about two minutes.</p>
@@ -177,6 +201,10 @@ export default function Landing() {
       <footer className="lp-footer">
         <span>© {new Date().getFullYear()} Vault Manager</span>
         <nav aria-label="Footer" className="lp-footer-links">
+          <a href="/about/">About</a>
+          <a href="/guide/">Guide</a>
+          <a href="/articles/">Articles</a>
+          <a href="/contact/">Contact</a>
           <Link to="/privacy">Privacy policy</Link>
           <Link to={SIGN_IN}>Sign in</Link>
         </nav>

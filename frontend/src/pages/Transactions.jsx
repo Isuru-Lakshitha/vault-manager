@@ -36,7 +36,6 @@ import ToolsExportMenu from './transactions/ToolsExportMenu';
 import AllTransactionsTab from './transactions/AllTransactionsTab';
 import { saveFile, saveWorkbook } from '../utils/saveFile';
 import { optimisticUid } from '../utils/lastSession';
-import AdBanner from '../components/AdBanner';
 
 /* ─── helpers ─────────────────────────────────────────────────── */
 
@@ -1142,9 +1141,6 @@ const Transactions = () => {
           onDelete={(tx) => setConfirm({ open: true, id: tx.id, type: 'txn' })}
           onDuplicate={(tx) => duplicateTx(tx)}
         />
-
-        {/* Website only: one small ad (never in the Android app) */}
-        <AdBanner />
       </div>
     </PageWrapper>
   );
