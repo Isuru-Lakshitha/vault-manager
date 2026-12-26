@@ -30,12 +30,6 @@ const ACCOUNT_CONFIG = {
   'Credit Card':   { icon: CreditCard, accent: '#e5636b', iconColor: '#e5636b' },
 };
 
-// Native sibling-index() stagger; otherwise fall back to an inline --sibling-index.
-const SUPPORTS_SIBLING_INDEX =
-  typeof CSS !== 'undefined' && typeof CSS.supports === 'function' &&
-  CSS.supports('animation-delay: calc(sibling-index() * 0.1s)');
-
-
 const Accounts = () => {
   const t = useT();
   const [showArchived, setShowArchived] = useState(false);
@@ -343,8 +337,8 @@ const Accounts = () => {
         {/* Header */}
         <div className="page-header">
           <div>
-            <h1 className="glow-text text-cyan" style={{ fontSize: '2rem' }}>{t('nav.accounts')}</h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.75rem', marginTop: 4 }}>
+            <h1 className="glow-text text-cyan" style={{ fontSize: 'var(--fs-3xl)' }}>{t('nav.accounts')}</h1>
+            <p style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-sm)', marginTop: 4 }}>
               Balances and account activity
             </p>
           </div>
@@ -354,7 +348,7 @@ const Accounts = () => {
               className="btn btn-secondary"
               onClick={() => window.dispatchEvent(new Event('vm:open-bank-sync'))}
               title="Import a bank statement (OFX / QFX / QIF)"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', padding: '0.55rem 0.85rem' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-sm)', padding: '0.55rem 0.85rem' }}
             >
               <Upload size={14} aria-hidden="true" /> Import statement
             </button>
@@ -362,7 +356,7 @@ const Accounts = () => {
               className="btn btn-secondary"
               onClick={() => window.dispatchEvent(new Event('vm:open-cash-calendar'))}
               title="Interactive Cash Flow Calendar"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', padding: '0.55rem 0.85rem' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-sm)', padding: '0.55rem 0.85rem' }}
             >
               <Calendar size={14} aria-hidden="true" /> Calendar
             </button>
@@ -370,7 +364,7 @@ const Accounts = () => {
               className="btn btn-secondary"
               onClick={() => window.dispatchEvent(new Event('vm:open-invoices'))}
               title="Client Invoicing & Billing"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', padding: '0.55rem 0.85rem' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-sm)', padding: '0.55rem 0.85rem' }}
             >
               <span>💼</span> Invoices
             </button>
@@ -378,7 +372,7 @@ const Accounts = () => {
               className="btn btn-secondary"
               onClick={() => window.dispatchEvent(new Event('vm:open-currency-converter'))}
               title="Global Currency Converter Hub"
-              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.78rem', padding: '0.55rem 0.85rem' }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: 'var(--fs-sm)', padding: '0.55rem 0.85rem' }}
             >
               <span>💱</span> Converter
             </button>
@@ -410,11 +404,11 @@ const Accounts = () => {
             </div>
             <div>
               <div className="acc-mix-bar" role="img" aria-label={typeMix.map(m => `${m.type} ${m.share.toFixed(0)}%`).join(', ')}>
-                {typeMix.map((m, i) => (
+                {typeMix.map((m) => (
                   <span
                     key={m.type}
                     className="acc-mix-seg"
-                    style={{ flexGrow: Math.max(m.share, 1.5), '--acc-accent': (ACCOUNT_CONFIG[m.type] || ACCOUNT_CONFIG.Bank).accent, animationDelay: `${i * 90}ms` }}
+                    style={{ flexGrow: Math.max(m.share, 1.5), '--acc-accent': (ACCOUNT_CONFIG[m.type] || ACCOUNT_CONFIG.Bank).accent }}
                   />
                 ))}
               </div>
@@ -496,9 +490,9 @@ const Accounts = () => {
               id="acc-recon-panel"
               key="recon"
               className="acc-recon"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.08 } }}
               transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             >
               <div className="acc-recon-inner">
@@ -551,7 +545,7 @@ const Accounts = () => {
         ) : (
           <motion.div layout className="acc-grid">
             <AnimatePresence mode="popLayout" initial={false}>
-              {visibleAccounts.map((acc, i) => {
+              {visibleAccounts.map((acc) => {
                 const cfg = ACCOUNT_CONFIG[acc.type] || ACCOUNT_CONFIG.Bank;
                 const Icon = cfg.icon;
                 const recon = reconcileAccount(acc, allTransactions);
@@ -564,7 +558,6 @@ const Accounts = () => {
                     className="acc-grid-item"
                     exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.18 } }}
                     transition={{ layout: { type: 'spring', stiffness: 380, damping: 34 } }}
-                    style={SUPPORTS_SIBLING_INDEX ? undefined : { '--sibling-index': i + 1 }}
                   >
                     <article
                       className={`acc-card${acc.archived ? ' is-archived' : ''}`}
@@ -624,7 +617,7 @@ const Accounts = () => {
                                   <stop offset="95%" stopColor={cfg.accent} stopOpacity={0} />
                                 </linearGradient>
                               </defs>
-                              <Area type="monotone" dataKey="balance" stroke={cfg.accent} strokeWidth={1.5} fill={`url(#sg-${acc.id})`} dot={false} isAnimationActive animationDuration={900} animationBegin={150 + i * 60} />
+                              <Area type="monotone" dataKey="balance" stroke={cfg.accent} strokeWidth={1.5} fill={`url(#sg-${acc.id})`} dot={false} isAnimationActive={false} />
                             </AreaChart>
                           </ResponsiveContainer>
                         </div>
@@ -715,7 +708,7 @@ const Accounts = () => {
               <h3>Spending by account</h3>
               <small>All time · bars compare accounts in the same currency</small>
             </div>
-            {rows.map((r, i) => (
+            {rows.map((r) => (
               <div key={r.id} className="acc-spend-row">
                 <div className="acc-spend-top">
                   <span>{r.name}</span>
@@ -724,7 +717,7 @@ const Accounts = () => {
                 <div className="acc-spend-track">
                   <div
                     className="acc-spend-fill"
-                    style={{ width: `${(r.spend / maxByCurrency[r.currency]) * 100}%`, '--i': i, '--acc-accent': (ACCOUNT_CONFIG[r.type] || ACCOUNT_CONFIG.Bank).accent }}
+                    style={{ width: `${(r.spend / maxByCurrency[r.currency]) * 100}%`, '--acc-accent': (ACCOUNT_CONFIG[r.type] || ACCOUNT_CONFIG.Bank).accent }}
                   />
                 </div>
               </div>
@@ -770,11 +763,11 @@ const Accounts = () => {
               style={{
                 width: '100%',
                 padding: '0.75rem',
-                borderRadius: 10,
+                borderRadius: 'var(--r-sm)',
                 background: 'rgba(255,255,255,0.04)',
                 border: '1px solid rgba(255,255,255,0.1)',
                 color: 'var(--text-primary)',
-                fontSize: '0.9rem',
+                fontSize: 'var(--fs-md)',
                 outline: 'none'
               }}
             >
@@ -792,8 +785,8 @@ const Accounts = () => {
           {editMode && <p>Adjust balances through Compare statement in ledger reconciliation. Account currency is fixed after creation.</p>}
           {formData.type === 'Credit Card' && (
             <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>
-                Cashback Rate (%) <span style={{ color:'var(--text-muted)', fontSize:'0.75rem' }}>— rewards % per transaction</span>
+              <label style={{ display: 'block', marginBottom: '0.5rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>
+                Cashback Rate (%) <span style={{ color:'var(--text-muted)', fontSize:'var(--fs-sm)' }}>— rewards % per transaction</span>
               </label>
               <input type="number" inputMode="decimal" min="0" max="10" step="0.1" placeholder="e.g. 1.5"
                 value={formData.cashback_rate || ''}
@@ -824,7 +817,7 @@ const Accounts = () => {
       <Modal isOpen={transferModal} onClose={() => setTransferModal(false)} title="↔ Quick Transfer">
         <form onSubmit={handleTransfer} style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
           <div>
-            <div style={{ fontSize:'0.75rem', color:'var(--text-muted)', marginBottom:'0.4rem' }}>FROM</div>
+            <div style={{ fontSize:'var(--fs-sm)', color:'var(--text-muted)', marginBottom:'0.4rem' }}>FROM</div>
             <div style={{ fontWeight:600, color:'var(--text-primary)' }}>
               {accounts.find(a => String(a.id) === String(transferFrom))?.name || '—'}
             </div>
@@ -832,7 +825,7 @@ const Accounts = () => {
           <div>
             <label style={{ display:'block', marginBottom:'0.4rem' }}>To Account</label>
             <select value={transferForm.toId} onChange={e => setTransferForm(f => ({...f, toId:e.target.value}))}
-              style={{ width:'100%', padding:'0.6rem', borderRadius:8, background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'var(--text-primary)' }}>
+              style={{ width:'100%', padding:'0.6rem', borderRadius:'var(--r-sm)', background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.1)', color:'var(--text-primary)' }}>
               {accounts.filter(a => !a.archived && String(a.id) !== String(transferFrom)).map(a => (
                 <option key={a.id} value={a.id} style={{ background:'#0a0d1a' }}>{a.name} — {formatCurrency(a.balance, { currency: a.currency || baseCurrency })}</option>
               ))}
@@ -870,24 +863,24 @@ const Accounts = () => {
                 gridTemplateColumns: '1fr 1fr',
                 gap: '0.75rem',
                 padding: '0.85rem 1rem',
-                borderRadius: 12,
+                borderRadius: 'var(--r-md)',
                 background: 'rgba(255,255,255,0.03)',
                 border: '1px solid rgba(255,255,255,0.08)'
               }}>
                 <div>
-                  <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                     Recorded in App
                   </div>
-                  <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--text-primary)', marginTop: 2 }}>
                     {formatCurrency(currentBal, { currency: accCur })}
                   </div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
                     Discrepancy
                   </div>
                   <div style={{
-                    fontSize: '1.05rem',
+                    fontSize: 'var(--fs-lg)',
                     fontWeight: 700,
                     color: Math.abs(diff) < 0.01 ? 'var(--text-muted)' : diff > 0 ? 'var(--mm-success)' : 'var(--mm-danger)',
                     marginTop: 2
@@ -898,7 +891,7 @@ const Accounts = () => {
               </div>
 
               <div>
-                <label style={{ display: 'block', marginBottom: '0.45rem', fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                <label style={{ display: 'block', marginBottom: '0.45rem', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>
                   {`Actual Current Balance (${accCur})`}
                 </label>
                 <CurrencyInput
@@ -911,7 +904,7 @@ const Accounts = () => {
               <p>Every adjustment is recorded in your transaction history.</p>
               {(
                 <div>
-                  <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>
                     Adjustment Note
                   </label>
                   <input
@@ -947,9 +940,9 @@ const Accounts = () => {
             {/* Header */}
             <div style={{ padding:'1.5rem', borderBottom:'1px solid rgba(255,255,255,0.06)', display:'flex', alignItems:'center', justifyContent:'space-between', gap:'0.75rem', background:`${ACCOUNT_CONFIG[viewAcc.type]?.iconColor || '#4ade80'}08` }}>
               <div>
-                <div style={{ fontSize:'0.65rem', letterSpacing:'2px', color:'var(--text-muted)', marginBottom:4 }}>{viewAcc.type} HISTORY</div>
-                <h2 style={{ margin:0, fontSize:'1.25rem' }}>{viewAcc.name}</h2>
-                <div style={{ fontSize:'1.5rem', fontWeight:700, color:ACCOUNT_CONFIG[viewAcc.type]?.iconColor || 'var(--mm-success)', marginTop:'0.25rem' }}>
+                <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'2px', color:'var(--text-muted)', marginBottom:4 }}>{viewAcc.type} HISTORY</div>
+                <h2 style={{ margin:0, fontSize:'var(--fs-xl)' }}>{viewAcc.name}</h2>
+                <div style={{ fontSize:'var(--fs-2xl)', fontWeight:700, color:ACCOUNT_CONFIG[viewAcc.type]?.iconColor || 'var(--mm-success)', marginTop:'0.25rem' }}>
                   {fmtAcc(viewAcc.balance)}
                 </div>
               </div>
@@ -964,36 +957,36 @@ const Accounts = () => {
                     setReconcileNote('Balance Reconciliation Adjustment');
                   }}
                   className="btn btn-secondary"
-                  style={{ padding:'0.4rem 0.65rem', fontSize:'0.72rem', display:'inline-flex', alignItems:'center', gap:'0.35rem' }}
+                  style={{ padding:'0.4rem 0.65rem', fontSize:'var(--fs-xs)', display:'inline-flex', alignItems:'center', gap:'0.35rem' }}
                   title="Adjust recorded balance to match actual cash/statement"
                 >
                   <Scale size={14}/> Reconcile
                 </button>
-                <button onClick={() => setViewAcc(null)} className="icon-btn" aria-label="Close" style={{ fontSize:'1.2rem' }}><X size={20}/></button>
+                <button onClick={() => setViewAcc(null)} className="icon-btn" aria-label="Close" style={{ fontSize:'var(--fs-xl)' }}><X size={20}/></button>
               </div>
             </div>
         {/* Content */}
             <div style={{ padding:'1rem', flex:1 }}>
               {txLoading ? (
-                <div style={{ textAlign:'center', padding:'3rem', color:'var(--text-muted)', fontSize:'0.8rem' }}>Loading…</div>
+                <div style={{ textAlign:'center', padding:'3rem', color:'var(--text-muted)', fontSize:'var(--fs-sm)' }}>Loading…</div>
               ) : (
                 <>
-                  <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0, 1fr))', gap:'0.5rem', marginBottom:'0.85rem', padding:'0.75rem', borderRadius:12, background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)' }}>
+                  <div style={{ display:'grid', gridTemplateColumns:'repeat(3, minmax(0, 1fr))', gap:'0.5rem', marginBottom:'0.85rem', padding:'0.75rem', borderRadius:'var(--r-md)', background:'rgba(255,255,255,0.03)', border:'1px solid rgba(255,255,255,0.07)' }}>
                     <div>
-                      <div style={{ fontSize:'0.62rem', color:'var(--text-muted)', textTransform:'uppercase' }}>Inflows</div>
-                      <div style={{ fontSize:'0.82rem', fontWeight:700, color:'var(--mm-success)', marginTop:2 }}>+{fmtAcc(summary.inflows)}</div>
+                      <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', textTransform:'uppercase' }}>Inflows</div>
+                      <div style={{ fontSize:'var(--fs-sm)', fontWeight:700, color:'var(--mm-success)', marginTop:2 }}>+{fmtAcc(summary.inflows)}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize:'0.62rem', color:'var(--text-muted)', textTransform:'uppercase' }}>Outflows</div>
-                      <div style={{ fontSize:'0.82rem', fontWeight:700, color:'var(--mm-danger)', marginTop:2 }}>-{fmtAcc(summary.outflows)}</div>
+                      <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', textTransform:'uppercase' }}>Outflows</div>
+                      <div style={{ fontSize:'var(--fs-sm)', fontWeight:700, color:'var(--mm-danger)', marginTop:2 }}>-{fmtAcc(summary.outflows)}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize:'0.62rem', color:'var(--text-muted)', textTransform:'uppercase' }}>Net Change</div>
-                      <div style={{ fontSize:'0.82rem', fontWeight:700, color: summary.delta >= 0 ? 'var(--mm-success)' : 'var(--mm-danger)', marginTop:2 }}>
+                      <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', textTransform:'uppercase' }}>Net Change</div>
+                      <div style={{ fontSize:'var(--fs-sm)', fontWeight:700, color: summary.delta >= 0 ? 'var(--mm-success)' : 'var(--mm-danger)', marginTop:2 }}>
                         {summary.delta >= 0 ? '+' : '-'}{fmtAcc(Math.abs(summary.delta))}
                       </div>
                     </div>
-                    <div style={{ gridColumn:'1 / -1', borderTop:'1px solid rgba(255,255,255,0.06)', paddingTop:'0.5rem', marginTop:'0.15rem', display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:'0.4rem', fontSize:'0.72rem', color:'var(--text-secondary)' }}>
+                    <div style={{ gridColumn:'1 / -1', borderTop:'1px solid rgba(255,255,255,0.06)', paddingTop:'0.5rem', marginTop:'0.15rem', display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:'0.4rem', fontSize:'var(--fs-xs)', color:'var(--text-secondary)' }}>
                       <span>Opening: <strong>{summary.known ? fmtAcc(viewAcc.opening_balance) : 'Not set'}</strong></span>
                       {summary.known && (
                         <span>
@@ -1008,12 +1001,12 @@ const Accounts = () => {
                     </div>
                   </div>
                   {txHistory.length === 0 ? (
-                    <div style={{ textAlign:'center', padding:'2.5rem 1rem', color:'var(--text-muted)', fontSize:'0.82rem' }}>
+                    <div style={{ textAlign:'center', padding:'2.5rem 1rem', color:'var(--text-muted)', fontSize:'var(--fs-sm)' }}>
                       <History size={36} style={{ opacity:0.2, marginBottom:'1rem' }}/><br/>NO TRANSACTIONS FOR THIS ACCOUNT
                     </div>
                   ) : (
                     <>
-                      <div style={{ fontSize:'0.7rem', letterSpacing:'1.5px', color:'var(--text-muted)', marginBottom:'0.75rem' }}>
+                      <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'1.5px', color:'var(--text-muted)', marginBottom:'0.75rem' }}>
                         {txHistory.length} TRANSACTION{txHistory.length !== 1 ? 'S' : ''}
                       </div>
                       <div style={{ display:'flex', flexDirection:'column', gap:'0.4rem' }}>
@@ -1033,24 +1026,24 @@ const Accounts = () => {
                               whileHover={{ scale: 1.01 }}
                               whileTap={{ scale: 0.99 }}
                               onClick={() => { haptic(); setPopupTx(tx); }}
-                              style={{ display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.75rem', background:'rgba(255,255,255,0.02)', borderRadius:10, border:'1px solid rgba(255,255,255,0.05)', cursor:'pointer', transition:'background 0.15s, border-color 0.15s' }}>
-                              <div style={{ width:32, height:32, borderRadius:8, background:`${typeColor}18`, border:`1px solid ${typeColor}30`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                              style={{ display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.75rem', background:'rgba(255,255,255,0.02)', borderRadius:'var(--r-sm)', border:'1px solid rgba(255,255,255,0.05)', cursor:'pointer', transition:'background 0.15s, border-color 0.15s' }}>
+                              <div style={{ width:32, height:32, borderRadius:'var(--r-sm)', background:`${typeColor}18`, border:`1px solid ${typeColor}30`, display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
                                 <Icon size={16} color={typeColor}/>
                               </div>
                               <div style={{ flex:1, minWidth:0 }}>
-                                <div style={{ display:'flex', alignItems:'center', gap:'0.4rem', fontWeight:600, fontSize:'0.82rem', overflow:'hidden' }}>
+                                <div style={{ display:'flex', alignItems:'center', gap:'0.4rem', fontWeight:600, fontSize:'var(--fs-sm)', overflow:'hidden' }}>
                                   <span style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{getCategoryEmoji(tx.category)} {tx.category || tx.type}</span>
                                   {statusTag && (
-                                    <span style={{ fontSize:'0.6rem', padding:'0.08rem 0.35rem', borderRadius:4, flexShrink:0, background: tx.reversed_at ? 'rgba(251,191,36,0.16)' : tx.reversal_of ? 'rgba(167,139,250,0.18)' : 'rgba(255,255,255,0.07)', color: tx.reversed_at ? 'var(--mm-warning)' : tx.reversal_of ? '#c084fc' : 'var(--text-muted)' }}>
+                                    <span style={{ fontSize:'var(--fs-xs)', padding:'0.08rem 0.35rem', borderRadius:4, flexShrink:0, background: tx.reversed_at ? 'rgba(251,191,36,0.16)' : tx.reversal_of ? 'rgba(167,139,250,0.18)' : 'rgba(255,255,255,0.07)', color: tx.reversed_at ? 'var(--mm-warning)' : tx.reversal_of ? '#c084fc' : 'var(--text-muted)' }}>
                                       {statusTag}
                                     </span>
                                   )}
                                 </div>
-                                <div style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginTop:2 }}>
+                                <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:2 }}>
                                   {tx.date}{tx.type === 'Transfer' && Number(tx.fee_amount) > 0 && mov < 0 ? ` · incl. ${fmtAcc(tx.fee_amount)} fee` : ''}{tx.notes ? ` · ${tx.notes}` : ''}
                                 </div>
                               </div>
-                              <div style={{ fontWeight:700, color: amountColor, flexShrink:0, fontSize:'0.875rem' }}>
+                              <div style={{ fontWeight:700, color: amountColor, flexShrink:0, fontSize:'var(--fs-md)' }}>
                                 {amountText}
                               </div>
                             </motion.div>

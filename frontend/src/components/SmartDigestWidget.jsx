@@ -48,14 +48,14 @@ export default function SmartDigestWidget({
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ width: 32, height: 32, borderRadius: 10, background: 'linear-gradient(135deg, rgba(74,222,128,0.2), rgba(129,140,248,0.2))', border: '1px solid rgba(74,222,128,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 32, height: 32, borderRadius: 'var(--r-sm)', background: 'linear-gradient(135deg, rgba(74,222,128,0.2), rgba(129,140,248,0.2))', border: '1px solid rgba(74,222,128,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Sparkles size={16} color="#4ade80" />
           </div>
           <div>
-            <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
+            <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '0.5px' }}>
               FINANCIAL INTELLIGENCE
             </h3>
-            <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)' }}>
               Liquidity burn-rate & anomaly engine
             </span>
           </div>
@@ -69,7 +69,7 @@ export default function SmartDigestWidget({
               background: currentStatus.bg,
               border: `1px solid ${currentStatus.border}`,
               color: currentStatus.text,
-              fontSize: '0.72rem',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
             }}
           >
@@ -81,7 +81,7 @@ export default function SmartDigestWidget({
             className="btn btn-secondary"
             style={{
               padding: '0.3rem 0.75rem',
-              fontSize: '0.75rem',
+              fontSize: 'var(--fs-sm)',
               display: 'flex',
               alignItems: 'center',
               gap: '0.35rem',
@@ -95,7 +95,7 @@ export default function SmartDigestWidget({
             <button
               onClick={onOpenCalendar}
               className="btn btn-secondary"
-              style={{ padding: '0.3rem 0.75rem', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+              style={{ padding: '0.3rem 0.75rem', fontSize: 'var(--fs-sm)', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
             >
               <Calendar size={13} />
               <span>Calendar</span>
@@ -108,28 +108,28 @@ export default function SmartDigestWidget({
       <AnimatePresence>
         {affordOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.08 } }}
             style={{ overflow: 'hidden' }}
           >
             <div style={{
               background: 'linear-gradient(145deg, rgba(129,140,248,0.08) 0%, rgba(26,26,46,0.75) 100%)',
               border: '1px solid rgba(129,140,248,0.28)',
-              borderRadius: 14,
+              borderRadius: 'var(--r-lg)',
               padding: '1rem 1.15rem',
               display: 'flex',
               flexDirection: 'column',
               gap: '0.85rem'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#818cf8' }}>
+                <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: '#818cf8' }}>
                   🔮 INSTANT PURCHASE IMPACT SIMULATOR
                 </div>
                 <button
                   type="button"
                   onClick={() => setAffordOpen(false)}
-                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: '0.72rem' }}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', fontSize: 'var(--fs-xs)' }}
                 >
                   Close
                 </button>
@@ -137,17 +137,17 @@ export default function SmartDigestWidget({
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Hypothetical Item (Optional)</label>
+                  <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Hypothetical Item (Optional)</label>
                   <input
                     type="text"
                     value={simItem}
                     onChange={e => setSimItem(e.target.value)}
                     placeholder="e.g. New Headphones, Weekend Trip"
-                    style={{ width: '100%', fontSize: '0.82rem', padding: '0.45rem 0.65rem' }}
+                    style={{ width: '100%', fontSize: 'var(--fs-sm)', padding: '0.45rem 0.65rem' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Purchase Price</label>
+                  <label style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>Purchase Price</label>
                   <input
                     type="number"
                     inputMode="decimal"
@@ -155,7 +155,7 @@ export default function SmartDigestWidget({
                     value={simPrice}
                     onChange={e => setSimPrice(e.target.value)}
                     placeholder="Enter price to test..."
-                    style={{ width: '100%', fontSize: '0.82rem', padding: '0.45rem 0.65rem' }}
+                    style={{ width: '100%', fontSize: 'var(--fs-sm)', padding: '0.45rem 0.65rem' }}
                   />
                 </div>
               </div>
@@ -191,13 +191,13 @@ export default function SmartDigestWidget({
                   <div style={{
                     background: verdictBg,
                     border: `1px solid ${verdictColor}44`,
-                    borderRadius: 10,
+                    borderRadius: 'var(--r-sm)',
                     padding: '0.75rem 0.95rem'
                   }}>
-                    <div style={{ fontWeight: 700, fontSize: '0.85rem', color: verdictColor }}>
+                    <div style={{ fontWeight: 700, fontSize: 'var(--fs-md)', color: verdictColor }}>
                       {verdictTitle}
                     </div>
-                    <div style={{ fontSize: '0.76rem', color: '#e0e0ee', marginTop: '0.25rem', lineHeight: 1.45 }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', color: '#e0e0ee', marginTop: '0.25rem', lineHeight: 1.45 }}>
                       {verdictBody}
                     </div>
                   </div>
@@ -215,19 +215,19 @@ export default function SmartDigestWidget({
           style={{
             background: 'linear-gradient(145deg, rgba(74,222,128,0.06) 0%, rgba(37,37,64,0.6) 100%)',
             border: '1px solid rgba(74,222,128,0.2)',
-            borderRadius: 14,
+            borderRadius: 'var(--r-lg)',
             padding: '1rem 1.15rem',
             position: 'relative',
             overflow: 'hidden',
           }}
         >
-          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.25rem' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.25rem' }}>
             Safe to Spend (Discretionary)
           </div>
-          <div style={{ fontSize: '1.65rem', fontWeight: 800, color: currentStatus.text, letterSpacing: '-0.5px' }}>
+          <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: currentStatus.text, letterSpacing: '-0.5px' }}>
             {formatCurrency(safeToSpend)}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.35rem', fontSize: '0.74rem', color: '#e0e0ee' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: '0.35rem', fontSize: 'var(--fs-xs)', color: '#e0e0ee' }}>
             <span>Allowance:</span>
             <strong style={{ color: 'var(--mm-success)' }}>{formatCurrency(dailyDiscretionary)}</strong>
             <span style={{ color: 'var(--text-muted)' }}>/ day ({daysRemainingInMonth}d left)</span>
@@ -239,7 +239,7 @@ export default function SmartDigestWidget({
           style={{
             background: 'rgba(255,255,255,0.02)',
             border: '1px solid rgba(255,255,255,0.06)',
-            borderRadius: 14,
+            borderRadius: 'var(--r-lg)',
             padding: '1rem 1.15rem',
             display: 'flex',
             flexDirection: 'column',
@@ -247,14 +247,14 @@ export default function SmartDigestWidget({
           }}
         >
           <div>
-            <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '0.5rem' }}>
               Cash Flow Obligations (30d)
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)', marginBottom: '0.3rem' }}>
               <span>Total Liquid Cash:</span>
               <strong style={{ color: 'var(--text-primary)' }}>{formatCurrency(liquidCash)}</strong>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--fs-sm)', color: 'var(--text-secondary)' }}>
               <span>Committed Bills & Debt:</span>
               <strong style={{ color: 'var(--mm-danger)' }}>-{formatCurrency(commitments)}</strong>
             </div>
@@ -265,7 +265,6 @@ export default function SmartDigestWidget({
                 height: '100%',
                 width: `${liquidCash > 0 ? Math.min(100, Math.round((safeToSpend / liquidCash) * 100)) : 0}%`,
                 background: currentStatus.text,
-                transition: 'width 0.4s ease',
               }}
             />
           </div>
@@ -276,7 +275,7 @@ export default function SmartDigestWidget({
       <AnimatePresence>
         {activeAnomalies.length > 0 && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-            <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)', letterSpacing: '1px', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-muted)', letterSpacing: '1px', textTransform: 'uppercase' }}>
               PROACTIVE ALERTS ({activeAnomalies.length})
             </div>
             {activeAnomalies.map(anom => (
@@ -284,7 +283,7 @@ export default function SmartDigestWidget({
                 key={anom.id}
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0 }}
+                exit={{ opacity: 0, transition: { duration: 0.08 } }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
@@ -293,16 +292,16 @@ export default function SmartDigestWidget({
                   padding: '0.6rem 0.85rem',
                   background: anom.severity === 'warning' ? 'rgba(251, 191, 36, 0.08)' : 'rgba(129, 140, 248, 0.08)',
                   border: `1px solid ${anom.severity === 'warning' ? 'rgba(251, 191, 36, 0.25)' : 'rgba(129, 140, 248, 0.25)'}`,
-                  borderRadius: 10,
+                  borderRadius: 'var(--r-sm)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
                   <AlertTriangle size={15} color={anom.severity === 'warning' ? '#fbbf24' : '#818cf8'} style={{ flexShrink: 0 }} />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
                       {anom.title}
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {anom.message}
                     </div>
                   </div>
@@ -317,7 +316,7 @@ export default function SmartDigestWidget({
                         background: 'none',
                         border: 'none',
                         color: 'var(--mm-success)',
-                        fontSize: '0.72rem',
+                        fontSize: 'var(--fs-xs)',
                         cursor: 'pointer',
                         padding: '0.2rem 0.4rem',
                       }}
@@ -351,15 +350,15 @@ export default function SmartDigestWidget({
                 alignItems: 'center',
                 gap: '0.45rem',
                 padding: '0.45rem 0.75rem',
-                borderRadius: 8,
+                borderRadius: 'var(--r-sm)',
                 background: 'rgba(255,255,255,0.02)',
                 border: '1px solid rgba(255,255,255,0.05)',
-                fontSize: '0.74rem',
+                fontSize: 'var(--fs-xs)',
                 color: '#d1d1e0',
                 flex: '1 1 240px',
               }}
             >
-              <span style={{ fontSize: '0.9rem', flexShrink: 0 }}>{item.icon}</span>
+              <span style={{ fontSize: 'var(--fs-md)', flexShrink: 0 }}>{item.icon}</span>
               <span>{item.text}</span>
             </div>
           ))}

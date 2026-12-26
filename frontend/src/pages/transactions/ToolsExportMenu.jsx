@@ -12,7 +12,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         minWidth: 200,
         background: 'var(--bg-surface, #131722)',
         border: '1px solid rgba(255, 255, 255, 0.12)',
-        borderRadius: 12,
+        borderRadius: 'var(--r-md)',
         boxShadow: '0 12px 32px rgba(0,0,0,0.5)',
         padding: '0.4rem',
         display: 'flex',
@@ -22,7 +22,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         <button
           type="button"
           onClick={() => { setToolsMenuOpen(false); window.dispatchEvent(new Event('vm:open-receipt-scanner')); }}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 8, color: 'var(--text-primary)', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', textAlign: 'left', cursor: 'pointer' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >
@@ -31,7 +31,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         <button
           type="button"
           onClick={() => { setToolsMenuOpen(false); window.dispatchEvent(new Event('vm:open-cash-calendar')); }}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 8, color: 'var(--text-primary)', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', textAlign: 'left', cursor: 'pointer' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >
@@ -40,7 +40,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         <button
           type="button"
           onClick={() => { setToolsMenuOpen(false); window.dispatchEvent(new Event('vm:open-rules-manager')); }}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 8, color: 'var(--text-primary)', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', textAlign: 'left', cursor: 'pointer' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >
@@ -49,7 +49,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         <button
           type="button"
           onClick={() => { setToolsMenuOpen(false); window.dispatchEvent(new Event('vm:open-bank-sync')); }}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 8, color: 'var(--text-primary)', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', textAlign: 'left', cursor: 'pointer' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >
@@ -59,7 +59,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         <button
           type="button"
           onClick={() => { setToolsMenuOpen(false); setCsvModalOpen(true); }}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 8, color: 'var(--text-primary)', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', textAlign: 'left', cursor: 'pointer' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >
@@ -68,7 +68,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         <button
           type="button"
           onClick={() => { setToolsMenuOpen(false); handleExportCSV(); }}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 8, color: 'var(--text-primary)', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', textAlign: 'left', cursor: 'pointer' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >
@@ -77,7 +77,7 @@ export default function ToolsExportMenu({ handleExportCSV, handleExportExcel, se
         <button
           type="button"
           onClick={() => { setToolsMenuOpen(false); handleExportExcel(); }}
-          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 8, color: 'var(--text-primary)', fontSize: '0.8rem', textAlign: 'left', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.75rem', background: 'transparent', border: 'none', borderRadius: 'var(--r-sm)', color: 'var(--text-primary)', fontSize: 'var(--fs-sm)', textAlign: 'left', cursor: 'pointer' }}
           onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
           onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
         >

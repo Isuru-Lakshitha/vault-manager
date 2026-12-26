@@ -56,7 +56,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
             <div className="dash-nw-split z2">
               <div className="dash-ratio" aria-hidden="true">
                 <span style={{ flex: Math.max(totalAssets, 0) || 1, background: 'var(--dash-pos)' }} />
-                {totalLiabilities > 0 && <span style={{ flex: totalLiabilities, background: 'var(--dash-neg)', animationDelay: '0.4s' }} />}
+                {totalLiabilities > 0 && <span style={{ flex: totalLiabilities, background: 'var(--dash-neg)' }} />}
               </div>
               <div className="dash-nw-legend">
                 <span><i className="dash-pos" />Assets <b className="dash-pos">{formatCurrency(totalAssets)}</b></span>
@@ -103,7 +103,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                     <text className="sub" x="44" y="58" textAnchor="middle">{t('dash.daysLeft')}</text>
                   </svg>
                 </div>
-                <button type="button" onClick={() => navigate('/transactions')} className="btn btn-primary z1" style={{ padding: '0.45rem 0.95rem', fontSize: '0.78rem' }}>
+                <button type="button" onClick={() => navigate('/transactions')} className="btn btn-primary z1" style={{ padding: '0.45rem 0.95rem', fontSize: 'var(--fs-sm)' }}>
                   {t('dash.addTx')}
                 </button>
               </div>
@@ -151,18 +151,18 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
               style={{
                 background: 'rgba(255,255,255,0.02)',
                 border: `1px solid ${unpaidRec.length > 0 ? 'rgba(245, 158, 11, 0.25)' : 'rgba(16, 185, 129, 0.28)'}`,
-                borderRadius: 16,
+                borderRadius: 'var(--r-lg)',
                 padding: '1.1rem 1.35rem',
                 marginBottom: '1.25rem',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.65rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                  <span style={{ letterSpacing: '1.2px', fontSize: '0.74rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                  <span style={{ letterSpacing: '1.2px', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--text-secondary)' }}>
                     MONTHLY REMINDERS STATUS
                   </span>
                   <span style={{
-                    fontSize: '0.7rem',
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: 999,
@@ -173,7 +173,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                   </span>
                   {unpaidRec.length > 0 && (
                     <span style={{
-                      fontSize: '0.7rem',
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       padding: '2px 8px',
                       borderRadius: 999,
@@ -187,14 +187,14 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                 <button
                   type="button"
                   onClick={() => navigate('/recurring')}
-                  style={{ background: 'none', border: 'none', color: 'var(--cyan)', fontSize: '0.74rem', cursor: 'pointer', fontWeight: 600 }}
+                  style={{ background: 'none', border: 'none', color: 'var(--cyan)', fontSize: 'var(--fs-xs)', cursor: 'pointer', fontWeight: 600 }}
                 >
                   OPEN REMINDERS →
                 </button>
               </div>
 
               <div style={{ height: 6, borderRadius: 999, background: 'rgba(245, 158, 11, 0.18)', overflow: 'hidden', marginBottom: unpaidRec.length > 0 ? '0.75rem' : 0 }}>
-                <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #10b981, #34d399)', borderRadius: 999, transition: 'width 0.4s ease' }} />
+                <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg, #10b981, #34d399)', borderRadius: 999 }} />
               </div>
 
               {unpaidRec.length > 0 && (
@@ -213,18 +213,18 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                           justifyContent: 'space-between',
                           gap: '0.6rem',
                           padding: '0.5rem 0.75rem',
-                          borderRadius: 10,
+                          borderRadius: 'var(--r-sm)',
                           background: isOverdue ? 'rgba(239, 68, 68, 0.07)' : 'rgba(255,255,255,0.025)',
                           border: `1px solid ${isOverdue ? 'rgba(239, 68, 68, 0.3)' : 'rgba(255,255,255,0.06)'}`,
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', minWidth: 0 }}>
                           <span>{getCategoryEmoji(r.category)}</span>
-                          <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {r.name || r.category}
                           </span>
                           <span style={{
-                            fontSize: '0.65rem',
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
                             padding: '1px 7px',
                             borderRadius: 999,
@@ -235,7 +235,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                           </span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
-                          <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--mm-warning)', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--mm-warning)', fontVariantNumeric: 'tabular-nums' }}>
                             {formatCurrency(amt)}
                           </span>
                           <button
@@ -250,7 +250,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                                 toast.error('Failed to update status');
                               }
                             }}
-                            style={{ padding: '0.24rem 0.55rem', fontSize: '0.68rem', color: 'var(--mm-success)', borderColor: 'rgba(16, 185, 129, 0.35)' }}
+                            style={{ padding: '0.24rem 0.55rem', fontSize: 'var(--fs-xs)', color: 'var(--mm-success)', borderColor: 'rgba(16, 185, 129, 0.35)' }}
                           >
                             ✓ Mark Paid
                           </button>

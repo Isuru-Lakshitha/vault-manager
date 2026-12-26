@@ -26,7 +26,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
             <div style={{
               background: 'rgba(255,255,255,0.02)',
               border: '1px solid rgba(255,255,255,0.07)',
-              borderRadius: 11,
+              borderRadius: 'var(--r-sm)',
               padding: '0.5rem 0.65rem',
             }}>
               <div style={{
@@ -34,7 +34,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 marginBottom: '0.35rem',
-                fontSize: '0.68rem',
+                fontSize: 'var(--fs-xs)',
                 color: 'var(--text-muted)',
                 fontWeight: 700,
                 letterSpacing: '0.4px'
@@ -71,7 +71,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                       background: 'rgba(255,255,255,0.04)',
                       border: '1px solid rgba(255,255,255,0.09)',
                       color: 'var(--text-primary)',
-                      fontSize: '0.72rem',
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 600,
                       cursor: 'pointer',
                       whiteSpace: 'nowrap',
@@ -80,7 +80,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                   >
                     <span>{getCategoryEmoji(tpl.category)}</span>
                     <span>{tpl.label}</span>
-                    <span style={{ color: tpl.type === 'Income' ? 'var(--mm-success)' : 'var(--mm-warning)', fontWeight: 700, fontSize: '0.68rem' }}>
+                    <span style={{ color: tpl.type === 'Income' ? 'var(--mm-success)' : 'var(--mm-warning)', fontWeight: 700, fontSize: 'var(--fs-xs)' }}>
                       {formatCurrency(tpl.amount)}
                     </span>
                   </button>
@@ -92,7 +92,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
 
         {/* Type selector */}
         <div>
-          <label style={{ display:'block', marginBottom:'0.5rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>Type</label>
+          <label style={{ display:'block', marginBottom:'0.5rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Type</label>
           <div style={{ display:'flex', gap:'0.5rem' }}>
             {['Expense','Income','Transfer'].map(t=>(
               <button key={t} type="button" onClick={()=>setFormData(f=>{
@@ -110,7 +110,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                 }
                 return { ...f, type: t, to_account_id: nextTo };
               })}
-                style={{ flex:1, padding:'0.6rem', borderRadius:8, border:'none', cursor:'pointer', fontSize:'0.78rem', fontWeight:600, transition:'all 0.15s',
+                style={{ flex:1, padding:'0.6rem', borderRadius:'var(--r-sm)', border:'none', cursor:'pointer', fontSize:'var(--fs-sm)', fontWeight:600, transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                   background: formData.type===t ? TYPE_BG[t] : 'rgba(255,255,255,0.04)',
                   color: formData.type===t ? TYPE_COLOR[t] : '#555',
                   borderBottom: formData.type===t ? `2px solid ${TYPE_COLOR[t]}` : '2px solid transparent' }}>
@@ -123,18 +123,18 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
         {/* Amount + Date row */}
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.875rem' }}>
           <div>
-            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>{`Amount (${getCurrencyLabel()})`}</label>
+            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>{`Amount (${getCurrencyLabel()})`}</label>
             <CurrencyInput required value={formData.amount} onChange={v=>setFormData(f=>({...f,amount:v}))}/>
           </div>
           {!isRecurring && (
             <div>
-              <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>Date</label>
+              <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Date</label>
               <input type="date" required value={formData.date} onChange={e=>setFormData(f=>({...f,date:e.target.value}))} style={{ width:'100%' }}/>
             </div>
           )}
           {isRecurring && (
             <div>
-              <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>Day of Month (1–28)</label>
+              <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Day of Month (1–28)</label>
               <input type="number" inputMode="numeric" min="1" max="28" required value={formData.day_of_month} onChange={e=>setFormData(f=>({...f,day_of_month:parseInt(e.target.value)||1}))} style={{ width:'100%' }}/>
             </div>
           )}
@@ -142,11 +142,11 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
 
         {/* Foreign currency converter (optional) */}
         {!isRecurring && (
-          <div style={{ background:'rgba(0,245,255,0.04)', border:'1px solid rgba(0,245,255,0.12)', borderRadius:10, padding:'0.75rem 1rem' }}>
-            <div style={{ fontSize:'0.72rem', letterSpacing:'1.5px', color:'var(--text-muted)', marginBottom:'0.5rem' }}>💱 FOREIGN CURRENCY (optional)</div>
+          <div style={{ background:'rgba(0,245,255,0.04)', border:'1px solid rgba(0,245,255,0.12)', borderRadius:'var(--r-sm)', padding:'0.75rem 1rem' }}>
+            <div style={{ fontSize:'var(--fs-xs)', letterSpacing:'1.5px', color:'var(--text-muted)', marginBottom:'0.5rem' }}>💱 FOREIGN CURRENCY (optional)</div>
             <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.5rem' }}>
               <div>
-                <label style={{ display:'block', marginBottom:'0.3rem', fontSize:'0.78rem', color:'var(--text-secondary)' }}>Foreign Amount</label>
+                <label style={{ display:'block', marginBottom:'0.3rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Foreign Amount</label>
                 <input type="number" inputMode="decimal" min="0" step="any" placeholder="e.g. 100"
                   value={formData._foreignAmt || ''}
                   onChange={e => {
@@ -162,44 +162,44 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                       setFormData(f => ({ ...f, _foreignAmt: e.target.value, _foreignCur: cur, amount: converted || f.amount }));
                     } catch { setFormData(f => ({ ...f, _foreignAmt: e.target.value })); }
                   }}
-                  style={{ width:'100%', fontSize:'0.85rem' }}
+                  style={{ width:'100%', fontSize:'var(--fs-md)' }}
                 />
               </div>
               <div>
-                <label style={{ display:'block', marginBottom:'0.3rem', fontSize:'0.78rem', color:'var(--text-secondary)' }}>Currency</label>
+                <label style={{ display:'block', marginBottom:'0.3rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Currency</label>
                 <select value={formData._foreignCur || 'USD'}
                   onChange={e => setFormData(f => ({ ...f, _foreignCur: e.target.value }))}
-                  style={{ width:'100%', background:'rgba(0,0,0,0.3)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:8, padding:'0.5rem', color:'var(--text-primary)', fontSize:'0.85rem' }}>
+                  style={{ width:'100%', background:'rgba(0,0,0,0.3)', border:'1px solid rgba(255,255,255,0.1)', borderRadius:'var(--r-sm)', padding:'0.5rem', color:'var(--text-primary)', fontSize:'var(--fs-md)' }}>
                   {['USD','EUR','GBP','AUD','CAD','SGD','JPY','INR','AED','MYR','CHF','CNY'].map(c => <option key={c} value={c} style={{ background:'#0a0a1a' }}>{c}</option>)}
                 </select>
               </div>
             </div>
-            {formData._foreignAmt > 0 && <div style={{ fontSize:'0.7rem', color:'var(--cyan,#00f5ff)', marginTop:'0.3rem' }}>→ Converted: {getCurrencyLabel()} {formData.amount?.toLocaleString()}</div>}
+            {formData._foreignAmt > 0 && <div style={{ fontSize:'var(--fs-xs)', color:'var(--cyan,#00f5ff)', marginTop:'0.3rem' }}>→ Converted: {getCurrencyLabel()} {formData.amount?.toLocaleString()}</div>}
           </div>
         )}
 
         {/* From / To accounts */}
         {formData.type !== 'Income' && (
           <div>
-            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>From Account</label>
+            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>From Account</label>
             <FuturisticDropdown options={accountOptions} value={formData.from_account_id} onChange={v=>setFormData(f=>({...f,from_account_id:v}))}/>
           </div>
         )}
         {formData.type === 'Income' && (
           <div>
-            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>To Account</label>
+            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>To Account</label>
             <FuturisticDropdown options={accountOptions} value={formData.to_account_id} onChange={v=>setFormData(f=>({...f,to_account_id:v}))}/>
           </div>
         )}
         {formData.type === 'Transfer' && (
           <div>
-            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>To (Account or Loan)</label>
+            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>To (Account or Loan)</label>
             <FuturisticDropdown options={toAccountOptions} value={formData.to_account_id} onChange={v=>setFormData(f=>({...f,to_account_id:v}))}/>
           </div>
         )}
         {formData.type === 'Transfer' && (
           <div>
-            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>{`Transfer Fee (${getCurrencyLabel()})`}</label>
+            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>{`Transfer Fee (${getCurrencyLabel()})`}</label>
             <CurrencyInput value={formData.fee_amount} onChange={v=>setFormData(f=>({...f,fee_amount:v}))}/>
             <label style={{ display: 'block', marginTop: 12 }}>Amount received in destination currency (required for different currencies)</label>
             <CurrencyInput value={formData.destination_amount || ''} onChange={v => setFormData(f => ({ ...f, destination_amount: v }))} />
@@ -209,15 +209,15 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
         {/* Category */}
 
         {formData.type === 'Expense' && (
-          <label style={{ display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.75rem 1rem', background:'rgba(255,255,255,0.03)', borderRadius:10, cursor:'pointer' }}>
+          <label style={{ display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.75rem 1rem', background:'rgba(255,255,255,0.03)', borderRadius:'var(--r-sm)', cursor:'pointer' }}>
             <input type="checkbox" checked={formData.isSplit} onChange={e=>setFormData(f=>({...f, isSplit: e.target.checked}))}/>
-            <span style={{ fontSize:'0.85rem' }}>Split Transaction</span>
+            <span style={{ fontSize:'var(--fs-md)' }}>Split Transaction</span>
           </label>
         )}
 
         {formData.isSplit && formData.type === 'Expense' ? (
           <div style={{ display:'flex', flexDirection:'column', gap:'0.75rem' }}>
-            <label style={{ display:'block', fontSize:'0.82rem', color:'var(--text-secondary)' }}>Splits</label>
+            <label style={{ display:'block', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Splits</label>
             {formData.splits.map((split, idx) => (
               <div key={idx} style={{ display:'flex', gap:'0.5rem', alignItems:'center' }}>
                 <div style={{ flex:2, position:'relative' }}>
@@ -244,12 +244,12 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
             ))}
             <button type="button" onClick={() => {
               setFormData({...formData, splits: [...formData.splits, {category:'', amount:0}]});
-            }} style={{ alignSelf:'flex-start', padding:'0.4rem 0.8rem', background:'rgba(255,255,255,0.1)', color:'#fff', border:'none', borderRadius:8, cursor:'pointer' }}>+ Add Split</button>
+            }} style={{ alignSelf:'flex-start', padding:'0.4rem 0.8rem', background:'rgba(255,255,255,0.1)', color:'#fff', border:'none', borderRadius:'var(--r-sm)', cursor:'pointer' }}>+ Add Split</button>
             {(() => {
               const total = Math.round(formData.splits.reduce((s, c) => s + (Number(c.amount) || 0), 0) * 100) / 100;
               const isMatch = Math.abs(total - Number(formData.amount)) < 0.01;
               return (
-                <div style={{ color: isMatch ? 'var(--mm-success)' : 'var(--mm-danger)', fontSize:'0.8rem' }}>
+                <div style={{ color: isMatch ? 'var(--mm-success)' : 'var(--mm-danger)', fontSize:'var(--fs-sm)' }}>
                   Splits total: {total} / {formData.amount}
                   {!isMatch && ' (Amounts must match)'}
                 </div>
@@ -259,7 +259,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
         ) : (
           <div style={{ position:'relative' }} ref={catContainerRef}>
 
-          <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>Category</label>
+          <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Category</label>
           <div style={{ position:'relative' }}>
             <input
               value={formData.category}
@@ -270,7 +270,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
               style={{ width:'100%', paddingRight: formData.category ? '2.5rem' : undefined }}
             />
             {formData.category && (
-              <span style={{ position:'absolute', right:'0.75rem', top:'50%', transform:'translateY(-50%)', fontSize:'1.2rem', pointerEvents:'none' }}>
+              <span style={{ position:'absolute', right:'0.75rem', top:'50%', transform:'translateY(-50%)', fontSize:'var(--fs-xl)', pointerEvents:'none' }}>
                 {getCategoryEmoji(formData.category)}
               </span>
             )}
@@ -288,7 +288,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
               <div style={{
                 position:'absolute', left:0, right:0, top:'100%', zIndex:20,
                 marginTop:4, background:'var(--hud-bg, var(--bg-surface))', border:'1px solid var(--border-subtle, rgba(255,255,255,0.08))',
-                borderRadius:10, overflow:'hidden', boxShadow:'0 8px 24px rgba(0,0,0,0.4)',
+                borderRadius:'var(--r-sm)', overflow:'hidden', boxShadow:'0 8px 24px rgba(0,0,0,0.4)',
                 maxHeight:200, overflowY:'auto', WebkitOverflowScrolling:'touch'
               }}>
                 {all.map(c => (
@@ -297,16 +297,16 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                     style={{
                       display:'flex', alignItems:'center', gap:'0.5rem', width:'100%',
                       padding:'0.65rem 0.875rem', border:'none', background:'transparent',
-                      color:'var(--text-primary, #f0f0f5)', fontSize:'0.85rem', cursor:'pointer',
+                      color:'var(--text-primary, #f0f0f5)', fontSize:'var(--fs-md)', cursor:'pointer',
                       textAlign:'left', fontFamily:'inherit', minHeight:44,
                       borderBottom:'1px solid rgba(255,255,255,0.04)'
                     }}
                     onMouseEnter={e => e.currentTarget.style.background = 'rgba(74,222,128,0.08)'}
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
-                    <span style={{ fontSize:'1.1rem', flexShrink:0 }}>{getCategoryEmoji(c) || '📋'}</span>
+                    <span style={{ fontSize:'var(--fs-lg)', flexShrink:0 }}>{getCategoryEmoji(c) || '📋'}</span>
                     {c}
-                    {used.includes(c) && <span style={{ marginLeft:'auto', fontSize:'0.65rem', color:'var(--text-muted)', opacity:0.7 }}>used before</span>}
+                    {used.includes(c) && <span style={{ marginLeft:'auto', fontSize:'var(--fs-xs)', color:'var(--text-muted)', opacity:0.7 }}>used before</span>}
                   </button>
                 ))}
               </div>
@@ -316,7 +316,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
           <div style={{ display:'flex', flexWrap:'wrap', gap:'0.35rem', marginTop:'0.5rem' }}>
             {getCategories().filter(c => formData.type==='Income' ? ['💰 Salary','💼 Business','🐷 Savings'].includes(c) : !['💰 Salary','💼 Business'].includes(c)).slice(0,8).map(c=>(
               <button key={c} type="button" onClick={()=>{ setFormData(f=>({...f,category:c.split(' ').slice(1).join(' ')})); setCatDropOpen(false); }}
-                style={{ padding:'0.2rem 0.65rem', borderRadius:20, border:`1px solid ${formData.category===c.split(' ').slice(1).join(' ')?'rgba(74,222,128,0.5)':'rgba(255,255,255,0.07)'}`, background: formData.category===c.split(' ').slice(1).join(' ')?'rgba(74,222,128,0.1)':'rgba(255,255,255,0.03)', cursor:'pointer', fontSize:'0.72rem', color:'var(--text-secondary)', transition:'all 0.12s' }}>
+                style={{ padding:'0.2rem 0.65rem', borderRadius:20, border:`1px solid ${formData.category===c.split(' ').slice(1).join(' ')?'rgba(74,222,128,0.5)':'rgba(255,255,255,0.07)'}`, background: formData.category===c.split(' ').slice(1).join(' ')?'rgba(74,222,128,0.1)':'rgba(255,255,255,0.03)', cursor:'pointer', fontSize:'var(--fs-xs)', color:'var(--text-secondary)', transition: 'background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease' }}>
                 {c}
               </button>
             ))}
@@ -327,13 +327,13 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
         {/* Notes / Memo with Note Memory & Autocomplete */}
         <div ref={noteContainerRef} style={{ position:'relative' }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.45rem' }}>
-            <label style={{ margin:0, fontSize:'0.82rem', color:'var(--text-secondary)', display:'flex', alignItems:'center', gap:'0.35rem' }}>
+            <label style={{ margin:0, fontSize:'var(--fs-sm)', color:'var(--text-secondary)', display:'flex', alignItems:'center', gap:'0.35rem' }}>
               <Brain size={13} style={{ color:'var(--cyan, #4ade80)' }} />
               <span>Notes / Memo</span>
-              <span style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>(with memory)</span>
+              <span style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)' }}>(with memory)</span>
             </label>
             {formData.notes && (
-              <span style={{ fontSize:'0.7rem', color:'var(--text-muted)' }}>{formData.notes.length} chars</span>
+              <span style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)' }}>{formData.notes.length} chars</span>
             )}
           </div>
 
@@ -377,10 +377,10 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
               <div style={{
                 position:'absolute', left:0, right:0, top:'100%', zIndex:30,
                 marginTop:4, background:'var(--hud-bg, #252540)', border:'1px solid rgba(74,222,128,0.25)',
-                borderRadius:10, overflow:'hidden', boxShadow:'0 8px 30px rgba(0,0,0,0.5)',
+                borderRadius:'var(--r-sm)', overflow:'hidden', boxShadow:'0 8px 30px rgba(0,0,0,0.5)',
                 maxHeight:220, overflowY:'auto', WebkitOverflowScrolling:'touch'
               }}>
-                <div style={{ padding:'0.4rem 0.75rem', fontSize:'0.65rem', letterSpacing:'1.5px', color:'var(--text-muted)', textTransform:'uppercase', background:'rgba(255,255,255,0.02)', borderBottom:'1px solid rgba(255,255,255,0.04)' }}>
+                <div style={{ padding:'0.4rem 0.75rem', fontSize:'var(--fs-xs)', letterSpacing:'1.5px', color:'var(--text-muted)', textTransform:'uppercase', background:'rgba(255,255,255,0.02)', borderBottom:'1px solid rgba(255,255,255,0.04)' }}>
                   🧠 Remembered Notes
                 </div>
                 {matches.map(item => (
@@ -400,7 +400,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                     style={{
                       display:'flex', alignItems:'center', justifyContent:'space-between', width:'100%',
                       padding:'0.6rem 0.85rem', border:'none', background:'transparent',
-                      color:'var(--text-primary, #f0f0f5)', fontSize:'0.82rem', cursor:'pointer',
+                      color:'var(--text-primary, #f0f0f5)', fontSize:'var(--fs-sm)', cursor:'pointer',
                       textAlign:'left', fontFamily:'inherit', minHeight:40,
                       borderBottom:'1px solid rgba(255,255,255,0.04)',
                       transition:'background 0.12s',
@@ -409,16 +409,16 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                     onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                   >
                     <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                      <span style={{ fontSize:'0.9rem' }}>📝</span>
+                      <span style={{ fontSize:'var(--fs-md)' }}>📝</span>
                       <span style={{ fontWeight:500 }}>{item.text}</span>
                     </div>
                     <div style={{ display:'flex', alignItems:'center', gap:'0.4rem', flexShrink:0 }}>
                       {item.category && (
-                        <span style={{ fontSize:'0.68rem', padding:'0.1rem 0.45rem', borderRadius:6, background:'rgba(255,255,255,0.05)', color:'var(--text-secondary)' }}>
+                        <span style={{ fontSize:'var(--fs-xs)', padding:'0.1rem 0.45rem', borderRadius:6, background:'rgba(255,255,255,0.05)', color:'var(--text-secondary)' }}>
                           {item.category}
                         </span>
                       )}
-                      <span style={{ fontSize:'0.65rem', color:'var(--cyan, #4ade80)' }}>
+                      <span style={{ fontSize:'var(--fs-xs)', color:'var(--cyan, #4ade80)' }}>
                         {item.count}x
                       </span>
                     </div>
@@ -431,18 +431,18 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
           {/* Auto-category suggestion badge */}
           {formData._autoCat && formData.category === formData._autoCat && (
             <div style={{ display:'flex', alignItems:'center', gap:'0.4rem', marginTop:'0.35rem' }}>
-              <span style={{ fontSize:'0.7rem', color:'var(--cyan, #4ade80)' }}>
+              <span style={{ fontSize:'var(--fs-xs)', color:'var(--cyan, #4ade80)' }}>
                 ✨ Auto-categorized as <b>{formData._autoCat}</b>
               </span>
               <button type="button" onClick={() => setFormData(f => ({ ...f, category: '', _autoCat: null }))}
-                style={{ background:'none', border:'none', cursor:'pointer', color:'var(--text-muted)', fontSize:'0.7rem' }}>✕ clear</button>
+                style={{ background:'none', border:'none', cursor:'pointer', color:'var(--text-muted)', fontSize:'var(--fs-xs)' }}>✕ clear</button>
             </div>
           )}
 
           {/* Quick-pick Note Memory Chips */}
           {rememberedNotes.length > 0 && (
             <div style={{ marginTop:'0.5rem' }}>
-              <div style={{ fontSize:'0.68rem', color:'var(--text-muted)', marginBottom:'0.3rem', display:'flex', alignItems:'center', gap:'0.25rem' }}>
+              <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginBottom:'0.3rem', display:'flex', alignItems:'center', gap:'0.25rem' }}>
                 <span>Quick memory notes:</span>
               </div>
               <div style={{ display:'flex', flexWrap:'wrap', gap:'0.35rem' }}>
@@ -464,8 +464,8 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
                       padding:'0.2rem 0.65rem', borderRadius:20,
                       border:`1px solid ${formData.notes === n.text ? 'rgba(74,222,128,0.5)' : 'rgba(255,255,255,0.07)'}`,
                       background: formData.notes === n.text ? 'rgba(74,222,128,0.12)' : 'rgba(255,255,255,0.03)',
-                      cursor:'pointer', fontSize:'0.72rem', color: formData.notes === n.text ? '#4ade80' : 'var(--text-secondary)',
-                      transition:'all 0.12s'
+                      cursor:'pointer', fontSize:'var(--fs-xs)', color: formData.notes === n.text ? '#4ade80' : 'var(--text-secondary)',
+                      transition: 'background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease'
                     }}
                   >
                     {n.text}
@@ -478,7 +478,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
 
         {/* Tags */}
         <div>
-          <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'0.82rem', color:'var(--text-secondary)' }}>Tags (comma separated)</label>
+          <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>Tags (comma separated)</label>
           <input 
             value={(formData.tags || []).join(', ')} 
             onChange={e=>setFormData(f=>({ ...f, tags: e.target.value.split(',').map(t=>t.trim()).filter(Boolean) }))} 
@@ -492,8 +492,8 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
           style={{
             display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.65rem 1rem',
             background: formData.tax_deductible ? 'rgba(74,222,128,0.1)' : 'rgba(255,255,255,0.03)',
-            borderRadius:10, border:`1px solid ${formData.tax_deductible ? 'rgba(74,222,128,0.35)' : 'rgba(255,255,255,0.08)'}`,
-            cursor:'pointer', fontSize:'0.82rem', color: formData.tax_deductible ? '#4ade80' : 'var(--text-secondary)' }}
+            borderRadius:'var(--r-sm)', border:`1px solid ${formData.tax_deductible ? 'rgba(74,222,128,0.35)' : 'rgba(255,255,255,0.08)'}`,
+            cursor:'pointer', fontSize:'var(--fs-sm)', color: formData.tax_deductible ? '#4ade80' : 'var(--text-secondary)' }}
         >
           <input
             type="checkbox"
@@ -515,17 +515,17 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
 
         {/* Recurring toggle */}
         {!editMode && (
-          <label style={{ display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.75rem 1rem', background:'rgba(129,140,248,0.07)', borderRadius:10, border:'1px solid rgba(129,140,248,0.18)', cursor:'pointer' }}>
+          <label style={{ display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.75rem 1rem', background:'rgba(129,140,248,0.07)', borderRadius:'var(--r-sm)', border:'1px solid rgba(129,140,248,0.18)', cursor:'pointer' }}>
             <input type="checkbox" checked={isRecurring} onChange={e=>setIsRecurring(e.target.checked)}/>
             <Repeat size={15} color="#818cf8"/>
-            <span style={{ fontSize:'0.85rem' }}>Set as Recurring (auto-creates monthly)</span>
+            <span style={{ fontSize:'var(--fs-md)' }}>Set as Recurring (auto-creates monthly)</span>
           </label>
         )}
 
         {/* Buttons */}
         <div style={{ display:'flex', justifyContent:'space-between', gap:'0.75rem', marginTop:'0.25rem', flexWrap:'wrap' }}>
           <button type="button" onClick={saveTemplate}
-            style={{ background:'rgba(0,245,255,0.07)', border:'1px solid rgba(0,245,255,0.2)', borderRadius:8, padding:'0.45rem 0.875rem', color:'#00f5ff', cursor:'pointer', fontSize:'0.78rem' }}>
+            style={{ background:'rgba(0,245,255,0.07)', border:'1px solid rgba(0,245,255,0.2)', borderRadius:'var(--r-sm)', padding:'0.45rem 0.875rem', color:'#00f5ff', cursor:'pointer', fontSize:'var(--fs-sm)' }}>
             ⭐ Save as Template
           </button>
           <div style={{ display:'flex', gap:'0.75rem' }}>
