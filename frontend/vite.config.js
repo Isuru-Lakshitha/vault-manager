@@ -27,7 +27,11 @@ export default defineConfig({
 
         // Precache the app shell (all core JS/CSS chunks built by Vite)
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff2}'],
-        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', '**/pdf-*.js', '**/pdf.worker*', '**/tesseract/**', 'icon.jpg'],
+        globIgnores: ['**/node_modules/**', '**/charts-*.js', '**/xlsx-*.js', '**/export-*.js', '**/pdfReport-*.js', '**/three-*.js', '**/pdf-*.js', '**/pdf.worker*', '**/tesseract/**', 'icon.jpg',
+          // Public reading pages (plain HTML in public/): not part of the app.
+          'about/**', 'guide/**', 'articles/**', 'contact/**', 'site/**'],
+        // Never answer those pages, or files for search engines, with the app.
+        navigateFallbackDenylist: [/^\/(about|guide|articles|contact|site)(\/|\?|$)/, /^\/(robots\.txt|sitemap\.xml|ads\.txt)$/],
 
         // Max precache file size (3 MB)
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,

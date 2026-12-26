@@ -42,7 +42,6 @@ import SpendingLimitsSection from './dashboard/SpendingLimitsSection';
 // Charts load only when the Detailed view opens.
 const NetWorthSection = lazy(() => import('./dashboard/NetWorthSection'));
 import { optimisticUid } from '../utils/lastSession';
-import AdBanner from '../components/AdBanner';
 
 const COLORS = ['#4ade80','#a78bfa','#818cf8','#fb923c','#fbbf24'];
 
@@ -1417,9 +1416,6 @@ const Dashboard = () => {
         onClose={() => setAchievementsOpen(false)}
         achievementData={achievementData}
       />
-
-      {/* Website only: one small ad (never in the Android app) */}
-      <AdBanner />
     </PageWrapper>
   );
 };

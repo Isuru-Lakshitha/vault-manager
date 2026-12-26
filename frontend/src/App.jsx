@@ -673,11 +673,13 @@ function App() {
   // Name the tab after the page, so tabs and history can be told apart.
   const pageLabel = NAV_ITEMS.find(item => item.path === location.pathname || item.also?.includes(location.pathname))?.label;
   const isHome = location.pathname === '/';
+  const isPrivacy = location.pathname === '/privacy';
   useEffect(() => {
     document.title = isHome && !isAuthenticated && !isStandalone() ? 'Vault Manager · Personal finance, budgets and bills'
+      : isPrivacy ? 'Privacy policy · Vault Manager'
       : !isAuthenticated ? 'Sign in · Vault Manager'
       : pageLabel ? `${pageLabel} · Vault Manager` : 'Vault Manager';
-  }, [pageLabel, isHome, isAuthenticated]);
+  }, [pageLabel, isHome, isPrivacy, isAuthenticated]);
 
   // New visitors to the website's home page get the landing page straight
   // away, without waiting for the sign-in check. The installed app and the
