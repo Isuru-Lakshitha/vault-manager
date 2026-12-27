@@ -19,17 +19,11 @@ async function prepare(page, path, { theme = 'dark' } = {}) {
     const demo = await import('/src/utils/demoData.js');
     await demo.loadDemoPortfolio();
     const api = await import('/src/utils/api.js');
-    const accounts = await api.fetchAccounts();
-    const checking = accounts.find((a) => a.name === 'Apex Premier Checking');
     const today = new Date();
     const ymd = (d) => d.toISOString().slice(0, 10);
-    await api.createBudget({ category: 'Food', amount: 400, month: ymd(today).slice(0, 7) });
-    await api.createBudget({ category: 'Transport', amount: 150, month: ymd(today).slice(0, 7) });
-    await api.createBudget({ category: 'Entertainment', amount: 200, month: ymd(today).slice(0, 7) });
-    for (const [days, amount, category, notes] of [[1, 42.5, 'Food', 'Farmers market'], [6, 18, 'Transport', 'Metro card top-up'], [9, 64, 'Food', 'Dinner with friends'], [11, 120, 'Shopping', 'Running shoes']]) {
-      const d = new Date(today); d.setDate(d.getDate() - days);
-      await api.createTransaction({ type: 'Expense', amount, category, notes, date: ymd(d), from_account_id: checking.id, is_demo: true });
-    }
+    await api.createBudget({ category: 'Food', amount: 45000, month: ymd(today).slice(0, 7) });
+    await api.createBudget({ category: 'Transport', amount: 15000, month: ymd(today).slice(0, 7) });
+    await api.createBudget({ category: 'Bills', amount: 6000, month: ymd(today).slice(0, 7) });
     api.invalidateCache();
   });
   // Client-side route change keeps the in-memory data.
@@ -41,9 +35,11 @@ async function shot(browser, name, path, ctx, opts) {
   const context = await browser.newContext(ctx);
   const page = await context.newPage();
   await page.route('https://api.frankfurter.dev/**', (r) => r.fulfill({ json: [{ base: 'LKR', quote: 'USD', rate: 0.0033, date: '2026-11-20' }] }));
-  await page.addInitScript(() => { try { localStorage.setItem('vm_currency', 'USD'); localStorage.setItem('vm_getting_started_hidden', '1'); } catch {} });
+  await page.addInitScript(() => { try { localStorage.setItem('vm_currency', 'LKR'); localStorage.setItem('vm_getting_started_hidden', '1'); localStorage.setItem('vm_sidebar_pinned', '1'); } catch {} });
   await prepare(page, path, opts);
   await page.evaluate(async () => { (await import('/src/utils/theme.js')).applyTheme(); });
+  // The harness top bar has a placeholder; the app shows the date there.
+  await page.evaluate(() => { const d = document.querySelector('.shell-crumb small'); if (d) d.textContent = new Date().toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' }); });
   await page.addStyleTag({ content: CLEAN });
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }));
