@@ -35,6 +35,26 @@ export const getThemePref = () => {
 export const resolveTheme = (pref = getThemePref()) =>
   pref === 'system' ? (systemQuery()?.matches ? 'light' : 'dark') : pref;
 
+// Android app: the clock and icons in the system bars follow the app's theme.
+// Left alone, they follow the phone's: a black clock on our dark screen.
+// ("DARK" is Capacitor's name for light icons on a dark background.)
+let darkScreen = false; // a screen that is dark in both themes is showing
+const styleSystemBars = (resolved) => {
+  const cap = window.Capacitor;
+  if (!cap?.isNativePlatform?.()) return;
+  // Before WebView 140 the page can't reach behind the clock; Capacitor leaves
+  // a dark strip there in both themes.
+  const darkStrip = Number(navigator.userAgent.match(/Chrome\/(\d+)/)?.[1]) < 140;
+  const style = resolved === 'light' && !darkScreen && !darkStrip ? 'LIGHT' : 'DARK';
+  cap.Plugins?.SystemBars?.setStyle({ style })?.catch?.(() => {});
+};
+
+/** The PIN lock is dark in both themes: keep the clock light while it shows. */
+export const setDarkScreen = (on) => {
+  darkScreen = on;
+  styleSystemBars(resolveTheme());
+};
+
 let systemListener = null;
 
 export const applyTheme = (pref = getThemePref()) => {
@@ -43,6 +63,7 @@ export const applyTheme = (pref = getThemePref()) => {
   document.body.classList.toggle('light-mode', resolved === 'light');
   document.documentElement.style.colorScheme = resolved;
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', THEME_CHROME[resolved]));
+  styleSystemBars(resolved);
 
   // Follow OS changes live only while the preference is 'system'.
   const mq = systemQuery();

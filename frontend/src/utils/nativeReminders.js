@@ -10,10 +10,14 @@ import { isNativeApp } from './pwaInstall.js';
 export { isNativeApp };
 
 const PERM_KEY = 'vm_native_notif_perm';     // last known: 'granted' | 'denied' | 'default'
-const ASKED_KEY = 'vm_native_notif_asked';    // asked once after the first bill/rule
+// Asked once after the first bill/rule. "_v2": older test builds saved the
+// first key without the question ever appearing.
+const ASKED_KEY = 'vm_native_notif_asked_v2';
 const ENABLED_KEY = 'vm_notifications';       // the Settings toggle
 const PENDING_ROUTE_KEY = 'vm_pending_route'; // page to open after a notification tap
 const CHANNEL_ID = 'reminders';
+// Android may show a reminder up to an hour late (inexact alarms); allow two.
+const LATE_MS = 2 * 60 * 60 * 1000;
 export const REMINDERS_CHANGED = 'vm:reminders-changed';
 export const OPEN_ROUTE = 'vm:open-route';
 // Only these pages can be opened from a notification.
@@ -24,11 +28,14 @@ const ls = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
+// Resolves to { LN }, never to the plugin itself: Capacitor's plugin object
+// answers to every name, even `then`, so a promise resolved with it takes it
+// for another promise and waits forever.
 let pluginPromise = null;
 const plugin = () => {
   if (!pluginPromise) {
     pluginPromise = import('@capacitor/local-notifications')
-      .then((m) => m.LocalNotifications)
+      .then((m) => ({ LN: m.LocalNotifications }))
       .catch((err) => { pluginPromise = null; throw err; });
   }
   return pluginPromise;
@@ -41,14 +48,14 @@ const mapPerm = (display) => (display === 'granted' ? 'granted' : display === 'd
 export const cachedNativePermission = () => ls.get(PERM_KEY) || 'default';
 
 export async function refreshNativePermission() {
-  const LN = await plugin();
+  const { LN } = await plugin();
   const perm = mapPerm((await LN.checkPermissions()).display);
   ls.set(PERM_KEY, perm);
   return perm;
 }
 
 export async function requestNativePermission() {
-  const LN = await plugin();
+  const { LN } = await plugin();
   let perm = mapPerm((await LN.checkPermissions()).display);
   // Android stops showing the dialog after two refusals; it then answers
   // 'denied' straight away and the user must allow it in phone settings.
@@ -106,13 +113,18 @@ export function syncNativeReminders({ bills, rules, now, isCurrent } = {}) {
   }
   const gen = generation;
   running = (async () => {
-    const LN = await plugin();
-    const planned = remindersOn() ? planReminders({ bills, rules, now: now || new Date() }) : [];
+    const { LN } = await plugin();
+    const at = now || new Date();
+    const plan = (from) => (remindersOn() ? planReminders({ bills, rules, now: from }) : []);
+    const planned = plan(at);
+    // Due a moment ago and maybe not shown yet: leave these alarms alone.
+    const late = new Set(plan(new Date(at.getTime() - LATE_MS)).filter((r) => r.at <= at).map((r) => r.id));
     const { notifications: pending = [] } = await LN.getPending();
     // Signed out, or someone else signed in, since this data was fetched:
     // don't touch the phone's reminders with the old user's plan.
     if (gen !== generation || (isCurrent && !isCurrent())) return;
-    const { cancel, schedule } = diffReminders(pending, planned);
+    const { cancel: unwanted, schedule } = diffReminders(pending, planned);
+    const cancel = unwanted.filter((id) => !late.has(id));
     if (cancel.length) await LN.cancel({ notifications: cancel.map((id) => ({ id })) });
     if (schedule.length && gen === generation) {
       await ensureChannel(LN);
@@ -133,7 +145,7 @@ export async function clearNativeReminders() {
   generation += 1;
   try {
     if (running) await running; // let a sync that already started finish first
-    const LN = await plugin();
+    const { LN } = await plugin();
     const { notifications: pending = [] } = await LN.getPending();
     if (pending.length) await LN.cancel({ notifications: pending.map((n) => ({ id: n.id })) });
     await LN.removeAllDeliveredNotifications(); // and any still in the tray
@@ -147,7 +159,7 @@ export async function showNativeNotification(title, { body = '', tag = 'vm-alert
     // Check live: if the user turned notifications off in phone settings,
     // schedule() would pop up the permission dialog by itself.
     if (await refreshNativePermission() !== 'granted') return false;
-    const LN = await plugin();
+    const { LN } = await plugin();
     await ensureChannel(LN);
     await LN.schedule({ notifications: [{ id: reminderId(`now:${tag}`), title, body, channelId: CHANNEL_ID, isExactNotification: false, extra: { route } }] });
     return true;
@@ -188,7 +200,7 @@ export const takePendingRoute = () => {
  */
 export function listenForNotificationTaps() {
   if (!isNativeApp()) return;
-  plugin().then((LN) => LN.addListener('localNotificationActionPerformed', (e) => {
+  plugin().then(({ LN }) => LN.addListener('localNotificationActionPerformed', (e) => {
     const route = e?.notification?.extra?.route;
     if (typeof route !== 'string' || !ROUTES.has(route)) return;
     try { sessionStorage.setItem(PENDING_ROUTE_KEY, route); } catch { /* ignore */ }
