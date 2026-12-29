@@ -8,7 +8,7 @@ import { m as motion } from 'framer-motion';
 import { formatCurrency } from '../../utils/format';
 
 // Dashboard → 'Net worth': account bento grid and the assets vs debts gauge.
-export default function NetWorthSection({ COLORS, CustomTooltip, accounts, assetData, health, incomeExpenseData, loans, netWorth, netWorthTrajectory, netWorthTrend, recentTxns, setShowNWBreakdown, spendingStreak, totalAssets, totalLiabilities }) {
+export default function NetWorthSection({ COLORS, CustomTooltip, accounts, assetData, health, incomeExpenseData, loans, netWorth, netWorthEstimated, netWorthTrajectory, netWorthTrend, recentTxns, setShowNWBreakdown, spendingStreak, totalAssets, totalLiabilities }) {
   return (
     <>
       <section className="dash-group">
@@ -40,6 +40,7 @@ export default function NetWorthSection({ COLORS, CustomTooltip, accounts, asset
               </ResponsiveContainer>
             ) : <div style={{ height:60, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--text-muted)', fontSize:'var(--fs-sm)' }}>ADD TRANSACTIONS</div>}
           </div>
+          {netWorthEstimated && netWorthTrend.length > 1 && <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:'0.35rem' }}>Estimated from your income and spending</div>}
           <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:'0.5rem', textAlign:'right', letterSpacing:'0.5px' }}>TAP FOR BREAKDOWN ↗</div>
         </motion.div>
         </TiltWrapper>
@@ -164,6 +165,7 @@ export default function NetWorthSection({ COLORS, CustomTooltip, accounts, asset
           ) : (
             <div style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', color:'var(--text-muted)', fontSize:'var(--fs-sm)' }}>ADD TRANSACTIONS TO SEE TRAJECTORY</div>
           )}
+          {netWorthEstimated && netWorthTrajectory.length > 1 && <div style={{ fontSize:'var(--fs-xs)', color:'var(--text-muted)', marginTop:'0.35rem' }}>Estimated from your income and spending</div>}
         </motion.div>
 
         {/* ── Feature 2: Spending Streak ─────────────────────────────── */}

@@ -332,6 +332,7 @@ const Analytics = () => {
       setDossierLoading(true);
       const { generateExecutiveFinancialDossierPDF } = await import('../utils/pdfReport');
       const [accs, lns, cards, invs] = await Promise.all([fetchAccounts(), fetchLoans(), fetchCreditCards(), fetchInvestments()]);
+      const month = selectedMonth || todayYMD().slice(0, 7); // "All Time" has no month: use this one
       await generateExecutiveFinancialDossierPDF({
         analytics: data,
         accounts: accs || [],
@@ -339,11 +340,10 @@ const Analytics = () => {
         creditCards: cards || [],
         investments: invs || [],
         rates: await fetchExchangeRates().catch(cachedFxRates),
-        transactions: data.allTransactions || [],
-        periodLabel: selectedMonth ? `Month of ${selectedMonth}` : 'Annual Fiscal Review',
+        month,
         userName: localStorage.getItem('vm_user_name') || 'Executive Account Holder'
       });
-      toast.success('Executive Financial Dossier PDF downloaded!');
+      toast.success(`Executive dossier for ${new Date(`${month}-01T00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} downloaded!`);
     } catch(err) {
       console.error(err);
       toast.error('Executive Dossier generation failed');
@@ -455,7 +455,7 @@ const Analytics = () => {
               <button className="btn" onClick={handlePDFExport} disabled={!data || pdfLoading}>
                 <FileText size={16} /> {pdfLoading ? 'Generating…' : 'PDF report'}
               </button>
-              <button className="btn" onClick={handleStatementExport} disabled={!data || statementLoading} title="Download official monthly statement">
+              <button className="btn" onClick={handleStatementExport} disabled={!data || statementLoading} title="Download monthly statement">
                 <FileText size={16} /> {statementLoading ? 'Generating…' : 'Monthly statement (PDF)'}
               </button>
               <button className="btn" onClick={handleExecutiveDossier} disabled={!data || dossierLoading} title="Executive financial statement (P&L)">

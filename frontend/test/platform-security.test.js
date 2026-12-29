@@ -47,7 +47,7 @@ test('buildErrorLogPayload truncates oversized messages, stacks, and contexts to
   assert.equal(payload.level, 'error');
   assert.equal(payload.url, 'https://money-manager-isuru.web.app/transactions');
   assert.equal(payload.ua, 'TestAgent/1.0');
-  assert.equal(payload.app_version, '2.1.0');
+  assert.equal(payload.app_version, 'dev'); // no build stamp outside a Vite build
 });
 
 test('shouldRecordError deduplicates identical message+url and caps per-session count at 10', () => {

@@ -65,6 +65,22 @@ export function summarizePayments(rows) {
 }
 
 /**
+ * Income, spending and category totals for one month, taken from the
+ * fetchAnalytics() result (whose own totals cover every record).
+ * @param {Record<string, any>} analytics
+ * @param {string} month 'YYYY-MM'
+ */
+export function monthFigures(analytics, month) {
+  const row = (analytics?.monthlyTrends || []).find(m => m.month === month);
+  const income = roundMoney(row?.Income || 0);
+  const expense = roundMoney(row?.Expense || 0);
+  const categories = Object.entries(analytics?.monthlyExpensesByCategory?.[month] || {})
+    .map(([category, total]) => ({ category, total: roundMoney(total) }))
+    .sort((a, b) => b.total - a.total);
+  return { income, expense, net: roundMoney(income - expense), categories };
+}
+
+/**
  * @param {Record<string, any>} account
  * @param {Array<Record<string, any>>} transactions
  */

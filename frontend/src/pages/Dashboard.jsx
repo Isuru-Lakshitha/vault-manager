@@ -443,7 +443,9 @@ const Dashboard = () => {
     Object.values(grouped).sort((a,b) => a.name.localeCompare(b.name)).forEach(r => incomeExpenseData.push(r));
   }
 
-  // Net Worth trend — use REAL snapshots when available, fallback to simulated
+  // Net Worth trend — use REAL snapshots when available, otherwise estimate it from
+  // monthly income and spending (the charts then say "Estimated")
+  const netWorthEstimated = netWorthHistory.length < 2;
   const netWorthChartData = (() => {
     if (netWorthHistory.length >= 2) {
       // Use real Firestore snapshots
@@ -452,7 +454,7 @@ const Dashboard = () => {
         'Net Worth': Math.round(s.netWorth || 0),
       }));
     }
-    // Fallback: simulate from monthly trends
+    // Fallback: estimate from monthly trends
     const trends = analytics?.monthlyTrends || [];
     if (trends.length === 0) return [];
     const byMonth = {};
@@ -756,7 +758,7 @@ const Dashboard = () => {
             )}
 
             {/* ── MINIMALIST FOCUS MODE (Default: Clean Hero, 3-Stat Pulse, Recent Activity, Collapsible Drawer) ── */}
-            {isMinimalistView && <OverviewView monthlyExpense={monthlyExpense} monthlyIncome={monthlyIncome} navigate={navigate} netWorth={netWorth} netWorthTrend={netWorthTrend} recentTxns={recentTxns} recurringRules={recurringRules} safeToSpendData={safeToSpendData} savingsRate={savingsRate} setPopupTx={setPopupTx} setRecurringRules={setRecurringRules} setShowAdvancedInsights={setShowAdvancedInsights} setShowNWBreakdown={setShowNWBreakdown} setSummaryPopup={setSummaryPopup} showAdvancedInsights={showAdvancedInsights} t={t} totalAssets={totalAssets} totalLiabilities={totalLiabilities} />}
+            {isMinimalistView && <OverviewView monthlyExpense={monthlyExpense} monthlyIncome={monthlyIncome} navigate={navigate} netWorth={netWorth} netWorthEstimated={netWorthEstimated} netWorthTrend={netWorthTrend} recentTxns={recentTxns} recurringRules={recurringRules} safeToSpendData={safeToSpendData} savingsRate={savingsRate} setPopupTx={setPopupTx} setRecurringRules={setRecurringRules} setShowAdvancedInsights={setShowAdvancedInsights} setShowNWBreakdown={setShowNWBreakdown} setSummaryPopup={setSummaryPopup} showAdvancedInsights={showAdvancedInsights} t={t} totalAssets={totalAssets} totalLiabilities={totalLiabilities} />}
 
             {/* Deep Financial Intelligence (Detailed View OR Expanded Drawer) */}
             {(!isMinimalistView || showAdvancedInsights) && (
@@ -1011,7 +1013,7 @@ const Dashboard = () => {
 
             </section>
 
-            <Suspense fallback={null}><NetWorthSection COLORS={COLORS} CustomTooltip={CustomTooltip} accounts={accounts} assetData={assetData} health={health} incomeExpenseData={incomeExpenseData} loans={loans} netWorth={netWorth} netWorthTrajectory={netWorthTrajectory} netWorthTrend={netWorthTrend} recentTxns={recentTxns} setShowNWBreakdown={setShowNWBreakdown} spendingStreak={spendingStreak} totalAssets={totalAssets} totalLiabilities={totalLiabilities} /></Suspense>
+            <Suspense fallback={null}><NetWorthSection COLORS={COLORS} CustomTooltip={CustomTooltip} accounts={accounts} assetData={assetData} health={health} incomeExpenseData={incomeExpenseData} loans={loans} netWorth={netWorth} netWorthEstimated={netWorthEstimated} netWorthTrajectory={netWorthTrajectory} netWorthTrend={netWorthTrend} recentTxns={recentTxns} setShowNWBreakdown={setShowNWBreakdown} spendingStreak={spendingStreak} totalAssets={totalAssets} totalLiabilities={totalLiabilities} /></Suspense>
 
             <section className="dash-group">
             <h2 className="dash-section-title">Spending</h2>

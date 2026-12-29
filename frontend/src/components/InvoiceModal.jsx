@@ -509,7 +509,7 @@ export default function InvoiceModal({ isOpen, onClose }) {
                       <button
                         onClick={() => handleDownloadPDF(inv)}
                         disabled={generatingPDFId === inv.id}
-                        title="Download official PDF"
+                        title="Download PDF"
                         style={{
                           background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)',
                           color: '#cbd5e1', borderRadius: 8, padding: '0.4rem 0.65rem',
