@@ -219,6 +219,7 @@ button.dash-3d, .dash-3d[role='button'] { cursor: pointer; text-align: left; fon
   animation: mm-grow-x 0.24s var(--ease-out-quint, ease) backwards;
 }
 .dash-nw-spark { height: 64px; margin: auto -0.4rem -0.3rem; }
+.dash-nw-note { font-size: var(--fs-xs); color: var(--text-muted); }
 .dash-hint {
   display: inline-flex; align-items: center; gap: 0.35rem;
   font-size: var(--fs-xs); font-weight: 600;
@@ -296,7 +297,7 @@ button.dash-3d, .dash-3d[role='button'] { cursor: pointer; text-align: left; fon
 @media (min-width: 521px) and (max-width: 820px), (min-width: 1101px) {
   .dash-vault { top: 50%; right: 1.5%; width: min(32%, 220px); translate: 0 -50%; }
   .dash-nw > .dash-card-head { min-height: 0; }
-  .dash-nw > :is(.dash-card-head, .dash-nw-value, .dash-nw-split, .dash-nw-spark, .dash-hint) { margin-right: 33%; }
+  .dash-nw > :is(.dash-card-head, .dash-nw-value, .dash-nw-split, .dash-nw-spark, .dash-nw-note, .dash-hint) { margin-right: 33%; }
   .dash-nw-value { font-size: min(clamp(1.9rem, 4.6vw, 2.85rem), 6.9cqi); }
 }
 

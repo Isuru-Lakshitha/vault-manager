@@ -26,7 +26,7 @@ function Sparkline({ values }) {
 }
 
 // Dashboard → the Overview view (net worth, safe-to-spend, monthly KPIs, recent activity).
-export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, netWorth, netWorthTrend, recentTxns, recurringRules, safeToSpendData, savingsRate, setPopupTx, setRecurringRules, setShowAdvancedInsights, setShowNWBreakdown, setSummaryPopup, showAdvancedInsights, t, totalAssets, totalLiabilities }) {
+export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, netWorth, netWorthEstimated, netWorthTrend, recentTxns, recurringRules, safeToSpendData, savingsRate, setPopupTx, setRecurringRules, setShowAdvancedInsights, setShowNWBreakdown, setSummaryPopup, showAdvancedInsights, t, totalAssets, totalLiabilities }) {
   return (
     <>
       <>
@@ -68,6 +68,7 @@ export default function OverviewView({ monthlyExpense, monthlyIncome, navigate, 
                 <Sparkline values={netWorthTrend.map(d => Number(d['Net Worth']) || 0)} />
               </div>
             )}
+            {netWorthEstimated && netWorthTrend.length > 1 && <span className="dash-nw-note z1">{t('dash.trendEstimated')}</span>}
             <span className="dash-hint z1">{t('dash.breakdown')} <ArrowRight size={13} /></span>
           </div>
 

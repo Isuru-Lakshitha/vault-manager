@@ -6,7 +6,8 @@ import { auth } from './firebaseApp.js';
 const loadDb = () => Promise.all([import('./firebase.js'), import('firebase/firestore')])
   .then(([{ db }, fs]) => ({ db, ...fs }));
 
-const APP_VERSION = '2.1.0';
+// Same build stamp as Settings and Send feedback, so a crash points to the exact build.
+const APP_VERSION = import.meta.env?.VITE_BUILD_STAMP || 'dev';
 const MAX_LOGS_PER_SESSION = 10;
 
 let _sessionCount = 0;

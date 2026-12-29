@@ -143,10 +143,10 @@ const TransactionPopup = ({
     haptic();
     setVoucherLoading(true);
     try {
-      toast.loading('Generating official voucher...', { id: 'voucher-toast' });
+      toast.loading('Generating voucher...', { id: 'voucher-toast' });
       const { generatePaymentVoucherPDF } = await import('../utils/pdfReport');
       await generatePaymentVoucherPDF(transaction, fromAccName || toAccName);
-      toast.success('Official payment voucher downloaded!', { id: 'voucher-toast' });
+      toast.success('Payment voucher downloaded!', { id: 'voucher-toast' });
     } catch (e) {
       console.error(e);
       toast.error('Failed to generate voucher', { id: 'voucher-toast' });
@@ -587,7 +587,7 @@ const TransactionPopup = ({
           )}
         </div>
 
-        {/* Official Voucher Download Button */}
+        {/* Voucher Download Button */}
         <button
           type="button"
           onClick={handleVoucher}
@@ -612,7 +612,7 @@ const TransactionPopup = ({
           }}
         >
           <FileText size={15} color="#818cf8" />
-          {voucherLoading ? 'Generating Official Voucher...' : 'Download Official Voucher PDF'}
+          {voucherLoading ? 'Generating Voucher...' : 'Download Voucher PDF'}
         </button>
 
         {transaction.reversed_at && <p role="status" style={{ fontSize: '0.82rem', color: 'var(--mm-warning)', textAlign: 'center', margin: '0.5rem 0' }}>Reversed on {transaction.reversed_at.slice(0, 10)}. Original record retained for audit.</p>}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizePayments, reconcileAccount, auditStatus, accountMovement, summarizeAccountHistory, isEditableTransaction, auditLedger } from '../src/utils/ledgerReporting.js';
+import { summarizePayments, monthFigures, reconcileAccount, auditStatus, accountMovement, summarizeAccountHistory, isEditableTransaction, auditLedger } from '../src/utils/ledgerReporting.js';
 import { planBackupImport } from '../src/utils/backupPlan.js';
 test('reversed payments and compensating entries remain visible but do not inflate summaries',()=>{
  const entries=[{type:'Expense',amount:25,reversed_at:'today',from_account_id:'bank'},{type:'Income',amount:25,reversal_of:'old',to_account_id:'bank'}];
@@ -76,4 +76,11 @@ test('auditLedger reports drifted accounts and unknown baselines using cents mat
  assert.equal(audit.unknownBaselineCount,1);
  assert.equal(audit.accounts.find(a=>a.id==='bank').drifted,false);
  assert.equal(audit.accounts.find(a=>a.id==='cash').difference,100);
+});
+test('month figures cover only the chosen month, not every record',()=>{
+ const analytics={totalIncome:900.3,totalExpense:500,monthlyTrends:[{month:'2025-12',Income:600,Expense:350},{month:'2026-12',Income:300.3,Expense:150.1}],
+  monthlyExpensesByCategory:{'2025-12':{Rent:350},'2026-12':{Food:50.05,Rent:100.05}}};
+ assert.deepEqual(monthFigures(analytics,'2026-12'),{income:300.3,expense:150.1,net:150.2,categories:[{category:'Rent',total:100.05},{category:'Food',total:50.05}]});
+ assert.deepEqual(monthFigures(analytics,'2026-11'),{income:0,expense:0,net:0,categories:[]});
+ assert.deepEqual(monthFigures(undefined,'2026-12'),{income:0,expense:0,net:0,categories:[]});
 });
