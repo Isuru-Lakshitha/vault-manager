@@ -282,7 +282,9 @@ export default function PinLock({ onUnlock, onSignOut }) {
               fontSize: '1.4rem',
               letterSpacing: '0.5px',
               margin: 0,
-              color: 'var(--text-primary)',
+              // The card is dark in both themes: keep the name light in both.
+              '--mm-text': '#e8eaed',
+              color: 'var(--mm-text)',
             }}>
               Vault<span style={{
                 background: 'linear-gradient(135deg, #4ade80, #a78bfa)',
