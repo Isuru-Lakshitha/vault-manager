@@ -9,6 +9,7 @@ import { isGuest } from '../utils/guestAccount';
 import { biometricEnabled, verifyBiometric } from '../utils/biometricUnlock';
 import { auth } from '../utils/firebaseApp';
 import { optimisticUid } from '../utils/lastSession';
+import { setDarkScreen } from '../utils/theme';
 
 const currentUid = () => auth.currentUser?.uid || optimisticUid();
 
@@ -114,6 +115,12 @@ export default function PinLock({ onUnlock, onSignOut }) {
       onUnlock();
     }
   }, [onUnlock]);
+
+  // This screen is dark in both themes, so the phone's clock must stay light.
+  useEffect(() => {
+    setDarkScreen(true);
+    return () => setDarkScreen(false);
+  }, []);
 
   /* If no PIN is stored at all, unlock immediately */
   const autoPrompted = useRef(false);
