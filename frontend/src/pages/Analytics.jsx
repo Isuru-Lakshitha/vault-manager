@@ -1,7 +1,7 @@
 import { useT } from '../i18n';
 import { PageHeader, Segmented } from '../components/ui';
 import ToolMenu from '../components/ToolMenu';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useLiveData from '../utils/useLiveData';
 import { fetchAnalytics, fetchBills, fetchRecurringTransactions, fetchBudgets, fetchAccounts, fetchLoans, fetchCreditCards, fetchInvestments, getCache, fetchExchangeRates } from '../utils/api';
@@ -225,6 +225,7 @@ const Analytics = () => {
   const [forecastLoading, setForecastLoading] = useState(false);
   const [drillCat, setDrillCat] = useState(null);
   const [selectedMonth, setSelectedMonth] = useState(() => todayYMD().substring(0, 7));
+  const currentMonth = useRef(selectedMonth);
   const [budgets, setBudgets] = useState(() => getCache('budgets') || []);
   const [showStoryModal, setShowStoryModal] = useState(false);
 
@@ -237,9 +238,10 @@ const Analytics = () => {
       setLoadError('');
       const res = await fetchAnalytics();
       setData(res);
-      // Set default month to current month
-      const current = todayYMD().substring(0, 7);
-      setSelectedMonth(current);
+      // A new month has started: move on only if the page was still on the old current month.
+      const prev = currentMonth.current;
+      const now = todayYMD().substring(0, 7);
+      if (now !== prev) { currentMonth.current = now; setSelectedMonth(m => (m === prev ? now : m)); }
       // Load supplementary data for new features (non-blocking)
       loadForecastData(res);
       // Build tag data immediately from transactions
@@ -397,8 +399,8 @@ const Analytics = () => {
 
   const forecast = data ? buildForecast(data.momComparison) : null;
 
-  // Month picker — derive available months from all transactions
-  const availableMonths = data ? [...new Set((data.allTransactions || []).map(tx => tx.date?.substring(0,7)).filter(Boolean))].sort().reverse() : [];
+  // Month picker — months with transactions, plus the selected one so the picker always shows the month in use
+  const availableMonths = data?.allTransactions?.length ? [...new Set([selectedMonth, ...data.allTransactions.map(tx => tx.date?.substring(0,7))].filter(Boolean))].sort().reverse() : [];
 
   // Derive month-filtered stats and category data for overview tab
   const filteredTxns = data && selectedMonth
