@@ -13,6 +13,9 @@
   "plugins": {
     "SystemBars": {
       "style": "DARK"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_vault"
     }
   },
   "backgroundColor": "#0d1422"

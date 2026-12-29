@@ -4,6 +4,7 @@
 // plugin would hide that.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 // '1' was saved by test builds whose permission question never appeared.
 const store = new Map([['vm_native_notif_asked', '1']]);
@@ -88,4 +89,12 @@ test('taps on a notification are listened for', async () => {
   reminders.listenForNotificationTaps();
   await new Promise((r) => { setTimeout(r, 20); });
   assert.ok(calls.includes('addListener:localNotificationActionPerformed'));
+});
+
+test('reminders use the vault icon, and the release build keeps it', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const icon = JSON.parse(read('capacitor.config.json')).plugins.LocalNotifications.smallIcon;
+  const res = 'android/app/src/main/res';
+  assert.match(read(`${res}/drawable/${icon}.xml`), /<vector/);
+  assert.ok(read(`${res}/raw/keep.xml`).includes(`@drawable/${icon}"`));
 });
