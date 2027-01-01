@@ -127,6 +127,9 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
       const probe = parseBankSMS(text, accounts);
       if (probe.success) {
         handleParse(text, true);
+      } else if (probe.blocked) {
+        setParsed(null);
+        toast.error(probe.error);
       } else {
         setIsOpen(true);
         setTimeout(() => textareaRef.current?.focus(), 60);

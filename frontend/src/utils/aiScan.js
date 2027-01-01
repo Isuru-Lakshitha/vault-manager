@@ -5,6 +5,10 @@
 // request = { file?: File, previewDataUrl?: string }, or a File, or a data URL string.
 // A PDF file is sent as the PDF; anything else is sent as a JPEG of at most 1600 px.
 const REGION = 'asia-south1';
+
+// The button stays hidden until the function is deployed and this is set to "true".
+export const aiScanEnabled = (env = import.meta.env) => env?.VITE_AI_SCAN_ENABLED === 'true';
+
 const MAX_SIDE = 1600;
 export const MAX_PDF_BYTES = 7 * 1024 * 1024; // the function's cap; bigger bodies fail before it runs
 const PDF_TOO_LARGE = 'This PDF is too large for AI reading (max 7 MB)';

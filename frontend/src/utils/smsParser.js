@@ -10,6 +10,63 @@ const CURRENCY_PREFIX_REGEX = /(?:LKR|Rs\.?|SLR|USD|\$|EUR|€|GBP|£|AED|SGD|IN
 const CURRENCY_SUFFIX_REGEX = /([\d,]+(?:\.\d{1,2})?)\s*(?:LKR|Rs\.?|SLR|USD|EUR|GBP|AED|SGD|INR|AUD|CAD)\b/i;
 const AMOUNT_FALLBACK_REGEX = /\b([\d,]+\.\d{2})\b/;
 
+// How a currency may be written -> its 3-letter code. Anything else is already a code.
+const CURRENCY_CODES = { RS: 'LKR', SLR: 'LKR', $: 'USD', '€': 'EUR', '£': 'GBP', '₹': 'INR' };
+function currencyCode(written) {
+  const c = written.toUpperCase().replace(/\.$/, '');
+  return CURRENCY_CODES[c] || c || 'LKR';
+}
+
+// A message that carries a one-time password. It must contain the code itself:
+// real payment alerts often end with "Never share your OTP with anyone".
+const OTP_NAME = '(?:otp|one[- ]?time[- ]?(?:password|passcode|pin|code)|verification code)(?:\\s*\\(\\s*otp\\s*\\))?(?:\\s+(?:code|number|no))?';
+const OTP_CODE = '(?:\\d{3}[ -]\\d{3}|\\d{4,8})(?![.,]?\\d)';
+const SAME_SENTENCE = '(?:(?!\\.\\s).)';
+const OTP_REGEXES = [
+  // "OTP is: 482913", "OTP 482913" (a bare dash only before 6 digits: "OTP - 1959" is a hotline)
+  new RegExp(`\\b${OTP_NAME}\\s*(?:is\\s*[:=]?|[:=]|-(?=\\s*\\d{6}\\b))?\\s*${OTP_CODE}`, 'i'),
+  // "OTP for the purchase of LKR 9,999.00 at DARAZ is 482913"
+  new RegExp(`\\b${OTP_NAME}\\s+(?:for|to)\\s+(?!any)${SAME_SENTENCE}{0,160}?(?:\\bis\\b\\s*[:=]?|[:=])\\s*${OTP_CODE}`, 'i'),
+  // "482913 is your OTP", "Use 482913 as OTP"
+  new RegExp(`\\b${OTP_CODE}\\s+(?:is|as)\\s+(?:\\w+\\s+){0,3}?${OTP_NAME}\\b`, 'i'),
+];
+
+// Advice and promises say nothing about what happened, so they are removed first.
+const NOT_FACTS = [
+  new RegExp(`\\b(?:if|in case)\\b${SAME_SENTENCE}*`, 'gi'), // "If declined, call ..."
+  /\bany (?:amount (?:debited|deducted|charged)|(?:debited|deducted|charged) amount)\b/gi,
+  /\b(?:refund |reversal )?(?:will|shall|to) be (?:\w+ )?(?:refunded|reversed|credited|returned|processed)\b/gi,
+  /\b(?:not|never) (?:be |been )?(?:debited|deducted|charged|credited|paid)\b/gi,
+];
+const MONEY_MOVED = /\b(?:debited|deducted|charged|credited|refund|refunded|reversal|reversed|returned|deposited|cash ?back|paid|spent)\b/i;
+const PAYMENT = '(?:transaction|txn|payment|purchase|transfer|withdrawal)';
+const FAILED_REGEXES = [
+  /\b(?:declined|denied|unsuccessful|unable to process|insufficient (?:funds|balance))\b/i,
+  /\bnot (?:been )?(?:successful|completed|processed|approved)\b(?! by you)/i,
+  /\b(?:could not|couldn't|cannot|can't) be (?:processed|completed|approved|debited|charged|credited|paid)\b/i,
+  /\b(?:has|have|was|is|been) (?:failed|rejected)\b/i,
+  new RegExp(`\\b(?:failed|rejected) ${PAYMENT}\\b`, 'i'),
+  new RegExp(`\\b${PAYMENT}\\b${SAME_SENTENCE}{0,120}?\\b(?:failed|rejected)\\b`, 'i'),
+];
+
+/** Why a message must not become a transaction, or '' when it may. */
+function notAPayment(text) {
+  // "Rs. 750" must not look like the end of a sentence.
+  const message = text.replace(/\bRs\.\s*/gi, 'Rs ').replace(/[ \t]+/g, ' ');
+  const oneLine = message.replace(/\s+/g, ' ');
+  if (OTP_REGEXES.some((re) => re.test(oneLine))) {
+    return 'This is a one-time password message, not a payment. Nothing was added.';
+  }
+  const sentences = message.replace(/\s*[\r\n]+\s*/g, '. ');
+  const facts = NOT_FACTS.reduce((rest, re) => rest.replace(re, ' '), sentences);
+  // Checked before removal too: "could not be debited" is both a failure and a non-fact.
+  const withoutAdvice = sentences.replace(NOT_FACTS[0], ' ');
+  if (!MONEY_MOVED.test(facts) && FAILED_REGEXES.some((re) => re.test(withoutAdvice))) {
+    return 'This payment did not go through, so nothing was added.';
+  }
+  return '';
+}
+
 // Known Sri Lankan & International Bank aliases for smart account matching
 const BANK_ALIASES = [
   { keywords: ['combank', 'commercial bank', 'com bank', 'flash'], label: 'Commercial Bank', matchTokens: ['commercial', 'combank', 'flash'] },
@@ -147,6 +204,10 @@ export function parseBankSMS(text, accounts = []) {
   if (!text || typeof text !== 'string') {
     return { success: false, error: 'Empty message text' };
   }
+
+  // Checked on the original text: the next step turns "One Time" into "1 Time".
+  const blocked = notAPayment(text);
+  if (blocked) return { success: false, blocked: true, error: blocked };
 
   const normalizedText = normalizeSpokenNumbers(text);
   const cleanText = normalizedText.replace(/[\r\n]+/g, ' ').trim();
@@ -366,7 +427,7 @@ export function parseBankSMS(text, accounts = []) {
     accountHint,
     detectedBank,
     matchedAccountId,
-    currency: (currency || 'LKR').toUpperCase(),
+    currency: currencyCode(currency),
     raw: cleanText
   };
 }
