@@ -18,7 +18,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
     <Modal isOpen={isModalOpen} onClose={()=>setIsModalOpen(false)} title={editMode ? '✏️ Edit Transaction' : '+ New Transaction'}>
       <datalist id="cat-options">{uniqueCategories.map(c=><option key={c} value={c}/>)}</datalist>
       <form onSubmit={handleSubmit} style={{ display:'flex', flexDirection:'column', gap:'1rem' }}>
-        {!editMode && <SMSParserBox accounts={accounts} onApply={handleApplySMS} />}
+        {!editMode && <SMSParserBox accounts={accounts} fromAccountId={formData.from_account_id} toAccountId={formData.to_account_id} type={formData.type} amount={formData.amount} setAmount={amount => setFormData(f => ({ ...f, amount }))} onApply={handleApplySMS} />}
         {!editMode && (() => {
           const freqList = getFrequentTemplates(transactions, 6);
           if (!freqList.length) return null;
@@ -123,7 +123,7 @@ export default function TransactionFormModal({ accountOptions, accounts, catCont
         {/* Amount + Date row */}
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'0.875rem' }}>
           <div>
-            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>{`Amount (${getCurrencyLabel()})`}</label>
+            <label style={{ display:'block', marginBottom:'0.45rem', fontSize:'var(--fs-sm)', color:'var(--text-secondary)' }}>{`Amount (${accounts.find(a => String(a.id) === String((formData.type === 'Income' ? formData.to_account_id : formData.from_account_id) ?? '').replace(/^account_/, ''))?.currency || getCurrencyLabel()})`}</label>
             <CurrencyInput required value={formData.amount} onChange={v=>setFormData(f=>({...f,amount:v}))}/>
           </div>
           {!isRecurring && (

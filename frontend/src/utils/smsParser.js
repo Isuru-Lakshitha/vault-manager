@@ -6,12 +6,20 @@ import { toYMD, todayYMD } from './dates.js';
  */
 
 // Currency before or after amount (e.g., "LKR 4,500.00", "Rs.1,250/-", "4,500.00 LKR", "$24.99")
-const CURRENCY_PREFIX_REGEX = /(?:LKR|Rs\.?|SLR|USD|\$|EUR|€|GBP|£|AED|SGD|INR|₹|AUD|CAD)\s*([\d,]+(?:\.\d{1,2})?)(?:\/-)?/i;
-const CURRENCY_SUFFIX_REGEX = /([\d,]+(?:\.\d{1,2})?)\s*(?:LKR|Rs\.?|SLR|USD|EUR|GBP|AED|SGD|INR|AUD|CAD)\b/i;
+// A code must not be the end of a word: "paid chauffeur 3000" is not EUR 3000.
+const CODES = 'LKR|Rs\\.?|SLR|USD|EUR|GBP|AED|SGD|INR|AUD|CAD|JPY|CHF|THB|MYR|CNY|HKD|NZD|QAR|SAR|KWD|OMR|BHD|MVR';
+const NUMBER = '([\\d,]+(?:\\.\\d{1,2})?)';
+const CURRENCY_PREFIX_REGEX = new RegExp(`(?:^|[^A-Za-z])(${CODES}|(?:US|AU|CA|NZ|HK|S|A|C)?\\$|[€£₹¥])\\s*${NUMBER}(?:\\/-)?`, 'i');
+// Some banks leave out the space: "debited byRs.500.00", "forLKR 500.00".
+const GLUED_CURRENCY_REGEX = /([a-z])(Rs|LKR|USD|EUR|GBP|AED|SGD|INR|AUD|CAD)(?=\.?\s*\d)|([A-Z])(RS)(?=\.\s*\d)/g;
+const CURRENCY_SUFFIX_REGEX = new RegExp(`${NUMBER}\\s*(${CODES})(?![A-Za-z])`, 'i');
 const AMOUNT_FALLBACK_REGEX = /\b([\d,]+\.\d{2})\b/;
 
 // How a currency may be written -> its 3-letter code. Anything else is already a code.
-const CURRENCY_CODES = { RS: 'LKR', SLR: 'LKR', $: 'USD', '€': 'EUR', '£': 'GBP', '₹': 'INR' };
+const CURRENCY_CODES = {
+  RS: 'LKR', SLR: 'LKR', $: 'USD', US$: 'USD', S$: 'SGD', A$: 'AUD', AU$: 'AUD', C$: 'CAD', CA$: 'CAD',
+  NZ$: 'NZD', HK$: 'HKD', '€': 'EUR', '£': 'GBP', '₹': 'INR', '¥': 'JPY',
+};
 function currencyCode(written) {
   const c = written.toUpperCase().replace(/\.$/, '');
   return CURRENCY_CODES[c] || c || 'LKR';
@@ -31,36 +39,60 @@ const OTP_REGEXES = [
   new RegExp(`\\b${OTP_CODE}\\s+(?:is|as)\\s+(?:\\w+\\s+){0,3}?${OTP_NAME}\\b`, 'i'),
 ];
 
-// Advice and promises say nothing about what happened, so they are removed first.
+// Advice says nothing about what happened: "If declined, call ...", "For unsuccessful transfers call ...".
+const ADVICE = new RegExp(`\\b(?:(?:if|in case)\\b|for (?:failed|unsuccessful|rejected|declined) \\w+ (?:call|contact|dial|visit)\\b|(?:unsuccessful|failed|declined) \\w+:|report (?:any )?(?:failed|declined|unsuccessful)\\b)${SAME_SENTENCE}*`, 'gi');
+// Nor do promises and denials.
 const NOT_FACTS = [
-  new RegExp(`\\b(?:if|in case)\\b${SAME_SENTENCE}*`, 'gi'), // "If declined, call ..."
-  /\bany (?:amount (?:debited|deducted|charged)|(?:debited|deducted|charged) amount)\b/gi,
-  /\b(?:refund |reversal )?(?:will|shall|to) be (?:\w+ )?(?:refunded|reversed|credited|returned|processed)\b/gi,
-  /\b(?:not|never) (?:be |been )?(?:debited|deducted|charged|credited|paid)\b/gi,
+  ADVICE,
+  /\b(?:any|no) (?:(?:amount|money) (?:(?:was|is|has been) )?(?:debited|deducted|charged)|(?:debited|deducted|charged) amount)\b/gi,
+  /\bamount (?:debited|deducted|charged)(?= (?:will|shall)\b)/gi,
+  /\b(?:refund |reversal )?(?:will|shall|to) be (?:\w+ )?(?:refunded|reversed|credited|returned|processed|debited|deducted|charged|withdrawn)\b/gi,
+  /\b(?:not|never) (?:be |been )?(?:debited|deducted|charged|credited|paid|withdrawn|successful)\b/gi,
 ];
-const MONEY_MOVED = /\b(?:debited|deducted|charged|credited|refund|refunded|reversal|reversed|returned|deposited|cash ?back|paid|spent)\b/i;
+const MONEY_MOVED = /\b(?:debited|deducted|charged|credited|withdrawn|refund|refunded|reversal|reversed|returned|deposited|cash ?back|paid|spent|successful|(?:sent|received) (?:LKR|Rs)\b)/i;
 const PAYMENT = '(?:transaction|txn|payment|purchase|transfer|withdrawal)';
+// "Authenticated with OTP 482913" describes a finished payment.
+const OTP_USED = new RegExp(`\\b(?:authenticated|verified|approved|authori[sz]ed|confirmed) (?:with|using|by|via) (?:an? |your |the )?${OTP_NAME}\\s*(?:no\\.?|:)?\\s*${OTP_CODE}`, 'gi');
 const FAILED_REGEXES = [
   /\b(?:declined|denied|unsuccessful|unable to process|insufficient (?:funds|balance))\b/i,
   /\bnot (?:been )?(?:successful|completed|processed|approved)\b(?! by you)/i,
-  /\b(?:could not|couldn't|cannot|can't) be (?:processed|completed|approved|debited|charged|credited|paid)\b/i,
+  /\b(?:could not|couldn't|cannot|can't) be (?:processed|completed|approved|debited|charged|credited|paid|withdrawn)\b/i,
   /\b(?:has|have|was|is|been) (?:failed|rejected)\b/i,
   new RegExp(`\\b(?:failed|rejected) ${PAYMENT}\\b`, 'i'),
   new RegExp(`\\b${PAYMENT}\\b${SAME_SENTENCE}{0,120}?\\b(?:failed|rejected)\\b`, 'i'),
 ];
 
+/** The message without advice and promises, one sentence per ". ". */
+function factsOf(text) {
+  // "Rs. 750" must not look like the end of a sentence.
+  const sentences = text.replace(/\bRs\.\s*/gi, 'Rs ').replace(/\s*[\r\n]+\s*/g, '. ').replace(/\s+/g, ' ');
+  return NOT_FACTS.reduce((rest, re) => rest.replace(re, ' '), sentences);
+}
+
+// Money in, despite "paid" or "debited". The user must be the one who was paid
+// ("bill got paid 4500" is an expense), and the return must have happened.
+const GOT_PAID_REGEX = /^\s*(?:just )?got paid\b|\b(?:i|we)(?:'ve| have)? (?:just )?(?:got|been|was|were) paid\b/i;
+const MONEY = `(?:(?:${CODES}|[$€£₹¥])\\s*[\\d,.]*\\d|\\d[\\d,.]*\\s*(?:${CODES}))`;
+const TO_ACCOUNT = '(?:your |my |the )?(?:\\w+ )?(?:a\\/c|ac|acct|account|card|wallet)';
+const RETURNED_REGEXES = [
+  new RegExp(`${MONEY} (?:debited (?:on \\S+ )?)?(?:was |has been |have been )?returned to ${TO_ACCOUNT}\\b(?!${SAME_SENTENCE}*\\bfrom )`, 'i'),
+  new RegExp(`${MONEY} debited\\b${SAME_SENTENCE}{0,80}\\b(?:was|has been|have been) (?:reversed|refunded)\\b`, 'i'),
+];
+const isMoneyIn = (facts) => (GOT_PAID_REGEX.test(facts) && !/\b(?:spent|bought)\b/i.test(facts)) || RETURNED_REGEXES.some((re) => re.test(facts));
+
 /** Why a message must not become a transaction, or '' when it may. */
 function notAPayment(text) {
   // "Rs. 750" must not look like the end of a sentence.
   const message = text.replace(/\bRs\.\s*/gi, 'Rs ').replace(/[ \t]+/g, ' ');
-  const oneLine = message.replace(/\s+/g, ' ');
-  if (OTP_REGEXES.some((re) => re.test(oneLine))) {
+  const oneLine = message.replace(/\s+/g, ' ').replace(OTP_USED, ' ');
+  const facts = factsOf(text);
+  // "LKR 2,340 debited. Authenticated with OTP 482913" is a real payment.
+  if (!/\b(?:debited|credited|withdrawn)\b/i.test(facts) && OTP_REGEXES.some((re) => re.test(oneLine))) {
     return 'This is a one-time password message, not a payment. Nothing was added.';
   }
   const sentences = message.replace(/\s*[\r\n]+\s*/g, '. ');
-  const facts = NOT_FACTS.reduce((rest, re) => rest.replace(re, ' '), sentences);
   // Checked before removal too: "could not be debited" is both a failure and a non-fact.
-  const withoutAdvice = sentences.replace(NOT_FACTS[0], ' ');
+  const withoutAdvice = sentences.replace(ADVICE, ' ');
   if (!MONEY_MOVED.test(facts) && FAILED_REGEXES.some((re) => re.test(withoutAdvice))) {
     return 'This payment did not go through, so nothing was added.';
   }
@@ -210,7 +242,8 @@ export function parseBankSMS(text, accounts = []) {
   if (blocked) return { success: false, blocked: true, error: blocked };
 
   const normalizedText = normalizeSpokenNumbers(text);
-  const cleanText = normalizedText.replace(/[\r\n]+/g, ' ').trim();
+  const cleanText = normalizedText.replace(/[\r\n]+/g, ' ')
+    .replace(GLUED_CURRENCY_REGEX, (_, a, code, b, rs) => `${a || b} ${code || rs}`).trim();
   const lower = cleanText.toLowerCase();
 
   // 1. Detect Type (Expense vs Income)
@@ -233,7 +266,9 @@ export function parseBankSMS(text, accounts = []) {
   }
 
   // Handle "credited to merchant" vs "debited from your A/C"
-  if (lower.includes('debited') || lower.includes('purchase') || lower.includes('spent') || lower.includes('withdrawn')) {
+  if (isMoneyIn(factsOf(text))) {
+    type = 'Income';
+  } else if (lower.includes('debited') || lower.includes('purchase') || lower.includes('spent') || lower.includes('withdrawn')) {
     type = 'Expense';
   } else if (isCredit && !isDebit) {
     type = 'Income';
@@ -255,13 +290,11 @@ export function parseBankSMS(text, accounts = []) {
   const suffixMatch = !prefixMatch ? (textWithoutAvailBal.match(CURRENCY_SUFFIX_REGEX) || cleanText.match(CURRENCY_SUFFIX_REGEX)) : null;
 
   if (prefixMatch) {
-    const numStr = prefixMatch[1].replace(/,/g, '');
-    amount = parseFloat(numStr) || 0;
-    currency = prefixMatch[0].replace(prefixMatch[1], '').replace(/\/-$/, '').trim();
+    amount = parseFloat(prefixMatch[2].replace(/,/g, '')) || 0;
+    currency = prefixMatch[1];
   } else if (suffixMatch) {
-    const numStr = suffixMatch[1].replace(/,/g, '');
-    amount = parseFloat(numStr) || 0;
-    currency = suffixMatch[0].replace(suffixMatch[1], '').trim();
+    amount = parseFloat(suffixMatch[1].replace(/,/g, '')) || 0;
+    currency = suffixMatch[2];
   } else {
     const numMatch = textWithoutAvailBal.match(AMOUNT_FALLBACK_REGEX);
     if (numMatch) {
@@ -280,6 +313,10 @@ export function parseBankSMS(text, accounts = []) {
       }
     }
   }
+
+  // Every amount that names a currency: a card alert may also give the bank's own local figure.
+  const amounts = [...textWithoutAvailBal.matchAll(new RegExp(CURRENCY_PREFIX_REGEX.source, 'gi'))]
+    .map((m) => ({ amount: parseFloat(m[2].replace(/,/g, '')) || 0, currency: currencyCode(m[1]) }));
 
   if (!amount || amount <= 0) {
     return { success: false, error: 'Could not find an amount. Example: "LKR 4,500 debited at Keells Super"' };
@@ -428,6 +465,8 @@ export function parseBankSMS(text, accounts = []) {
     detectedBank,
     matchedAccountId,
     currency: currencyCode(currency),
+    currencyWritten: currency !== '',
+    amounts,
     raw: cleanText
   };
 }

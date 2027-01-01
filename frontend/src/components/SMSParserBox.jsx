@@ -1,11 +1,13 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { parseBankSMS, SAMPLE_BANK_SMS } from '../utils/smsParser';
 import { predictCategory } from '../utils/autoCategorize';
-import { formatCurrency, haptic } from '../utils/format';
+import { amountForAccount } from '../utils/smsAmount';
+import { fetchExchangeRates } from '../utils/api';
+import { formatCurrency, getCurrency, haptic } from '../utils/format';
 import { Sparkles, Clipboard, Check, Mic, MicOff, MessageSquare } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-export default function SMSParserBox({ accounts = [], onApply, defaultOpen = false }) {
+export default function SMSParserBox({ accounts = [], fromAccountId, toAccountId, type: formType, amount: formAmount, setAmount, onApply, defaultOpen = false }) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [rawText, setRawText] = useState('');
   const [parsed, setParsed] = useState(null);
@@ -13,7 +15,63 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
   const recognitionRef = useRef(null);
   const textareaRef = useRef(null);
 
-  const handleParse = (text, autoApply = false) => {
+  // Only the latest message may fill the form, and never after this box is gone.
+  const latest = useRef(0);
+  useEffect(() => () => { latest.current += 1; }, []);
+
+  const [converting, setConverting] = useState(false);
+  // What was last filled in, while its currency still matters: { res, amount, currency }
+  const [filled, setFilled] = useState(null);
+
+  // The form's amount is in the currency of the account it will use.
+  // (The Transactions form may store an account as "account_<id>".)
+  const currencyOf = (accountId) => accounts.find(a => String(a.id) === String(accountId ?? '').replace(/^account_/, ''))?.currency || getCurrency();
+  const formCurrency = (type) => currencyOf(type === 'Income' ? toAccountId : fromAccountId);
+
+  const convert = async (res, accountCurrency) => {
+    setConverting(true);
+    try { return await amountForAccount(res, accountCurrency, fetchExchangeRates); } finally { setConverting(false); }
+  };
+
+  const announce = (res, { amount, status }, accountCurrency) => {
+    const written = formatCurrency(res.amount, { currency: res.currencyWritten ? res.currency : accountCurrency });
+    const local = formatCurrency(amount, { currency: accountCurrency });
+    if (status === 'no-rate') {
+      toast.error(`No exchange rate for ${written} right now. Enter the amount in ${accountCurrency}.`, { duration: 6000 });
+      return written;
+    }
+    if (status === 'converted') {
+      toast.success(`${written} ≈ ${local} at the latest rate. Your bank may charge a little more or less.`, { duration: 6000 });
+      return `${written} ≈ ${local}`;
+    }
+    return local;
+  };
+
+  // Another account with another currency: convert again, unless the user typed their own amount.
+  const currencyNow = filled ? formCurrency(formType || filled.res.type) : null;
+  const amountNow = useRef(formAmount);
+  useEffect(() => { amountNow.current = formAmount; }, [formAmount]);
+  useEffect(() => {
+    if (!filled || currencyNow === filled.currency) return;
+    if (Number(formAmount) !== filled.amount) { setFilled(null); return; }
+    const turn = ++latest.current;
+    const { res } = filled;
+    // Empty while the rate loads: the old number must not be saved in the new currency.
+    setAmount?.(0);
+    setFilled({ res, amount: 0, currency: currencyNow });
+    convert(res, currencyNow).then((result) => {
+      if (turn !== latest.current) return;
+      if (Number(amountNow.current) !== 0) { setFilled(null); return; } // typed meanwhile
+      setAmount?.(result.amount);
+      setFilled({ res, amount: result.amount, currency: currencyNow });
+      const amountText = announce(res, result, currencyNow);
+      setParsed(p => (p ? { ...p, amount: result.amount, amountText } : p));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the currency changes
+  }, [currencyNow, filled]);
+
+  const handleParse = async (text, autoApply = false) => {
+    const turn = ++latest.current;
     const input = text !== undefined ? text : rawText;
     if (!input.trim()) {
       toast.error('Please paste a bank SMS or type a phrase');
@@ -34,22 +92,31 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
       category = catPrediction.category.split(' ').slice(1).join(' ') || catPrediction.category;
     }
 
+    const accountCurrency = res.matchedAccountId ? currencyOf(res.matchedAccountId) : formCurrency(res.type);
+    const result = await convert(res, accountCurrency);
+    if (turn !== latest.current) return;
+    const { amount, status } = result;
+
     const finalResult = {
       ...res,
+      amount,
+      amountText: announce(res, result, accountCurrency),
       category: category || (res.type === 'Income' ? 'Salary' : 'Food')
     };
 
     setParsed(finalResult);
     haptic(15);
 
+    if (autoApply && onApply) onApply(finalResult);
+    setFilled(autoApply && res.currencyWritten ? { res, amount, currency: accountCurrency } : null);
+    if (status !== 'same') return;
     if (autoApply && onApply) {
-      onApply(finalResult);
       toast.success(
-        `📲 Auto-filled: ${finalResult.merchant} · ${formatCurrency(finalResult.amount)}${finalResult.detectedBank ? ` (${finalResult.detectedBank})` : ''}`,
+        `📲 Auto-filled: ${finalResult.merchant} · ${finalResult.amountText}${finalResult.detectedBank ? ` (${finalResult.detectedBank})` : ''}`,
         { duration: 3500 }
       );
     } else {
-      toast.success(`Found: ${finalResult.merchant} · ${formatCurrency(finalResult.amount)}`);
+      toast.success(`Found: ${finalResult.merchant} · ${finalResult.amountText}`);
     }
   };
 
@@ -116,6 +183,7 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
         return;
       }
       const text = await navigator.clipboard.readText();
+      latest.current += 1; // an older message still loading its rate must not fill the form
       if (!text || text.trim().length < 4) {
         setIsOpen(true);
         setTimeout(() => textareaRef.current?.focus(), 60);
@@ -154,8 +222,7 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
   };
 
   const handleApply = () => {
-    if (!parsed) return;
-    onApply(parsed);
+    // The form is already filled; filling it again would undo the user's corrections.
     haptic();
     setIsOpen(false);
     setRawText('');
@@ -321,6 +388,7 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
             <button
               type="button"
               onClick={() => handleParse(rawText, true)}
+              disabled={converting}
               style={{
                 flex: 1,
                 padding: '0.48rem',
@@ -333,7 +401,7 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
                 cursor: 'pointer'
               }}
             >
-              ⚡ Parse & Auto-Fill Form
+              {converting ? 'Getting the exchange rate…' : '⚡ Parse & Auto-Fill Form'}
             </button>
             <button
               type="button"
@@ -384,7 +452,7 @@ export default function SMSParserBox({ accounts = [], onApply, defaultOpen = fal
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--mm-success)' }}>
-                  {parsed.type === 'Expense' ? '💸' : '💰'} {formatCurrency(parsed.amount)}
+                  {parsed.type === 'Expense' ? '💸' : '💰'} {parsed.amountText}
                 </span>
                 <span style={{ fontSize: '0.72rem', color: '#818cf8', fontWeight: 600 }}>
                   {parsed.category}

@@ -55,6 +55,9 @@ test('a payment that did not go through is not an expense', () => {
     'Payment of LKR 750.00 failed. Any debited amount will be automatically refunded',
     'Insufficient funds. LKR 750.00 was not debited',
     'LKR 750.00 could not be debited from A/C 1234',
+    'Transaction of LKR 5,000 at DARAZ failed. No amount debited',
+    'Transaction declined LKR 900 at Keells. Amount debited will be refunded',
+    'LKR 750.00 could not be withdrawn from A/C 1234',
   ]) rejects(sms, /did not go through/i);
 });
 
@@ -71,6 +74,18 @@ test('a failure or OTP word in advice, a fee or a typed note does not block a re
     ['LKR 2,000.00 debited from AC 1234 at DARAZ. If declined at merchant, amount will be reversed in 7 days', 2000],
     ['Service charge of Rs 50.00 debited from A/C 1234 for declined ATM withdrawal', 50],
     ['paid 1500 because my card was declined', 1500],
+    ['LKR 2,340.00 spent at KEELLS. Transaction authenticated with OTP 482913', 2340],
+    ['LKR 2,340.00 paid to DARAZ. Verified using OTP 482913', 2340],
+    ['Purchase of LKR 2,340.00 at DARAZ authenticated with your OTP 482913', 2340],
+    ['Purchase of LKR 2,340.00 at DARAZ approved. Report declined transactions on 1959', 2340],
+    ['got paid and spent 300 on lunch', 300],
+    ['A/C 1234 debited byRs.500.00 at Keells. Bal Rs.9,000.00', 500],
+    ['Purchase forLKR 500.00 at Keells. Avl Bal LKR 9,000.00', 500],
+    ['DEBITED BYRS.500.00 AT KEELLS. BAL RS.9,000.00', 500],
+    ['LKR 5,000.00 withdrawn from ATM Kandy. Unsuccessful withdrawals: call 0112303050', 5000],
+    ['You sent LKR 5,000 to Nimal. Transfer successful. For unsuccessful transfers call 1234', 5000],
+    ['LKR 2,340.00 debited at KEELLS. Transaction authenticated with OTP 482913', 2340],
+    ['LKR 4,850.00 debited at KEELLS. Never share your OTP: 1959 hotline', 4850],
     ['card was declined so paid 2000 cash at Keells', 2000],
     ['LKR 1,500.00 debited from A/C 1234. Never share your OTP - 1959 hotline', 1500],
     ['Do not give your OTP to anyone. LKR 1,500.00 debited at KEELLS. Your balance is 84200', 1500],
@@ -95,4 +110,48 @@ test('the built-in examples are read correctly', () => {
   reads(SAMPLE_BANK_SMS[0], { amount: 4850, type: 'Expense', date: '2026-10-16', accountHint: '4821' });
   reads(SAMPLE_BANK_SMS[1], { amount: 185000, type: 'Income', date: '2026-10-15' });
   reads(SAMPLE_BANK_SMS[2], { amount: 2340, type: 'Expense', currency: 'LKR' });
+});
+
+test('being paid, and money returned to the account, are income', () => {
+  for (const [sms, amount] of [
+    ['got paid 50000 salary', 50000],
+    ['I was paid 20000 for the website', 20000],
+    ['LKR 750.00 returned to A/C 1234 as transfer failed', 750],
+    ['LKR 750.00 debited on 03/12/2026 has been returned to your account 1234', 750],
+    ['LKR 750 has been returned to A/C 1234. To check your balance call 1234', 750],
+    ['LKR 750 returned to your savings account 1234', 750],
+    ['LKR 750.00 debited from A/C 1234 on 03/12/2026 has been reversed', 750],
+  ]) reads(sms, { amount, type: 'Income' });
+  for (const [sms, amount] of [
+    ['paid 500 for lunch', 500],
+    ['LKR 500.00 was paid to CEB from A/C 1234', 500],
+    ['LKR 5,000.00 has been paid to DIALOG from A/C 1234', 5000],
+    ['Your bill of LKR 5,000.00 has been paid from A/C 1234', 5000],
+    ['My rent has been paid 40000', 40000],
+    ['Electricity bill got paid 4500', 4500],
+    ['The plumber got paid 3500', 3500],
+    ['Purchase of LKR 2,000.00 at DARAZ. Unused amount is returned to your account within 7 days', 2000],
+    ['LKR 2,000 debited at DARAZ. Amount may be returned to your account if cancelled', 2000],
+    ['LKR 2000 debited and not returned to your account', 2000],
+    ['LKR 5000 returned to account 99887766 from your A/C 1234', 5000],
+    ['LKR 250.00 fee charged for SLIPS transfer returned to A/C 1234', 250],
+    ['LKR 2,000.00 debited at DARAZ. Any amount not used will be returned to your account', 2000],
+    ['LKR 300.00 charged to A/C 1234. Cheque returned to account holder', 300],
+  ]) reads(sms, { amount, type: 'Expense' });
+});
+
+test('says whether the message named a currency', () => {
+  reads('$15.99 spent at NETFLIX', { currency: 'USD', currencyWritten: true });
+  reads('spent 500 on lunch', { currency: 'LKR', currencyWritten: false });
+});
+
+test('a real receipt is read even when the message mentions an older declined one', () => {
+  reads('You have received LKR 5,000.00 from Nimal. Your earlier request was declined', { amount: 5000, type: 'Income' });
+});
+
+test('currencies are read as whole words, including the other dollars', () => {
+  reads('paid chauffeur 3000', { amount: 3000, currencyWritten: false });
+  for (const [written, code] of [['US$ 50', 'USD'], ['S$ 50.00', 'SGD'], ['JPY 50', 'JPY'], ['THB 50.00', 'THB'], ['50 CHF', 'CHF'], ['(USD 50)', 'USD']]) {
+    reads(`${written} spent at GRAB`, { amount: 50, currency: code, currencyWritten: true });
+  }
 });

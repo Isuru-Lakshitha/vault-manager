@@ -225,7 +225,7 @@ const QuickAdd = ({ open, onClose, initialType = 'Expense' }) => {
     <Modal isOpen={open} onClose={onClose} title={t('qa.title')}>
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
         {/* Bank SMS & Voice 1-Tap Parser */}
-        <SMSParserBox accounts={accounts} onApply={handleApplySMS} />
+        <SMSParserBox accounts={accounts} fromAccountId={form.from_account_id} toAccountId={form.to_account_id} type={form.type} amount={form.amount} setAmount={amount => setForm(f => ({ ...f, amount }))} onApply={handleApplySMS} />
 
         {/* 1-Tap Frequent Transactions Quick-Repeat Chips */}
         {frequentTemplates.length > 0 && (
