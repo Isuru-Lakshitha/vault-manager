@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { requestAiScan, messageFor, prepareScanData } from '../src/utils/aiScan.js';
+import { aiScanEnabled, requestAiScan, messageFor, prepareScanData } from '../src/utils/aiScan.js';
 
 const prepare = async () => ({ mime: 'image/jpeg', base64: 'AAAA' });
 const failWith = (code, message = 'x') => async () => { throw Object.assign(new Error(message), { code }); };
+
+test('the AI button is off unless the build turns it on', () => {
+  for (const env of [undefined, {}, { VITE_AI_SCAN_ENABLED: '' }, { VITE_AI_SCAN_ENABLED: 'false' }]) assert.equal(aiScanEnabled(env), false);
+  assert.equal(aiScanEnabled({ VITE_AI_SCAN_ENABLED: 'true' }), true);
+});
 
 test('success returns the function result untouched', async () => {
   const ai = { merchant: 'CEB', total: '100.00' };

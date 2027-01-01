@@ -71,6 +71,12 @@ test('scan a bill: a CEB PDF fills the review form', async ({ page }) => {
   await expect(dialog.getByRole('button', { name: 'Continue' })).toHaveCount(0);
 });
 
+test('scan a bill: no AI button while AI reading is switched off', async ({ page }) => {
+  const dialog = await openWithBill(page, () => page.evaluate(() => { window.__vmAiScanOff = true; }));
+  await expect(dialog.locator('[data-field="amount"] input')).toHaveValue(expected.total);
+  await expect(dialog.getByRole('button', { name: 'Improve with AI' })).toHaveCount(0);
+});
+
 // The harness stub (test/browser/aiScan-stub.js) lets the test hold the AI answer back.
 test('scan a bill: a late AI answer for an old bill is ignored, and Save waits for AI', async ({ page }) => {
   const errors = [];

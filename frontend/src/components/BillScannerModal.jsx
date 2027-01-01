@@ -8,7 +8,7 @@ import { fetchAccounts, fetchBills, fetchTransactions, createTransaction, update
 import { readBillFile, checkBillFile } from '../utils/billText';
 import { parseBill } from '../utils/billParser';
 import { initialForm, mergeAi, validate, toTransaction, toBill, toPayment } from '../utils/billReview';
-import { requestAiScan } from '../utils/aiScan';
+import { aiScanEnabled, requestAiScan } from '../utils/aiScan';
 import { haptic, getCurrency } from '../utils/format';
 import { todayYMD } from '../utils/dates';
 import { toCents } from '../utils/money';
@@ -278,7 +278,7 @@ export default function BillScannerModal({ isOpen, onClose, onReceiptProcessed }
               </details>
             )}
 
-            {mode !== 'attach' && !done && (
+            {aiScanEnabled() && mode !== 'attach' && !done && (
               <div>
                 <button type="button" className="btn btn-secondary" onClick={improveWithAi} disabled={aiBusy || saving || explainAi || (!text && !preview)}>
                   {aiBusy ? 'Asking AI…' : 'Improve with AI'}
